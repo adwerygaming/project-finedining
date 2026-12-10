@@ -3,13 +3,33 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import nodemailer from "nodemailer";
 
+const BETTER_AUTH_BASE_URL = process.env.BETTER_AUTH_BASE_URL;
+if (!BETTER_AUTH_BASE_URL) {
+    throw new Error("BETTER_AUTH_BASE_URL is not defined in the environment variables.");
+}
+
+const ZOHO_STMP_HOST = process.env.ZOHO_SMTP_HOST;
+if (!ZOHO_STMP_HOST) {
+    throw new Error("ZOHO_SMTP_HOST is not defined in the environment variables.");
+}
+
+const ZOHO_EMAIL = process.env.ZOHO_EMAIL;
+if (!ZOHO_EMAIL) {
+    throw new Error("ZOHO_EMAIL is not defined in the environment variables.");
+}
+
+const ZOHO_PASSWORD = process.env.ZOHO_PASSWORD;
+if (!ZOHO_PASSWORD) {
+    throw new Error("ZOHO_PASSWORD is not defined in the environment variables.");
+}
+
 const transporter = nodemailer.createTransport({
-  host: process.env.ZOHO_SMTP_HOST || "smtp.zoho.com",
+  host: ZOHO_STMP_HOST,
   port: 465,
   secure: true,
   auth: {
-    user: process.env.ZOHO_EMAIL,
-    pass: process.env.ZOHO_PASSWORD,
+    user: ZOHO_EMAIL,
+    pass: ZOHO_PASSWORD,
   },
 });
 
@@ -26,7 +46,7 @@ export const auth = betterAuth({
         autoSignInAfterVerification: true,
         sendVerificationEmail: async ({ user, url }) => {
             await transporter.sendMail({
-                from: `"FancyDining" <${process.env.ZOHO_EMAIL}>`,
+                from: `"FancyDining" <${ZOHO_EMAIL}>`,
                 to: user.email,
                 subject: "FancyDining - Verify your email address",
                 html: `
@@ -37,4 +57,5 @@ export const auth = betterAuth({
             });
         },
     },
+    baseURL: BETTER_AUTH_BASE_URL
 });

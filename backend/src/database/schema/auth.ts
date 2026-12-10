@@ -3,6 +3,7 @@ import { relations } from "drizzle-orm/_relations";
 import {
     boolean,
     int,
+    mysqlEnum,
     mysqlTable,
     text,
     timestamp,
@@ -10,12 +11,18 @@ import {
 } from "drizzle-orm/mysql-core";
 
 // ==========================================
-// 1. ROLES & BETTER-AUTH TABLES
+// 1. ENUMS
+// ==========================================
+
+export const roleNames = ["customer", "admin", "receptionist"] as const;
+
+// ==========================================
+// 2. ROLES & BETTER-AUTH TABLES
 // ==========================================
 
 export const roles = mysqlTable("roles", {
   idRole: int("id_role").autoincrement().primaryKey(),
-  namaRole: varchar("nama_role", { length: 100 }).notNull().unique(), // e.g., "customer", "admin"
+  namaRole: mysqlEnum("nama_role", roleNames).notNull().unique(),
 });
 
 export const user = mysqlTable("user", {

@@ -4,12 +4,27 @@ import {
     boolean,
     decimal,
     int,
+    mysqlEnum,
     mysqlTable,
     primaryKey,
     text,
     timestamp,
     varchar,
 } from "drizzle-orm/mysql-core";
+
+// ==========================================
+// 1. ENUMS
+// ==========================================
+
+export const tableZones = ["indoor", "outdoor", "vip"] as const;
+export const tableStatuses = ["available", "occupied", "reserved", "maintenance"] as const;
+export const reservationStatuses = ["pending", "confirmed", "seated", "completed", "cancelled", "no_show"] as const;
+export const orderTypes = ["dine_in", "pre_order"] as const;
+export const paymentStatuses = ["pending", "paid", "failed", "refunded"] as const;
+export const paymentMethods = ["cash", "qris", "card", "transfer", "e_wallet"] as const;
+export const auditLogSources = ["web", "mobile", "admin", "api"] as const;
+export const ingredientUnits = ["g", "kg", "ml", "l", "pcs"] as const;
+export const stockMovementTypes = ["in", "out", "adjustment"] as const;
 
 // ==========================================
 // 2. TABLES & RESERVATIONS
@@ -19,8 +34,8 @@ export const tables = mysqlTable("tables", {
   idMeja: int("id_meja").autoincrement().primaryKey(),
   noMeja: varchar("no_meja", { length: 50 }).notNull().unique(),
   kapasitas: int("kapasitas").notNull(),
-  zona: varchar("zona", { length: 100 }).notNull(),
-  status: varchar("status", { length: 50 }).notNull().default("available"),
+  zona: mysqlEnum("zona", tableZones).notNull(),
+  status: mysqlEnum("status", tableStatuses).notNull().default("available"),
 });
 
 export const reservations = mysqlTable("reservations", {
@@ -28,7 +43,7 @@ export const reservations = mysqlTable("reservations", {
   kodeBooking: varchar("kode_booking", { length: 100 }).notNull().unique(),
   tglJam: timestamp("tgl_jam").notNull(),
   jmlTamu: int("jml_tamu").notNull(),
-  status: varchar("status", { length: 50 }).notNull().default("pending"),
+  status: mysqlEnum("status", reservationStatuses).notNull().default("pending"),
   // FKs
   userId: varchar("user_id", { length: 255 })
     .notNull()
@@ -45,7 +60,7 @@ export const reservations = mysqlTable("reservations", {
 export const orders = mysqlTable("orders", {
   idOrder: int("id_order").autoincrement().primaryKey(),
   noOrder: varchar("no_order", { length: 100 }).notNull().unique(),
-  tipeOrder: varchar("tipe_order", { length: 50 }).notNull(), // e.g., "dine_in", "pre_order"
+  tipeOrder: mysqlEnum("tipe_order", orderTypes).notNull(),
   totalHarga: decimal("total_harga", { precision: 12, scale: 2 }).notNull(),
   // FK: Reservations (1) -> Orders (1) [Pre_Order]
   idReservasi: int("id_reservasi")
@@ -59,8 +74,8 @@ export const orders = mysqlTable("orders", {
 
 export const payments = mysqlTable("payments", {
   idBayar: int("id_bayar").autoincrement().primaryKey(),
-  statusBayar: varchar("status_bayar", { length: 50 }).notNull().default("pending"),
-  metode: varchar("metode", { length: 50 }).notNull(),
+  statusBayar: mysqlEnum("status_bayar", paymentStatuses).notNull().default("pending"),
+  metode: mysqlEnum("metode", paymentMethods).notNull(),
   jmlBayar: decimal("jml_bayar", { precision: 12, scale: 2 }).notNull(),
   // FKs
   userId: varchar("user_id", { length: 255 })
@@ -73,7 +88,7 @@ export const payments = mysqlTable("payments", {
 
 export const auditLogs = mysqlTable("audit_logs", {
   idLog: int("id_log").autoincrement().primaryKey(),
-  sumberApp: varchar("sumber_app", { length: 100 }).notNull(),
+  sumberApp: mysqlEnum("sumber_app", auditLogSources).notNull(),
   aksi: text("aksi").notNull(),
   waktu: timestamp("waktu").notNull().defaultNow(),
   // FK: User (1) -> Audit_Logs (N)
@@ -105,7 +120,7 @@ export const menus = mysqlTable("menus", {
 export const ingredients = mysqlTable("ingredients", {
   idBahan: int("id_bahan").autoincrement().primaryKey(),
   namaBahan: varchar("nama_bahan", { length: 255 }).notNull().unique(),
-  satuan: varchar("satuan", { length: 50 }).notNull(),
+  satuan: mysqlEnum("satuan", ingredientUnits).notNull(),
   stokSaatIni: decimal("stok_saat_ini", { precision: 10, scale: 2 })
     .notNull()
     .default("0.00"),
@@ -114,7 +129,7 @@ export const ingredients = mysqlTable("ingredients", {
 export const stockMovements = mysqlTable("stock_movements", {
   idMutasi: int("id_mutasi").autoincrement().primaryKey(),
   tanggal: timestamp("tanggal").notNull().defaultNow(),
-  tipeMutasi: varchar("tipe_mutasi", { length: 50 }).notNull(), // e.g., "in", "out", "adjustment"
+  tipeMutasi: mysqlEnum("tipe_mutasi", stockMovementTypes).notNull(),
   jumlah: decimal("jumlah", { precision: 10, scale: 2 }).notNull(),
   // FKs
   idBahan: int("id_bahan")
