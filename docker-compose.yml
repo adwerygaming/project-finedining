@@ -1,0 +1,41 @@
+services:
+  web:
+    image: php:8.4-cli
+    working_dir: /app
+    user: "1000:1000"
+    volumes:
+      - ./frontend/web:/app
+    ports:
+      - "8000:8000"
+    environment:
+      SESSION_DRIVER: file
+      CACHE_STORE: file
+      QUEUE_CONNECTION: sync
+      AUTH_URL: http://host.docker.internal:3000
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    command: php artisan serve --host=0.0.0.0 --port=8000
+
+  composer:
+    image: composer:2
+    profiles: ["tools"]
+    working_dir: /app
+    user: "1000:1000"
+    volumes:
+      - ./frontend/web:/app
+      - composer-cache:/tmp/composer
+    environment:
+      COMPOSER_HOME: /tmp/composer
+
+  vite:
+    image: node:22
+    working_dir: /app
+    user: "1000:1000"
+    volumes:
+      - ./frontend/web:/app
+    ports:
+      - "5173:5173"
+    command: sh -c "npm install && npm run dev -- --host"
+
+volumes:
+  composer-cache:
