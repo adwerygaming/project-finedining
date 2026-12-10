@@ -1,22 +1,25 @@
 services:
+  # Front-end
   web:
+    container_name: fd-web
     image: php:8.4-cli
     working_dir: /app
     user: "1000:1000"
     volumes:
       - ./frontend/web:/app
     ports:
-      - "8000:8000"
+      - "${WEB_PORT:-8000}:8000"
     environment:
-      SESSION_DRIVER: file
-      CACHE_STORE: file
-      QUEUE_CONNECTION: sync
-      AUTH_URL: http://host.docker.internal:3000
+      SESSION_DRIVER: ${SESSION_DRIVER}
+      CACHE_STORE: ${CACHE_STORE}
+      QUEUE_CONNECTION: ${QUEUE_CONNECTION}
+      AUTH_URL: ${AUTH_URL}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     command: php artisan serve --host=0.0.0.0 --port=8000
 
   composer:
+    container_name: fd-composer
     image: composer:2
     profiles: ["tools"]
     working_dir: /app
@@ -25,17 +28,68 @@ services:
       - ./frontend/web:/app
       - composer-cache:/tmp/composer
     environment:
-      COMPOSER_HOME: /tmp/composer
+      COMPOSER_HOME: ${COMPOSER_HOME}
 
   vite:
+    container_name: fd-vite
     image: node:22
     working_dir: /app
     user: "1000:1000"
     volumes:
       - ./frontend/web:/app
     ports:
-      - "5173:5173"
+      - "${VITE_PORT:-5173}:5173"
     command: sh -c "npm install && npm run dev -- --host"
+
+  # Back-end
+  mysql:
+    container_name: fd-mysql
+    image: mysql:8.4
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${MYSQL_PORT:-3306}:3306"
+    volumes:
+      - ./docker/mysql/var/lib/mysql:/var/lib/mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    container_name: fd-redis
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
+    volumes:
+      - ./docker/redis/data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  phpmyadmin:
+    container_name: fd-phpmyadmin
+    image: phpmyadmin:5
+    restart: unless-stopped
+    environment:
+      PMA_HOST: ${PMA_HOST}
+      PMA_USER: ${MYSQL_USER}
+      PMA_PASSWORD: ${MYSQL_PASSWORD}
+    ports:
+      - "127.0.0.1:${PMA_PORT:-8081}:80"
+    depends_on:
+      mysql:
+        condition: service_healthy
 
 volumes:
   composer-cache:
+  mysql-data:
+  redis-data:
