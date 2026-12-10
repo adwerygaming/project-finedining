@@ -37,10 +37,6 @@ app.use(
   })
 );
 
-app.use("/assets/images/student_photos", express.static(path.join(process.cwd(), "caches", "student_photos"), {
-    maxAge: "7d",
-}));
-
 app.all("*splat", (req, _res, next) => {
     console.log(`[${tags.Server}] [${req.method}] ${req.url}`);
     next();
