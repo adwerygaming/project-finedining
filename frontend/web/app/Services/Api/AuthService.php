@@ -7,25 +7,29 @@ use Illuminate\Support\Facades\Http;
 
 class AuthService
 {
-    public function login(string $email, string $password): bool|null
+    /**
+     * Sign in an existing user via Better Auth email sign-in.
+     *
+     * @return array{ok: bool, status: int, user: ?array, cookie: ?string, message: ?string}
+     */
+    public function login(string $email, string $password): array
     {
-        $res = Http::post($this->backendUrl('/login'), [
+        $res = Http::acceptJson()->post($this->backendUrl('/api/auth/sign-in/email'), [
             'email' => $email,
             'password' => $password,
         ]);
 
         if ($res->failed()) {
-            return false;
+            return [
+                'ok' => false,
+                'status' => $res->status(),
+                'user' => null,
+                'cookie' => null,
+                'message' => $this->extractErrorMessage($res, 'Invalid credentials.'),
+            ];
         }
 
-        if ($res->successful()) {
-            $data = $res->json();
-            print("DEBUG API LOGIN");
-            print($data);
-            return true;
-        }
-
-        return null;
+        return $this->extractAuthenticatedSession($res, 'Login succeeded, but no active session was returned.');
     }
 
     /**
@@ -71,29 +75,13 @@ class AuthService
             ];
         }
 
-        $data = $res->json() ?? [];
-        $cookie = $this->extractCookieHeader($res);
-        $user = $data['user'] ?? null;
-
-        if (! $user && $cookie) {
-            $session = $this->getSession($cookie);
-            $user = $session['user'] ?? null;
-        }
-
-        if (! $cookie || ! $user) {
-            return [
-                'ok' => false,
-                'user' => null,
-                'cookie' => null,
-                'message' => 'Email verified, but no active session was returned. Please sign in.',
-            ];
-        }
+        $result = $this->extractAuthenticatedSession($res, 'Email verified, but no active session was returned. Please sign in.');
 
         return [
-            'ok' => true,
-            'user' => $user,
-            'cookie' => $cookie,
-            'message' => null,
+            'ok' => $result['ok'],
+            'user' => $result['user'],
+            'cookie' => $result['cookie'],
+            'message' => $result['message'],
         ];
     }
 
@@ -147,6 +135,41 @@ class AuthService
             ->post($this->backendUrl('/api/auth/sign-out'), []);
 
         return $res->successful();
+    }
+
+    /**
+     * Extract user and session cookie from a Better Auth response.
+     *
+     * @return array{ok: bool, status: int, user: ?array, cookie: ?string, message: ?string}
+     */
+    private function extractAuthenticatedSession(Response $res, string $missingSessionMessage): array
+    {
+        $data = $res->json() ?? [];
+        $cookie = $this->extractCookieHeader($res);
+        $user = $data['user'] ?? null;
+
+        if (! $user && $cookie) {
+            $session = $this->getSession($cookie);
+            $user = $session['user'] ?? null;
+        }
+
+        if (! $cookie || ! $user) {
+            return [
+                'ok' => false,
+                'status' => $res->status(),
+                'user' => null,
+                'cookie' => null,
+                'message' => $missingSessionMessage,
+            ];
+        }
+
+        return [
+            'ok' => true,
+            'status' => $res->status(),
+            'user' => $user,
+            'cookie' => $cookie,
+            'message' => null,
+        ];
     }
 
     private function backendUrl(string $path): string

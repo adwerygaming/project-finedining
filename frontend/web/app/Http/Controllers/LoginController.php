@@ -2,27 +2,55 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\Api\AuthService;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
 
-class LoginController extends Controller {
-    public function login(Request $request) {
-        $request->validate([
-            'email' => 'required|email',
-            'password' => 'required|string',
+class LoginController extends Controller
+{
+    public function __construct(private readonly AuthService $authService)
+    {
+    }
+
+    public function show(Request $request): View|RedirectResponse
+    {
+        if ($request->session()->has('auth_user') && $request->session()->has('auth_cookie')) {
+            return redirect()->route('dashboard');
+        }
+
+        return view('login');
+    }
+
+    public function login(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'email' => ['required', 'email'],
+            'password' => ['required', 'string'],
         ]);
 
-        $email = $request->input('email');
-        $password = $request->input('password');
+        $result = $this->authService->login(
+            $validated['email'],
+            $validated['password'],
+        );
 
-        $authService = new \App\Services\Api\AuthService();
-        $loginResult = $authService->login($email, $password);
+        if (! $result['ok']) {
+            if ($result['status'] === 403) {
+                $request->session()->put('pending_verification_email', $validated['email']);
+            }
 
-        if ($loginResult === true) {
-            return response()->json(['message' => 'Login successful'], 200);
-        } elseif ($loginResult === false) {
-            return response()->json(['message' => 'Invalid credentials'], 401);
-        } else {
-            return response()->json(['message' => 'An error occurred during login'], 500);
+            return back()
+                ->withInput($request->except('password'))
+                ->withErrors(['login' => $result['message']]);
         }
+
+        $request->session()->regenerate();
+        $request->session()->forget('pending_verification_email');
+        $request->session()->put([
+            'auth_user' => $result['user'],
+            'auth_cookie' => $result['cookie'],
+        ]);
+
+        return redirect()->route('dashboard');
     }
 }

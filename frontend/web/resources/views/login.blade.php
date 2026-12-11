@@ -6,7 +6,7 @@
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title>Login</title>
     @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
-            @vite(['resources/css/app.css', 'resources/js/app.js'])
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
     @endif
 </head>
 <body>
@@ -16,9 +16,24 @@
                 <div class="card-body">
                     <h1 class="card-title text-2xl justify-center">Login</h1>
 
-                    <div id="login-alert" role="alert" class="alert alert-success hidden">
-                        <span id="login-alert-message"></span>
-                    </div>
+                    @if ($errors->any())
+                        <div role="alert" class="alert alert-error">
+                            <div class="text-sm">
+                                <ul class="list-disc list-inside">
+                                    @foreach ($errors->all() as $error)
+                                        <li>{{ $error }}</li>
+                                    @endforeach
+                                </ul>
+                                @if (session('pending_verification_email'))
+                                    <p class="mt-1">
+                                        <a href="{{ route('verification.notice') }}" class="link">
+                                            Resend verification email
+                                        </a>
+                                    </p>
+                                @endif
+                            </div>
+                        </div>
+                    @endif
 
                     <form id="login-form" action="{{ route('login') }}" method="POST">
                         @csrf
@@ -30,6 +45,7 @@
                                 type="email"
                                 class="input w-full"
                                 placeholder="you@example.com"
+                                value="{{ old('email') }}"
                                 required
                             />
 
@@ -46,12 +62,14 @@
                             <button type="submit" class="btn btn-primary mt-4 w-full">Login</button>
                         </fieldset>
                     </form>
+
+                    <p class="text-center text-sm mt-2">
+                        Don't have an account?
+                        <a href="{{ route('register') }}" class="link link-primary">Register</a>
+                    </p>
                 </div>
             </div>
         </div>
     </div>
-
-    <script>
-    </script>
 </body>
 </html>

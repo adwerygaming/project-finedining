@@ -5,6 +5,7 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { jwt } from "better-auth/plugins";
 import nodemailer from "nodemailer";
 import * as schemas from "@/database/schema/auth"
+import tags from "@/utils/Tags";
 
 const BETTER_AUTH_BASE_URL = process.env.BETTER_AUTH_BASE_URL;
 if (!BETTER_AUTH_BASE_URL) {
@@ -58,6 +59,7 @@ export const auth = betterAuth({
         sendOnSignUp: true,
         autoSignInAfterVerification: true,
         sendVerificationEmail: async ({ user, token }) => {
+            console.log(`[${tags.Debug}] Sending verification email to ${user.email} with token: ${token}`);
             const verificationUrl = `${FRONTEND_URL}/verify-email?token=${encodeURIComponent(token)}`;
             await transporter.sendMail({
                 from: `"FancyDining" <${ZOHO_EMAIL}>`,
