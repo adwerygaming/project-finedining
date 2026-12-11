@@ -11,8 +11,8 @@ if (!BETTER_AUTH_BASE_URL) {
     throw new Error("BETTER_AUTH_BASE_URL is not defined in the environment variables.");
 }
 
-const ZOHO_STMP_HOST = process.env.ZOHO_SMTP_HOST;
-if (!ZOHO_STMP_HOST) {
+const ZOHO_SMTP_HOST = process.env.ZOHO_SMTP_HOST;
+if (!ZOHO_SMTP_HOST) {
     throw new Error("ZOHO_SMTP_HOST is not defined in the environment variables.");
 }
 
@@ -27,7 +27,7 @@ if (!ZOHO_PASSWORD) {
 }
 
 const transporter = nodemailer.createTransport({
-  host: ZOHO_STMP_HOST,
+  host: ZOHO_SMTP_HOST,
   port: 465,
   secure: true,
   auth: {
