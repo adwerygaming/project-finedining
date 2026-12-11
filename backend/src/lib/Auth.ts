@@ -3,6 +3,7 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { jwt } from "better-auth/plugins";
 import nodemailer from "nodemailer";
+import * as schemas from "@/database/schema/auth"
 
 const BETTER_AUTH_BASE_URL = process.env.BETTER_AUTH_BASE_URL;
 if (!BETTER_AUTH_BASE_URL) {
@@ -37,6 +38,9 @@ const transporter = nodemailer.createTransport({
 export const auth = betterAuth({
     database: drizzleAdapter(db, {
         provider: "mysql",
+        schema: {
+            ...schemas
+        }
     }),
     plugins: [
         jwt()

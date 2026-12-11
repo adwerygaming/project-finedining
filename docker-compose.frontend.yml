@@ -1,0 +1,46 @@
+services:
+  web:
+    container_name: fd-web
+    build:
+      context: ./frontend/web
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file:
+      - ./frontend/web/.env
+    ports:
+      - "${WEB_PORT:-8000}:80"
+    environment:
+      SERVER_NAME: ":80"
+      SESSION_DRIVER: ${SESSION_DRIVER}
+      CACHE_STORE: ${CACHE_STORE}
+      QUEUE_CONNECTION: ${QUEUE_CONNECTION}
+      AUTH_URL: ${AUTH_URL}
+    volumes:
+      - laravel-storage:/app/storage
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  composer:
+    container_name: fd-composer
+    image: composer:2
+    profiles: ["tools"]
+    working_dir: /app
+    user: "1000:1000"
+    volumes:
+      - ./frontend/web:/app
+      - composer-cache:/tmp/composer
+    environment:
+      COMPOSER_HOME: ${COMPOSER_HOME}
+
+  php:
+    container_name: fd-php
+    image: php:8.4-cli
+    profiles: ["tools"]
+    working_dir: /app
+    user: "1000:1000"
+    volumes:
+      - ./frontend/web:/app
+
+volumes:
+  composer-cache:
+  laravel-storage:

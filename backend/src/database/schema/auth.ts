@@ -92,6 +92,16 @@ export const userRelations = relations(user, ({ one, many }) => ({
   auditLogs: many(auditLogs),
 }));
 
+export const jwks = mysqlTable("jwks", {
+  id: varchar("id", { length: 36 }).primaryKey(),
+  publicKey: text("public_key").notNull(),
+  privateKey: text("private_key").notNull(),
+  createdAt: timestamp("created_at", { fsp: 3 }).notNull(),
+  expiresAt: timestamp("expires_at", { fsp: 3 }),
+  alg: text("alg"),
+  crv: text("crv"),
+});
+
 export const sessionRelations = relations(session, ({ one }) => ({
   user: one(user, { fields: [session.userId], references: [user.id] }),
 }));

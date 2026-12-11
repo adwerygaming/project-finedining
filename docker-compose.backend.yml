@@ -1,48 +1,4 @@
 services:
-  # Front-end
-  web:
-    container_name: fd-web
-    build:
-      context: ./frontend/web
-      dockerfile: Dockerfile
-    restart: unless-stopped
-    env_file:
-      - ./frontend/web/.env
-    ports:
-      - "${WEB_PORT:-8000}:80"
-    environment:
-      SERVER_NAME: ":80"
-      SESSION_DRIVER: ${SESSION_DRIVER}
-      CACHE_STORE: ${CACHE_STORE}
-      QUEUE_CONNECTION: ${QUEUE_CONNECTION}
-      AUTH_URL: ${AUTH_URL}
-      DB_CONNECTION: mysql
-      DB_HOST: mysql
-      DB_PORT: 3306
-      DB_DATABASE: ${MYSQL_DATABASE}
-      DB_USERNAME: ${MYSQL_USER}
-      DB_PASSWORD: ${MYSQL_PASSWORD}
-    volumes:
-      - laravel-storage:/app/storage
-    depends_on:
-      mysql:
-        condition: service_healthy
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
-
-  composer:
-    container_name: fd-composer
-    image: composer:2
-    profiles: ["tools"]
-    working_dir: /app
-    user: "1000:1000"
-    volumes:
-      - ./frontend/web:/app
-      - composer-cache:/tmp/composer
-    environment:
-      COMPOSER_HOME: ${COMPOSER_HOME}
-
-  # Back-end
   mysql:
     container_name: fd-mysql
     image: mysql:8.4
@@ -91,7 +47,5 @@ services:
         condition: service_healthy
 
 volumes:
-  composer-cache:
-  laravel-storage:
   mysql-data:
   redis-data:

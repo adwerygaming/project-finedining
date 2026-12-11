@@ -20,7 +20,7 @@
                         <span id="login-alert-message"></span>
                     </div>
 
-                    <form id="login-form">
+                    <form id="login-form" action="{{ route('login') }}" method="POST">
                         <fieldset class="fieldset">
                             <label class="label" for="email">Email</label>
                             <input
@@ -51,16 +51,6 @@
     </div>
 
     <script>
-        document.getElementById('login-form').addEventListener('submit', function (event) {
-            event.preventDefault();
-
-            const email = document.getElementById('email').value.trim();
-            const alertBox = document.getElementById('login-alert');
-            const alertMessage = document.getElementById('login-alert-message');
-
-            alertMessage.textContent = `Dummy login submitted for ${email}`;
-            alertBox.classList.remove('hidden');
-        });
     </script>
 </body>
 </html>

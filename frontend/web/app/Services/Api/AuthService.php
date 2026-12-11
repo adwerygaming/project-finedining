@@ -17,7 +17,8 @@ class AuthService {
 
         if ($res->successful()) {
             $data = $res->json();
-            print
+            print("DEBUG API LOGIN");
+            print($data);
             return true;
         }
 
