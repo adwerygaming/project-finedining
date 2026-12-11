@@ -2,21 +2,33 @@ services:
   # Front-end
   web:
     container_name: fd-web
-    image: php:8.4-cli
-    working_dir: /app
-    user: "1000:1000"
-    volumes:
-      - ./frontend/web:/app
+    build:
+      context: ./frontend/web
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file:
+      - ./frontend/web/.env
     ports:
-      - "${WEB_PORT:-8000}:8000"
+      - "${WEB_PORT:-8000}:80"
     environment:
+      SERVER_NAME: ":80"
       SESSION_DRIVER: ${SESSION_DRIVER}
       CACHE_STORE: ${CACHE_STORE}
       QUEUE_CONNECTION: ${QUEUE_CONNECTION}
       AUTH_URL: ${AUTH_URL}
+      DB_CONNECTION: mysql
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_DATABASE: ${MYSQL_DATABASE}
+      DB_USERNAME: ${MYSQL_USER}
+      DB_PASSWORD: ${MYSQL_PASSWORD}
+    volumes:
+      - laravel-storage:/app/storage
+    depends_on:
+      mysql:
+        condition: service_healthy
     extra_hosts:
       - "host.docker.internal:host-gateway"
-    command: php artisan serve --host=0.0.0.0 --port=8000
 
   composer:
     container_name: fd-composer
@@ -29,17 +41,6 @@ services:
       - composer-cache:/tmp/composer
     environment:
       COMPOSER_HOME: ${COMPOSER_HOME}
-
-  vite:
-    container_name: fd-vite
-    image: node:22
-    working_dir: /app
-    user: "1000:1000"
-    volumes:
-      - ./frontend/web:/app
-    ports:
-      - "${VITE_PORT:-5173}:5173"
-    command: sh -c "npm install && npm run dev -- --host"
 
   # Back-end
   mysql:
@@ -91,5 +92,6 @@ services:
 
 volumes:
   composer-cache:
+  laravel-storage:
   mysql-data:
   redis-data:
