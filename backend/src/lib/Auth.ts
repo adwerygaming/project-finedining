@@ -1,6 +1,7 @@
 import { db } from "@/database/Index";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { jwt } from "better-auth/plugins";
 import nodemailer from "nodemailer";
 
 const BETTER_AUTH_BASE_URL = process.env.BETTER_AUTH_BASE_URL;
@@ -37,6 +38,9 @@ export const auth = betterAuth({
     database: drizzleAdapter(db, {
         provider: "mysql",
     }),
+    plugins: [
+        jwt()
+    ],
     emailAndPassword: {
         enabled: true,
         requireEmailVerification: true,
