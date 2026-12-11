@@ -86,12 +86,12 @@ class RegisterController extends Controller
 
     public function resend(Request $request): RedirectResponse
     {
-        $email = (string) ($request->input('email') ?: $request->session()->get('pending_verification_email', ''));
-        if ($email === '' || ! filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            return back()->withErrors(['email' => 'Please provide a valid email address.']);
+        $email = $request->session()->get('pending_verification_email');
+        if (! is_string($email) || $email === '' || ! filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return redirect()
+                ->route('register')
+                ->withErrors(['register' => 'No pending registration email found. Please register again.']);
         }
-
-        $request->session()->put('pending_verification_email', $email);
 
         $result = $this->authService->resendVerificationEmail($email);
         if (! $result['ok']) {

@@ -163,4 +163,50 @@ class RegisterFlowTest extends TestCase
         $response->assertSessionMissing('auth_cookie');
         $response->assertSessionMissing('auth_user');
     }
+
+    public function test_verification_notice_displays_resend_button_without_email_input(): void
+    {
+        $response = $this->withSession([
+            'pending_verification_email' => 'jane@example.com',
+        ])->get('/verify-email/notice');
+
+        $response->assertOk();
+        $response->assertSee('jane@example.com');
+        $response->assertSee('Resend Verification Email');
+        $response->assertDontSee('name="email"', false);
+    }
+
+    public function test_resend_verification_uses_session_email_without_form_input(): void
+    {
+        Http::fake([
+            'http://localhost:3000/api/auth/send-verification-email' => Http::response([
+                'status' => true,
+            ], 200),
+        ]);
+
+        $response = $this->from('/verify-email/notice')
+            ->withSession([
+                'pending_verification_email' => 'jane@example.com',
+            ])
+            ->post('/verify-email/resend');
+
+        $response->assertRedirect('/verify-email/notice');
+        $response->assertSessionHas('status', 'A new verification email has been sent to jane@example.com.');
+
+        Http::assertSent(function ($request) {
+            return $request->url() === 'http://localhost:3000/api/auth/send-verification-email'
+                && $request['email'] === 'jane@example.com';
+        });
+    }
+
+    public function test_resend_verification_redirects_to_register_when_session_email_missing(): void
+    {
+        Http::fake();
+
+        $response = $this->post('/verify-email/resend');
+
+        $response->assertRedirect('/register');
+        $response->assertSessionHasErrors(['register']);
+        Http::assertNothingSent();
+    }
 }

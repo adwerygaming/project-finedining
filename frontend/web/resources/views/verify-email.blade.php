@@ -44,24 +44,18 @@
                         Click the link in your inbox to verify your account and continue to your dashboard.
                     </p>
 
-                    <form action="{{ route('verification.resend') }}" method="POST" class="mt-2">
-                        @csrf
-                        <fieldset class="fieldset">
-                            <label class="label" for="email">Email</label>
-                            <input
-                                id="email"
-                                name="email"
-                                type="email"
-                                class="input w-full"
-                                placeholder="you@example.com"
-                                value="{{ old('email', $email) }}"
-                                required
-                            />
-                            <button type="submit" class="btn btn-outline btn-primary mt-4 w-full">
+                    @if (!empty($email))
+                        <form action="{{ route('verification.resend') }}" method="POST" class="mt-2">
+                            @csrf
+                            <button type="submit" class="btn btn-outline btn-primary w-full">
                                 Resend Verification Email
                             </button>
-                        </fieldset>
-                    </form>
+                        </form>
+                    @else
+                        <p class="text-sm text-center text-base-content/70 mt-2">
+                            No pending email found in your session. Please register or log in again.
+                        </p>
+                    @endif
 
                     <p class="text-center text-sm mt-2">
                         <a href="{{ route('register') }}" class="link link-primary">Back to Register</a>
