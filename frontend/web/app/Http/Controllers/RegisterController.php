@@ -13,8 +13,7 @@ class RegisterController extends Controller
     {
     }
 
-    public function show(Request $request): View|RedirectResponse
-    {
+    public function show(Request $request): View|RedirectResponse {
         if ($request->session()->has('auth_user') && $request->session()->has('auth_cookie')) {
             return redirect()->route('dashboard');
         }
@@ -22,8 +21,7 @@ class RegisterController extends Controller
         return view('register');
     }
 
-    public function register(Request $request): RedirectResponse
-    {
+    public function register(Request $request): RedirectResponse {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255'],
