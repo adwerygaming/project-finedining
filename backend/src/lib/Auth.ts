@@ -43,7 +43,8 @@ export const auth = betterAuth({
         provider: "mysql",
         schema: {
             ...schemas
-        }
+        },
+        
     }),
     trustedOrigins: config.allowedOrigins,
     plugins: [
