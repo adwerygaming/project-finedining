@@ -21,6 +21,7 @@
                     </div>
 
                     <form id="login-form" action="{{ route('login') }}" method="POST">
+                        @csrf
                         <fieldset class="fieldset">
                             <label class="label" for="email">Email</label>
                             <input

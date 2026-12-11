@@ -1,3 +1,4 @@
+import { config } from "@/Config";
 import { db } from "@/database/Index";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
@@ -35,6 +36,8 @@ const transporter = nodemailer.createTransport({
   },
 });
 
+const FRONTEND_URL = (process.env.FRONTEND_URL || "http://localhost:8000").replace(/\/+$/, "");
+
 export const auth = betterAuth({
     database: drizzleAdapter(db, {
         provider: "mysql",
@@ -42,6 +45,7 @@ export const auth = betterAuth({
             ...schemas
         }
     }),
+    trustedOrigins: config.allowedOrigins,
     plugins: [
         jwt()
     ],
@@ -52,7 +56,8 @@ export const auth = betterAuth({
     emailVerification: {
         sendOnSignUp: true,
         autoSignInAfterVerification: true,
-        sendVerificationEmail: async ({ user, url }) => {
+        sendVerificationEmail: async ({ user, token }) => {
+            const verificationUrl = `${FRONTEND_URL}/verify-email?token=${encodeURIComponent(token)}`;
             await transporter.sendMail({
                 from: `"FancyDining" <${ZOHO_EMAIL}>`,
                 to: user.email,
@@ -60,7 +65,7 @@ export const auth = betterAuth({
                 html: `
           <p>Hi ${user.name},</p>
           <p>Click the link below to verify your email address:</p>
-          <a href="${url}">Verify Email</a>
+          <a href="${verificationUrl}">Verify Email</a>
         `,
             });
         },
