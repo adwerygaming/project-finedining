@@ -37,8 +37,13 @@ app.use(
   })
 );
 
-app.all("*splat", (req, _res, next) => {
-    console.log(`[${tags.Server}] [${req.method}] ${req.url}`);
+app.all("*splat", (req, res, next) => {
+    const start = Date.now();
+    res.on("finish", () => {
+        const end = Date.now();
+        const diff = end - start;
+        console.log(`[${tags.Server}] [${req.method}] ${req.originalUrl} -> ${res.statusCode} (${diff}ms) ${req.url}`);
+    });
     next();
 });
 

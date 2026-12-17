@@ -38,10 +38,9 @@ services:
     restart: unless-stopped
     environment:
       PMA_HOST: ${PMA_HOST}
-      PMA_USER: ${MYSQL_USER}
-      PMA_PASSWORD: ${MYSQL_PASSWORD}
+      PMA_ARBITRARY: 0
     ports:
-      - "127.0.0.1:${PMA_PORT:-8081}:80"
+      - "${PMA_PORT:-8081}:80"
     depends_on:
       mysql:
         condition: service_healthy

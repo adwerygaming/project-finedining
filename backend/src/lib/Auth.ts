@@ -1,17 +1,19 @@
+import { config } from "@/Config";
 import { db } from "@/database/Index";
+import * as schemas from "@/database/schema/auth";
+import tags from "@/utils/Tags";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { jwt } from "better-auth/plugins";
 import nodemailer from "nodemailer";
-import * as schemas from "@/database/schema/auth"
 
 const BETTER_AUTH_BASE_URL = process.env.BETTER_AUTH_BASE_URL;
 if (!BETTER_AUTH_BASE_URL) {
     throw new Error("BETTER_AUTH_BASE_URL is not defined in the environment variables.");
 }
 
-const ZOHO_STMP_HOST = process.env.ZOHO_SMTP_HOST;
-if (!ZOHO_STMP_HOST) {
+const ZOHO_SMTP_HOST = process.env.ZOHO_SMTP_HOST;
+if (!ZOHO_SMTP_HOST) {
     throw new Error("ZOHO_SMTP_HOST is not defined in the environment variables.");
 }
 
@@ -26,7 +28,7 @@ if (!ZOHO_PASSWORD) {
 }
 
 const transporter = nodemailer.createTransport({
-  host: ZOHO_STMP_HOST,
+  host: ZOHO_SMTP_HOST,
   port: 465,
   secure: true,
   auth: {
@@ -35,24 +37,42 @@ const transporter = nodemailer.createTransport({
   },
 });
 
+const FRONTEND_URL = (process.env.FRONTEND_URL || "http://localhost:8000").replace(/\/+$/, "");
+
 export const auth = betterAuth({
     database: drizzleAdapter(db, {
         provider: "mysql",
         schema: {
             ...schemas
-        }
+        },
+        
     }),
+    trustedOrigins: config.allowedOrigins,
     plugins: [
         jwt()
     ],
     emailAndPassword: {
+        onExistingUserSignUp: async ({ user }) => {
+            const forgotPasswordUrl = `${FRONTEND_URL}/forgot-password`;
+            await transporter.sendMail({
+                from: `"FancyDining" <${ZOHO_EMAIL}>`,
+                to: user.email,
+                subject: "FancyDining - Verify your email address",
+                html: `
+          <p>Hi ${user.name},</p>
+          <p>Someone tried to register with your email. If this was you, sign in or <a href="${forgotPasswordUrl}">reset your password</a> instead.</p>
+        `,
+            });
+        },
         enabled: true,
         requireEmailVerification: true,
     },
     emailVerification: {
         sendOnSignUp: true,
         autoSignInAfterVerification: true,
-        sendVerificationEmail: async ({ user, url }) => {
+        sendVerificationEmail: async ({ user, token }) => {
+            console.log(`[${tags.Debug}] Sending verification email to ${user.email} with token: ${token}`);
+            const verificationUrl = `${FRONTEND_URL}/verify-email?token=${encodeURIComponent(token)}`;
             await transporter.sendMail({
                 from: `"FancyDining" <${ZOHO_EMAIL}>`,
                 to: user.email,
@@ -60,7 +80,7 @@ export const auth = betterAuth({
                 html: `
           <p>Hi ${user.name},</p>
           <p>Click the link below to verify your email address:</p>
-          <a href="${url}">Verify Email</a>
+          <a href="${verificationUrl}">Verify Email</a>
         `,
             });
         },

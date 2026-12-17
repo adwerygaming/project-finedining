@@ -1,0 +1,19 @@
++-------------------------+-----------------------------------+--------------------------------------------------------------------+----------------+----------------------------------------+
+| Action                  | Method & Path                     | JSON Body / Query                                                  | Auth Required  | Key Response Data                      |
++-------------------------+-----------------------------------+--------------------------------------------------------------------+----------------+----------------------------------------+
+| Register (Sign Up)      | POST /api/auth/sign-up/email      | {"name": "...", "email": "...", "password": "..."}                 | No             | {"token": "...", "user": {...}}        |
+| Login (Sign In)         | POST /api/auth/sign-in/email      | {"email": "...", "password": "...", "rememberMe": true}            | No             | {"token": "...", "user": {...}}        |
+| Get Current Session     | GET  /api/auth/get-session        | None                                                               | Bearer <token> | {"session": {...}, "user": {...}}      |
+| Logout (Sign Out)       | POST /api/auth/sign-out           | {}                                                                 | Bearer <token> | {"success": true}                      |
+| Update User Profile     | POST /api/auth/update-user        | {"name": "...", "image": "..."}                                    | Bearer <token> | {"status": true}                       |
+| Send Verification Email | POST /api/auth/send-verification-email | {"email": "...", "callbackURL": "..."}                        | No             | {"status": true}                       |
+| Verify Email            | GET  /api/auth/verify-email       | Query: ?token=<token>&callbackURL=...                              | No             | Redirects or {"status": true}          |
+| Forgot Password         | POST /api/auth/request-password-reset | {"email": "...", "redirectTo": "..."}                          | No             | {"status": true}                       |
+| Reset Password          | POST /api/auth/reset-password     | {"newPassword": "...", "token": "..."}                             | No             | {"status": true}                       |
+| Change Password         | POST /api/auth/change-password    | {"currentPassword": "...", "newPassword": "...", "revokeOtherSessions": true} | Bearer <token> | {"token": "...", "user": {...}} |
+| List Active Sessions    | GET  /api/auth/list-sessions      | None                                                               | Bearer <token> | Array of session objects [...]         |
+| Revoke Single Session   | POST /api/auth/revoke-session     | {"token": "<session_token>"}                                       | Bearer <token> | {"status": true}                       |
+| Revoke Other Sessions   | POST /api/auth/revoke-other-sessions | {}                                                              | Bearer <token> | {"status": true}                       |
+| Get JWT (JWT Plugin)    | GET  /api/auth/token              | None                                                               | Bearer <token> | {"token": "<jwt>"}                     |
+| Get JWKS (JWT Plugin)   | GET  /api/auth/jwks               | None                                                               | No             | Public JSON Web Key Set                |
++-------------------------+-----------------------------------+--------------------------------------------------------------------+----------------+----------------------------------------+
