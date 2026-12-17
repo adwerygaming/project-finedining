@@ -5,10 +5,6 @@ import { asc, eq, sql } from "drizzle-orm/sql";
 import moment from "moment";
 import { tableZones } from '../database/schema/fancy';
 
-const ReservationService = {
-
-}
-
 interface TablesIsTakenProp {
     tableId: number;
     date: string;
@@ -21,18 +17,24 @@ interface TablesCreateProp {
     status?: typeof tableStatuses;
 }
 
-const TablesService = {
-    async isTaken({ tableId, date, time }: TablesIsTakenProp): Promise<boolean> {
+const ReservationService = {
+    async isTableTaken({ tableId, date, time }: TablesIsTakenProp): Promise<boolean> {
+        // 14:30 => 14:30:00
         const formattedTime = moment(time, "HH:mm").format("HH:mm:ss");
 
+        // 2026-12-18T00:00:00Z => 2026-12-18
+        const formattedDate = moment(date).format("YYYY-MM-DD");
+
         const [rows] = await db.execute<{ is_taken: number }>(
-            sql`SELECT fn_has_reservation_conflict(${tableId}, ${date}, ${formattedTime}) AS is_taken`
+            sql`SELECT fn_has_reservation_conflict(${tableId}, ${formattedDate}, ${formattedTime}) AS is_taken`
         );
 
         const isTaken = Boolean(rows[0]?.is_taken);
         return isTaken;
     },
+}
 
+const TablesService = {
     async getAvailable(): Promise<Tables[]> {
         const availableTables = await db
             .select()
@@ -64,8 +66,6 @@ const TablesService = {
 }
 
 export const FinediningService = {
-    reservation: {
-
-    },
+    reservation: ReservationService,
     tables: TablesService
 }
