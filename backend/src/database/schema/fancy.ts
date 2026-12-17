@@ -16,15 +16,35 @@ import {
 // 1. ENUMS
 // ==========================================
 
-export const tableZones = ["indoor", "outdoor", "vip"] as const;
-export const tableStatuses = ["available", "occupied", "reserved", "maintenance"] as const;
-export const reservationStatuses = ["pending", "confirmed", "seated", "completed", "cancelled", "no_show"] as const;
-export const orderTypes = ["dine_in", "pre_order"] as const;
-export const paymentStatuses = ["pending", "paid", "failed", "refunded"] as const;
-export const paymentMethods = ["cash", "qris", "card", "transfer", "e_wallet"] as const;
-export const auditLogSources = ["web", "mobile", "admin", "api"] as const;
-export const ingredientUnits = ["g", "kg", "ml", "l", "pcs"] as const;
-export const stockMovementTypes = ["in", "out", "adjustment"] as const;
+export const tableZonesEnum = mysqlEnum("zona", ["indoor", "outdoor", "vip"]);
+export type TableZones = typeof tableZonesEnum._.data;
+
+export const tableStatusesEnum = mysqlEnum("status", ["available", "occupied", "reserved", "maintenance"]);
+export type TableStatuses = typeof tableStatusesEnum._.data;
+
+export const reservationStatusesEnum = mysqlEnum("status", ["pending", "confirmed", "seated", "completed", "cancelled", "no_show"]);
+export type ReservationStatuses = typeof reservationStatusesEnum._.data;
+
+export const orderTypesEnum = mysqlEnum("tipe_order", ["dine_in", "pre_order"]);
+export type OrderTypes = typeof orderTypesEnum._.data;
+
+export const paymentStatusesEnum = mysqlEnum("status_bayar", ["pending", "paid", "failed", "refunded"]);
+export type PaymentStatuses = typeof paymentStatusesEnum._.data;
+
+export const paymentMethodsEnum = mysqlEnum("metode", ["cash", "qris", "card", "transfer", "e_wallet"]);
+export type PaymentMethods = typeof paymentMethodsEnum._.data;
+
+export const auditLogSourcesEnum = mysqlEnum("sumber_app", ["web", "mobile", "admin", "api"]);
+export type AuditLogSources = typeof auditLogSourcesEnum._.data;
+
+export const ingredientUnitsEnum = mysqlEnum("satuan", ["g", "kg", "ml", "l", "pcs"]);
+export type IngredientUnits = typeof ingredientUnitsEnum._.data;
+
+export const stockMovementTypesEnum = mysqlEnum("tipe_mutasi", ["in", "out", "adjustment"]);
+export type StockMovementTypes = typeof stockMovementTypesEnum._.data;
+
+export const menuCourseEnum = mysqlEnum("course", ["pembuka", "utama", "minuman", "penutup",]);
+export type MenuCourse = typeof menuCourseEnum._.data;
 
 // ==========================================
 // 2. TABLES & RESERVATIONS
@@ -34,8 +54,8 @@ export const tablesSchema = mysqlTable("tables", {
   idMeja: int("id_meja").autoincrement().primaryKey(),
   noMeja: varchar("no_meja", { length: 50 }).notNull().unique(),
   kapasitas: int("kapasitas").notNull(),
-  zona: mysqlEnum("zona", tableZones).notNull(),
-  status: mysqlEnum("status", tableStatuses).notNull().default("available"),
+  zona: tableZonesEnum.notNull(),
+  status: tableStatusesEnum.notNull().default("available"),
 });
 
 export type Tables = typeof tablesSchema.$inferSelect;
@@ -45,7 +65,7 @@ export const reservationsSchema = mysqlTable("reservations", {
   kodeBooking: varchar("kode_booking", { length: 100 }).notNull().unique(),
   tglJam: timestamp("tgl_jam").notNull(),
   jmlTamu: int("jml_tamu").notNull(),
-  status: mysqlEnum("status", reservationStatuses).notNull().default("pending"),
+  status: reservationStatusesEnum.notNull().default("pending"),
   // FKs
   userId: varchar("user_id", { length: 255 })
     .notNull()
@@ -64,7 +84,7 @@ export type Reservations = typeof reservationsSchema.$inferSelect;
 export const ordersSchema = mysqlTable("orders", {
   idOrder: int("id_order").autoincrement().primaryKey(),
   noOrder: varchar("no_order", { length: 100 }).notNull().unique(),
-  tipeOrder: mysqlEnum("tipe_order", orderTypes).notNull(),
+  tipeOrder: orderTypesEnum.notNull(),
   totalHarga: decimal("total_harga", { precision: 12, scale: 2 }).notNull(),
   // FK: Reservations (1) -> Orders (1) [Pre_Order]
   idReservasi: int("id_reservasi")
@@ -80,8 +100,8 @@ export type Orders = typeof ordersSchema.$inferSelect;
 
 export const paymentsSchema = mysqlTable("payments", {
   idBayar: int("id_bayar").autoincrement().primaryKey(),
-  statusBayar: mysqlEnum("status_bayar", paymentStatuses).notNull().default("pending"),
-  metode: mysqlEnum("metode", paymentMethods).notNull(),
+  statusBayar: paymentStatusesEnum.notNull().default("pending"),
+  metode: paymentMethodsEnum.notNull(),
   jmlBayar: decimal("jml_bayar", { precision: 12, scale: 2 }).notNull(),
   // FKs
   userId: varchar("user_id", { length: 255 })
@@ -96,7 +116,7 @@ export type Payments = typeof paymentsSchema.$inferSelect;
 
 export const auditLogsSchema = mysqlTable("audit_logs", {
   idLog: int("id_log").autoincrement().primaryKey(),
-  sumberApp: mysqlEnum("sumber_app", auditLogSources).notNull(),
+  sumberApp: auditLogSourcesEnum.notNull(),
   aksi: text("aksi").notNull(),
   waktu: timestamp("waktu").notNull().defaultNow(),
   // FK: User (1) -> Audit_Logs (N)
@@ -113,20 +133,24 @@ export type AuditLogs = typeof auditLogsSchema.$inferSelect;
 
 export const categoriesSchema = mysqlTable("categories", {
   idKategori: int("id_kategori").autoincrement().primaryKey(),
-  namaKategori: varchar("nama_kategori", { length: 100 }).notNull().unique(),
+  namaKategori: varchar("nama_kategori", { length: 100 }).notNull(),
+  deskripsi: text("deskripsi"),
+  hargaPaket: decimal("harga_paket", { precision: 12, scale: 2 })
+    .notNull()
+    .default("0.00"),
 });
 
 export type Categories = typeof categoriesSchema.$inferSelect;
 
 export const menusSchema = mysqlTable("menus", {
   idMenu: int("id_menu").autoincrement().primaryKey(),
-  namaMenu: varchar("nama_menu", { length: 255 }).notNull(),
-  harga: decimal("harga", { precision: 12, scale: 2 }).notNull(),
+  namaMenu: varchar("nama_menu", { length: 150 }).notNull(),
+  course: menuCourseEnum.notNull(),
+  harga: decimal("harga", { precision: 12, scale: 2 }).default("0.00"),
   tersedia: boolean("tersedia").notNull().default(true),
-  // FK: Categories (1) -> Menus (N)
   idKategori: int("id_kategori")
     .notNull()
-    .references(() => categoriesSchema.idKategori, { onDelete: "restrict" }),
+    .references(() => categoriesSchema.idKategori, { onDelete: "cascade" }),
 });
 
 export type Menus = typeof menusSchema.$inferSelect;
@@ -134,7 +158,7 @@ export type Menus = typeof menusSchema.$inferSelect;
 export const ingredientsSchema = mysqlTable("ingredients", {
   idBahan: int("id_bahan").autoincrement().primaryKey(),
   namaBahan: varchar("nama_bahan", { length: 255 }).notNull().unique(),
-  satuan: mysqlEnum("satuan", ingredientUnits).notNull(),
+  satuan: ingredientUnitsEnum.notNull(),
   stokSaatIni: decimal("stok_saat_ini", { precision: 10, scale: 2 })
     .notNull()
     .default("0.00"),
@@ -145,7 +169,7 @@ export type Ingredients = typeof ingredientsSchema.$inferSelect;
 export const stockMovementsSchema = mysqlTable("stock_movements", {
   idMutasi: int("id_mutasi").autoincrement().primaryKey(),
   tanggal: timestamp("tanggal").notNull().defaultNow(),
-  tipeMutasi: mysqlEnum("tipe_mutasi", stockMovementTypes).notNull(),
+  tipeMutasi: stockMovementTypesEnum.notNull(),
   jumlah: decimal("jumlah", { precision: 10, scale: 2 }).notNull(),
   // FKs
   idBahan: int("id_bahan")

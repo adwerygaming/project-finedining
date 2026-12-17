@@ -1,9 +1,8 @@
 import { db } from "@/database/Index";
-import { tablesSchema, tableStatuses, type Tables } from "@/database/schema/fancy";
+import { tablesSchema, type TableStatuses, type TableZones, type Tables } from "@/database/schema/fancy";
 import tags from "@/utils/Tags";
 import { asc, eq, sql } from "drizzle-orm/sql";
 import moment from "moment";
-import { tableZones } from '../database/schema/fancy';
 
 interface TablesIsTakenProp {
     tableId: number;
@@ -13,8 +12,8 @@ interface TablesIsTakenProp {
 
 interface TablesCreateProp {
     capacity: number;
-    zone: typeof tableZones;
-    status?: typeof tableStatuses;
+    zone: TableZones;
+    status?: TableStatuses;
 }
 
 const ReservationService = {

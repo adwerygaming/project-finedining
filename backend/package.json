@@ -10,8 +10,9 @@
   },
   "scripts": {
     "ba-db-generate": "bun x auth@latest generate --config src/lib/Auth.ts",
-    "db-migrate": "bun x drizzle-it migrate",
-    "db-push": "bun x drizzle-it push",
+    "db-generate": "bun x drizzle-kit generate",
+    "db-migrate": "bun x drizzle-kit migrate",
+    "db-push": "bun x drizzle-kit push",
     "dev": "bun run src/Index.ts --watch",
     "start": "bun run src/Index.ts"
   },

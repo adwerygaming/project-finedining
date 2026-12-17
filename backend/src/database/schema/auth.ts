@@ -14,7 +14,8 @@ import {
 // 1. ENUMS
 // ==========================================
 
-export const roleNames = ["customer", "admin", "receptionist"] as const;
+export const roleNamesEnum = mysqlEnum("nama_role", ["customer", "admin", "receptionist"]);
+export type RoleNames = typeof roleNamesEnum._.data;
 
 // ==========================================
 // 2. ROLES & BETTER-AUTH TABLES
@@ -22,7 +23,7 @@ export const roleNames = ["customer", "admin", "receptionist"] as const;
 
 export const rolesSchema = mysqlTable("roles", {
   idRole: int("id_role").autoincrement().primaryKey(),
-  namaRole: mysqlEnum("nama_role", roleNames).notNull().unique(),
+  namaRole: roleNamesEnum.notNull().unique(),
 });
 
 export type Roles = typeof rolesSchema.$inferSelect;
