@@ -1,4 +1,4 @@
-import { auditLogs, payments, reservations } from "@/database/schema/fancy";
+import { auditLogsSchema, paymentsSchema, reservationsSchema } from "@/database/schema/fancy";
 import { relations } from "drizzle-orm/_relations";
 import {
     boolean,
@@ -20,12 +20,14 @@ export const roleNames = ["customer", "admin", "receptionist"] as const;
 // 2. ROLES & BETTER-AUTH TABLES
 // ==========================================
 
-export const roles = mysqlTable("roles", {
+export const rolesSchema = mysqlTable("roles", {
   idRole: int("id_role").autoincrement().primaryKey(),
   namaRole: mysqlEnum("nama_role", roleNames).notNull().unique(),
 });
 
-export const user = mysqlTable("user", {
+export type Roles = typeof rolesSchema.$inferSelect;
+
+export const userSchema = mysqlTable("user", {
   id: varchar("id", { length: 255 }).primaryKey(),
   name: text("name").notNull(),
   email: varchar("email", { length: 255 }).notNull().unique(),
@@ -34,16 +36,18 @@ export const user = mysqlTable("user", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow().onUpdateNow(),
   // FK: Roles (1) -> User (N)
-  idRole: int("id_role").references(() => roles.idRole, {
+  idRole: int("id_role").references(() => rolesSchema.idRole, {
     onDelete: "set null",
   }),
 });
 
-export const session = mysqlTable("session", {
+export type User = typeof userSchema.$inferSelect;
+
+export const sessionSchema = mysqlTable("session", {
   id: varchar("id", { length: 255 }).primaryKey(),
   userId: varchar("user_id", { length: 255 })
     .notNull()
-    .references(() => user.id, { onDelete: "cascade" }),
+    .references(() => userSchema.id, { onDelete: "cascade" }),
   token: varchar("token", { length: 255 }).notNull().unique(),
   expiresAt: timestamp("expires_at").notNull(),
   ipAddress: text("ip_address"),
@@ -52,11 +56,13 @@ export const session = mysqlTable("session", {
   updatedAt: timestamp("updated_at").notNull().defaultNow().onUpdateNow(),
 });
 
-export const account = mysqlTable("account", {
+export type Session = typeof sessionSchema.$inferSelect;
+
+export const accountSchema = mysqlTable("account", {
   id: varchar("id", { length: 255 }).primaryKey(),
   userId: varchar("user_id", { length: 255 })
     .notNull()
-    .references(() => user.id, { onDelete: "cascade" }),
+    .references(() => userSchema.id, { onDelete: "cascade" }),
   accountId: text("account_id").notNull(),
   providerId: text("provider_id").notNull(),
   accessToken: text("access_token"),
@@ -70,7 +76,9 @@ export const account = mysqlTable("account", {
   updatedAt: timestamp("updated_at").notNull().defaultNow().onUpdateNow(),
 });
 
-export const verification = mysqlTable("verification", {
+export type Account = typeof accountSchema.$inferSelect;
+
+export const verificationSchema = mysqlTable("verification", {
   id: varchar("id", { length: 255 }).primaryKey(),
   identifier: text("identifier").notNull(),
   value: text("value").notNull(),
@@ -79,20 +87,22 @@ export const verification = mysqlTable("verification", {
   updatedAt: timestamp("updated_at").notNull().defaultNow().onUpdateNow(),
 });
 
-export const rolesRelations = relations(roles, ({ many }) => ({
-  users: many(user),
+export type Verification = typeof verificationSchema.$inferSelect;
+
+export const rolesRelations = relations(rolesSchema, ({ many }) => ({
+  users: many(userSchema),
 }));
 
-export const userRelations = relations(user, ({ one, many }) => ({
-  role: one(roles, { fields: [user.idRole], references: [roles.idRole] }),
-  sessions: many(session),
-  accounts: many(account),
-  reservations: many(reservations),
-  payments: many(payments),
-  auditLogs: many(auditLogs),
+export const userRelations = relations(userSchema, ({ one, many }) => ({
+  role: one(rolesSchema, { fields: [userSchema.idRole], references: [rolesSchema.idRole] }),
+  sessions: many(sessionSchema),
+  accounts: many(accountSchema),
+  reservations: many(reservationsSchema),
+  payments: many(paymentsSchema),
+  auditLogs: many(auditLogsSchema),
 }));
 
-export const jwks = mysqlTable("jwks", {
+export const jwksSchema = mysqlTable("jwks", {
   id: varchar("id", { length: 36 }).primaryKey(),
   publicKey: text("public_key").notNull(),
   privateKey: text("private_key").notNull(),
@@ -102,10 +112,12 @@ export const jwks = mysqlTable("jwks", {
   crv: text("crv"),
 });
 
-export const sessionRelations = relations(session, ({ one }) => ({
-  user: one(user, { fields: [session.userId], references: [user.id] }),
+export type Jwks = typeof jwksSchema.$inferSelect;
+
+export const sessionRelations = relations(sessionSchema, ({ one }) => ({
+  user: one(userSchema, { fields: [sessionSchema.userId], references: [userSchema.id] }),
 }));
 
-export const accountRelations = relations(account, ({ one }) => ({
-  user: one(user, { fields: [account.userId], references: [user.id] }),
+export const accountRelations = relations(accountSchema, ({ one }) => ({
+  user: one(userSchema, { fields: [accountSchema.userId], references: [userSchema.id] }),
 }));

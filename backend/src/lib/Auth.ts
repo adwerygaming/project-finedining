@@ -43,7 +43,11 @@ export const auth = betterAuth({
     database: drizzleAdapter(db, {
         provider: "mysql",
         schema: {
-            ...schemas
+            user: schemas.userSchema,
+            session: schemas.sessionSchema,
+            account: schemas.accountSchema,
+            verification: schemas.verificationSchema,
+            jwks: schemas.jwksSchema,
         },
         
     }),

@@ -1,4 +1,4 @@
-import { user } from "@/database/schema/auth";
+import { userSchema } from "@/database/schema/auth";
 import { relations } from "drizzle-orm/_relations";
 import {
     boolean,
@@ -30,7 +30,7 @@ export const stockMovementTypes = ["in", "out", "adjustment"] as const;
 // 2. TABLES & RESERVATIONS
 // ==========================================
 
-export const tables = mysqlTable("tables", {
+export const tablesSchema = mysqlTable("tables", {
   idMeja: int("id_meja").autoincrement().primaryKey(),
   noMeja: varchar("no_meja", { length: 50 }).notNull().unique(),
   kapasitas: int("kapasitas").notNull(),
@@ -38,7 +38,9 @@ export const tables = mysqlTable("tables", {
   status: mysqlEnum("status", tableStatuses).notNull().default("available"),
 });
 
-export const reservations = mysqlTable("reservations", {
+export type Tables = typeof tablesSchema.$inferSelect;
+
+export const reservationsSchema = mysqlTable("reservations", {
   idReservasi: int("id_reservasi").autoincrement().primaryKey(),
   kodeBooking: varchar("kode_booking", { length: 100 }).notNull().unique(),
   tglJam: timestamp("tgl_jam").notNull(),
@@ -47,17 +49,19 @@ export const reservations = mysqlTable("reservations", {
   // FKs
   userId: varchar("user_id", { length: 255 })
     .notNull()
-    .references(() => user.id, { onDelete: "cascade" }),
+    .references(() => userSchema.id, { onDelete: "cascade" }),
   idMeja: int("id_meja")
     .notNull()
-    .references(() => tables.idMeja, { onDelete: "restrict" }),
+    .references(() => tablesSchema.idMeja, { onDelete: "restrict" }),
 });
+
+export type Reservations = typeof reservationsSchema.$inferSelect;
 
 // ==========================================
 // 3. ORDERS, PAYMENTS & AUDIT LOGS
 // ==========================================
 
-export const orders = mysqlTable("orders", {
+export const ordersSchema = mysqlTable("orders", {
   idOrder: int("id_order").autoincrement().primaryKey(),
   noOrder: varchar("no_order", { length: 100 }).notNull().unique(),
   tipeOrder: mysqlEnum("tipe_order", orderTypes).notNull(),
@@ -65,14 +69,16 @@ export const orders = mysqlTable("orders", {
   // FK: Reservations (1) -> Orders (1) [Pre_Order]
   idReservasi: int("id_reservasi")
     .unique()
-    .references(() => reservations.idReservasi, { onDelete: "set null" }),
+    .references(() => reservationsSchema.idReservasi, { onDelete: "set null" }),
   // FK: Tables (1) -> Orders (N) [Melayani]
-  idMeja: int("id_meja").references(() => tables.idMeja, {
+  idMeja: int("id_meja").references(() => tablesSchema.idMeja, {
     onDelete: "set null",
   }),
 });
 
-export const payments = mysqlTable("payments", {
+export type Orders = typeof ordersSchema.$inferSelect;
+
+export const paymentsSchema = mysqlTable("payments", {
   idBayar: int("id_bayar").autoincrement().primaryKey(),
   statusBayar: mysqlEnum("status_bayar", paymentStatuses).notNull().default("pending"),
   metode: mysqlEnum("metode", paymentMethods).notNull(),
@@ -80,33 +86,39 @@ export const payments = mysqlTable("payments", {
   // FKs
   userId: varchar("user_id", { length: 255 })
     .notNull()
-    .references(() => user.id, { onDelete: "restrict" }),
+    .references(() => userSchema.id, { onDelete: "restrict" }),
   idOrder: int("id_order")
     .notNull()
-    .references(() => orders.idOrder, { onDelete: "cascade" }),
+    .references(() => ordersSchema.idOrder, { onDelete: "cascade" }),
 });
 
-export const auditLogs = mysqlTable("audit_logs", {
+export type Payments = typeof paymentsSchema.$inferSelect;
+
+export const auditLogsSchema = mysqlTable("audit_logs", {
   idLog: int("id_log").autoincrement().primaryKey(),
   sumberApp: mysqlEnum("sumber_app", auditLogSources).notNull(),
   aksi: text("aksi").notNull(),
   waktu: timestamp("waktu").notNull().defaultNow(),
   // FK: User (1) -> Audit_Logs (N)
-  userId: varchar("user_id", { length: 255 }).references(() => user.id, {
+  userId: varchar("user_id", { length: 255 }).references(() => userSchema.id, {
     onDelete: "set null",
   }),
 });
+
+export type AuditLogs = typeof auditLogsSchema.$inferSelect;
 
 // ==========================================
 // 4. CATEGORIES, MENUS, INGREDIENTS & STOCK
 // ==========================================
 
-export const categories = mysqlTable("categories", {
+export const categoriesSchema = mysqlTable("categories", {
   idKategori: int("id_kategori").autoincrement().primaryKey(),
   namaKategori: varchar("nama_kategori", { length: 100 }).notNull().unique(),
 });
 
-export const menus = mysqlTable("menus", {
+export type Categories = typeof categoriesSchema.$inferSelect;
+
+export const menusSchema = mysqlTable("menus", {
   idMenu: int("id_menu").autoincrement().primaryKey(),
   namaMenu: varchar("nama_menu", { length: 255 }).notNull(),
   harga: decimal("harga", { precision: 12, scale: 2 }).notNull(),
@@ -114,10 +126,12 @@ export const menus = mysqlTable("menus", {
   // FK: Categories (1) -> Menus (N)
   idKategori: int("id_kategori")
     .notNull()
-    .references(() => categories.idKategori, { onDelete: "restrict" }),
+    .references(() => categoriesSchema.idKategori, { onDelete: "restrict" }),
 });
 
-export const ingredients = mysqlTable("ingredients", {
+export type Menus = typeof menusSchema.$inferSelect;
+
+export const ingredientsSchema = mysqlTable("ingredients", {
   idBahan: int("id_bahan").autoincrement().primaryKey(),
   namaBahan: varchar("nama_bahan", { length: 255 }).notNull().unique(),
   satuan: mysqlEnum("satuan", ingredientUnits).notNull(),
@@ -126,7 +140,9 @@ export const ingredients = mysqlTable("ingredients", {
     .default("0.00"),
 });
 
-export const stockMovements = mysqlTable("stock_movements", {
+export type Ingredients = typeof ingredientsSchema.$inferSelect;
+
+export const stockMovementsSchema = mysqlTable("stock_movements", {
   idMutasi: int("id_mutasi").autoincrement().primaryKey(),
   tanggal: timestamp("tanggal").notNull().defaultNow(),
   tipeMutasi: mysqlEnum("tipe_mutasi", stockMovementTypes).notNull(),
@@ -134,125 +150,132 @@ export const stockMovements = mysqlTable("stock_movements", {
   // FKs
   idBahan: int("id_bahan")
     .notNull()
-    .references(() => ingredients.idBahan, { onDelete: "cascade" }),
-  idOrder: int("id_order").references(() => orders.idOrder, {
+    .references(() => ingredientsSchema.idBahan, { onDelete: "cascade" }),
+  idOrder: int("id_order").references(() => ordersSchema.idOrder, {
     onDelete: "set null",
   }),
 });
+
+export type StockMovements = typeof stockMovementsSchema.$inferSelect;
+
 // ==========================================
 // 5. M:N JUNCTION TABLES (MEMUAT & RESEP)
 // ==========================================
 
 // Orders (M) <-> Menus (N) [Memuat]
-export const orderItems = mysqlTable(
+export const orderItemsSchema = mysqlTable(
   "order_items",
   {
     idOrder: int("id_order")
       .notNull()
-      .references(() => orders.idOrder, { onDelete: "cascade" }),
+      .references(() => ordersSchema.idOrder, { onDelete: "cascade" }),
     idMenu: int("id_menu")
       .notNull()
-      .references(() => menus.idMenu, { onDelete: "restrict" }),
+      .references(() => menusSchema.idMenu, { onDelete: "restrict" }),
     qty: int("qty").notNull(),
     subtotal: decimal("subtotal", { precision: 12, scale: 2 }).notNull(),
   },
   (table) => [primaryKey({ columns: [table.idOrder, table.idMenu] })]
 );
 
+export type OrderItems = typeof orderItemsSchema.$inferSelect;
+
 // Menus (M) <-> Ingredients (N) [Resep]
-export const recipes = mysqlTable(
+export const recipesSchema = mysqlTable(
   "recipes",
   {
     idMenu: int("id_menu")
       .notNull()
-      .references(() => menus.idMenu, { onDelete: "cascade" }),
+      .references(() => menusSchema.idMenu, { onDelete: "cascade" }),
     idBahan: int("id_bahan")
       .notNull()
-      .references(() => ingredients.idBahan, { onDelete: "cascade" }),
+      .references(() => ingredientsSchema.idBahan, { onDelete: "cascade" }),
     takaran: decimal("takaran", { precision: 10, scale: 2 }).notNull(),
   },
   (table) => [primaryKey({ columns: [table.idMenu, table.idBahan] })]
 );
 
+export type Recipes = typeof recipesSchema.$inferSelect;
+
 // ==========================================
 // 6. DRIZZLE RELATIONS
 // ==========================================
 
-export const tablesRelations = relations(tables, ({ many }) => ({
-  reservations: many(reservations),
-  orders: many(orders),
+export const tablesRelations = relations(tablesSchema, ({ many }) => ({
+  reservations: many(reservationsSchema),
+  orders: many(ordersSchema),
 }));
 
-export const reservationsRelations = relations(reservations, ({ one }) => ({
-  user: one(user, { fields: [reservations.userId], references: [user.id] }),
-  table: one(tables, {
-    fields: [reservations.idMeja],
-    references: [tables.idMeja],
+export const reservationsRelations = relations(reservationsSchema, ({ one }) => ({
+  user: one(userSchema, { fields: [reservationsSchema.userId], references: [userSchema.id] }),
+  table: one(tablesSchema, {
+    fields: [reservationsSchema.idMeja],
+    references: [tablesSchema.idMeja],
   }),
-  preOrder: one(orders),
+  preOrder: one(ordersSchema),
 }));
 
-export const ordersRelations = relations(orders, ({ one, many }) => ({
-  reservation: one(reservations, {
-    fields: [orders.idReservasi],
-    references: [reservations.idReservasi],
+export const ordersRelations = relations(ordersSchema, ({ one, many }) => ({
+  reservation: one(reservationsSchema, {
+    fields: [ordersSchema.idReservasi],
+    references: [reservationsSchema.idReservasi],
   }),
-  table: one(tables, { fields: [orders.idMeja], references: [tables.idMeja] }),
-  payments: many(payments),
-  orderItems: many(orderItems),
-  stockMovements: many(stockMovements),
+  table: one(tablesSchema, { fields: [ordersSchema.idMeja], references: [tablesSchema.idMeja] }),
+  payments: many(paymentsSchema),
+  orderItems: many(orderItemsSchema),
+  stockMovements: many(stockMovementsSchema),
 }));
 
-export const paymentsRelations = relations(payments, ({ one }) => ({
-  user: one(user, { fields: [payments.userId], references: [user.id] }),
-  order: one(orders, { fields: [payments.idOrder], references: [orders.idOrder] }),
+export const paymentsRelations = relations(paymentsSchema, ({ one }) => ({
+  user: one(userSchema, { fields: [paymentsSchema.userId], references: [userSchema.id] }),
+  order: one(ordersSchema, { fields: [paymentsSchema.idOrder], references: [ordersSchema.idOrder] }),
 }));
 
-export const auditLogsRelations = relations(auditLogs, ({ one }) => ({
-  user: one(user, { fields: [auditLogs.userId], references: [user.id] }),
+export const auditLogsRelations = relations(auditLogsSchema, ({ one }) => ({
+  user: one(userSchema, { fields: [auditLogsSchema.userId], references: [userSchema.id] }),
 }));
 
-export const categoriesRelations = relations(categories, ({ many }) => ({
-  menus: many(menus),
+export const categoriesRelations = relations(categoriesSchema, ({ many }) => ({
+  menus: many(menusSchema),
 }));
 
-export const menusRelations = relations(menus, ({ one, many }) => ({
-  category: one(categories, {
-    fields: [menus.idKategori],
-    references: [categories.idKategori],
+export const menusRelations = relations(menusSchema, ({ one, many }) => ({
+  category: one(categoriesSchema, {
+    fields: [menusSchema.idKategori],
+    references: [categoriesSchema.idKategori],
   }),
-  orderItems: many(orderItems),
-  recipes: many(recipes),
+  orderItems: many(orderItemsSchema),
+  recipes: many(recipesSchema),
 }));
 
-export const ingredientsRelations = relations(ingredients, ({ many }) => ({
-  recipes: many(recipes),
-  stockMovements: many(stockMovements),
+export const ingredientsRelations = relations(ingredientsSchema, ({ many }) => ({
+  recipes: many(recipesSchema),
+  stockMovements: many(stockMovementsSchema),
 }));
 
-export const stockMovementsRelations = relations(stockMovements, ({ one }) => ({
-  ingredient: one(ingredients, {
-    fields: [stockMovements.idBahan],
-    references: [ingredients.idBahan],
+export const stockMovementsRelations = relations(stockMovementsSchema, ({ one }) => ({
+  ingredient: one(ingredientsSchema, {
+    fields: [stockMovementsSchema.idBahan],
+    references: [ingredientsSchema.idBahan],
   }),
-  order: one(orders, {
-    fields: [stockMovements.idOrder],
-    references: [orders.idOrder],
+  order: one(ordersSchema, {
+    fields: [stockMovementsSchema.idOrder],
+    references: [ordersSchema.idOrder],
   }),
 }));
 
-export const orderItemsRelations = relations(orderItems, ({ one }) => ({
-  order: one(orders, {
-    fields: [orderItems.idOrder],
-    references: [orders.idOrder],
+export const orderItemsRelations = relations(orderItemsSchema, ({ one }) => ({
+  order: one(ordersSchema, {
+    fields: [orderItemsSchema.idOrder],
+    references: [ordersSchema.idOrder],
   }),
-  menu: one(menus, { fields: [orderItems.idMenu], references: [menus.idMenu] }),
+  menu: one(menusSchema, { fields: [orderItemsSchema.idMenu], references: [menusSchema.idMenu] }),
 }));
 
-export const recipesRelations = relations(recipes, ({ one }) => ({
-  menu: one(menus, { fields: [recipes.idMenu], references: [menus.idMenu] }),
-  ingredient: one(ingredients, {
-    fields: [recipes.idBahan],
-    references: [ingredients.idBahan],
+export const recipesRelations = relations(recipesSchema, ({ one }) => ({
+  menu: one(menusSchema, { fields: [recipesSchema.idMenu], references: [menusSchema.idMenu] }),
+  ingredient: one(ingredientsSchema, {
+    fields: [recipesSchema.idBahan],
+    references: [ingredientsSchema.idBahan],
   }),
 }));
