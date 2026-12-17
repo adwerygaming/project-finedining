@@ -15,7 +15,7 @@ class RegisterController extends Controller
 
     public function show(Request $request): View|RedirectResponse {
         if ($request->session()->has('auth_user') && $request->session()->has('auth_cookie')) {
-            return redirect()->route('dashboard');
+            return redirect()->route('customer.dashboard');
         }
 
         return view('register');
@@ -79,7 +79,7 @@ class RegisterController extends Controller
             'auth_cookie' => $result['cookie'],
         ]);
 
-        return redirect()->route('dashboard');
+        return redirect()->route('customer.dashboard');
     }
 
     public function resend(Request $request): RedirectResponse

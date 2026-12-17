@@ -17,7 +17,6 @@ class CustomerPagesTest extends TestCase
             '/gallery',
             '/contact',
             '/faq',
-            '/customer',
             '/customer/reserve',
             '/customer/bookings',
         ];

@@ -22,6 +22,9 @@ class RegisterFlowTest extends TestCase
         $response->assertOk();
         $response->assertSee('Register');
         $response->assertSee('Confirm Password');
+        $response->assertSee('Kembali ke Beranda');
+        $response->assertDontSee('id="pwl-header"', false);
+        $response->assertDontSee('<footer', false);
     }
 
     public function test_register_validates_password_confirmation(): void
@@ -90,14 +93,14 @@ class RegisterFlowTest extends TestCase
 
         $response = $this->get('/verify-email?token=valid-token-123');
 
-        $response->assertRedirect(route('dashboard'));
+        $response->assertRedirect(route('customer.dashboard'));
         $response->assertSessionHas('auth_cookie', 'better-auth.session_token=signed-session-token');
         $response->assertSessionHas('auth_user.email', 'jane@example.com');
     }
 
     public function test_dashboard_redirects_unauthenticated_users_to_login(): void
     {
-        $response = $this->get('/dashboard');
+        $response = $this->get('/customer');
 
         $response->assertRedirect('/login');
     }
@@ -124,12 +127,13 @@ class RegisterFlowTest extends TestCase
                 'email' => 'jane@example.com',
                 'emailVerified' => true,
             ],
-        ])->get('/dashboard');
+        ])->get('/customer');
 
         $response->assertOk();
         $response->assertSee('Jane Doe');
         $response->assertSee('jane@example.com');
         $response->assertSee('Email Verified');
+        $response->assertSee('Logout');
     }
 
     public function test_logout_clears_session_and_redirects_to_login(): void
@@ -174,6 +178,9 @@ class RegisterFlowTest extends TestCase
         $response->assertSee('jane@example.com');
         $response->assertSee('Resend Verification Email');
         $response->assertDontSee('name="email"', false);
+        $response->assertDontSee('id="pwl-header"', false);
+        $response->assertDontSee('<footer', false);
+        $response->assertDontSee('Kembali ke Beranda');
     }
 
     public function test_resend_verification_uses_session_email_without_form_input(): void

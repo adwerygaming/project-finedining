@@ -16,14 +16,13 @@ class LoginController extends Controller
     public function show(Request $request): View|RedirectResponse
     {
         if ($request->session()->has('auth_user') && $request->session()->has('auth_cookie')) {
-            return redirect()->route('dashboard');
+            return redirect()->route('customer.dashboard');
         }
 
         return view('login');
     }
 
-    public function login(Request $request): RedirectResponse
-    {
+    public function login(Request $request): RedirectResponse {
         $validated = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],
@@ -51,6 +50,6 @@ class LoginController extends Controller
             'auth_cookie' => $result['cookie'],
         ]);
 
-        return redirect()->route('dashboard');
+        return redirect()->route('customer.dashboard');
     }
 }

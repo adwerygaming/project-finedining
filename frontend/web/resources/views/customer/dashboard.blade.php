@@ -23,9 +23,29 @@
                         Dasbor Pelanggan
                     </h1>
                     <p class="mt-2 max-w-2xl text-base text-muted">
+                        @if (!empty($user['name']))
+                            Selamat datang, <span class="font-bold text-base-content">{{ $user['name'] }}</span>
+                            @if (!empty($user['email']))
+                                ({{ $user['email'] }})
+                            @endif
+                            ·
+                        @endif
                         Kelola reservasi meja Anda, pantau status konfirmasi, dan lihat rekomendasi hidangan
                         dari {{ $settings['restaurantName'] }}.
                     </p>
+                    @if (!empty($user))
+                        <div class="mt-3 flex flex-wrap items-center gap-2">
+                            @if (!empty($user['emailVerified']))
+                                <span class="badge badge-sm badge-success bg-green-100 font-bold text-success">
+                                    Email Verified
+                                </span>
+                            @else
+                                <span class="badge badge-sm badge-warning bg-amber-100 font-bold text-warning">
+                                    Pending Verification
+                                </span>
+                            @endif
+                        </div>
+                    @endif
                 </div>
                 <div class="flex flex-wrap gap-3">
                     <a
@@ -40,6 +60,15 @@
                     >
                         Semua Reservasi
                     </a>
+                    <form action="{{ route('logout') }}" method="POST">
+                        @csrf
+                        <button
+                            type="submit"
+                            class="btn btn-outline btn-primary min-h-11 rounded-md bg-base-100 px-5 py-2 text-sm font-bold"
+                        >
+                            Logout
+                        </button>
+                    </form>
                 </div>
             </div>
         </header>

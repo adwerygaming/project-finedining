@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Support\MockRestaurantData;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class CustomerController extends Controller
@@ -90,7 +91,7 @@ class CustomerController extends Controller
         ]);
     }
 
-    public function dashboard(): View
+    public function dashboard(Request $request): View
     {
         $bookings = MockRestaurantData::guestBookings();
         $activeBookings = array_values(array_filter(
@@ -105,6 +106,7 @@ class CustomerController extends Controller
 
         return view('customer.dashboard', [
             'settings' => MockRestaurantData::settings(),
+            'user' => $request->session()->get('auth_user'),
             'bookings' => $bookings,
             'recentBookings' => array_slice($bookings, 0, 3),
             'activeCount' => count($activeBookings),

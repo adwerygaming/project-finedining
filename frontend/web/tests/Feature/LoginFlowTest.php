@@ -22,6 +22,9 @@ class LoginFlowTest extends TestCase
         $response->assertOk();
         $response->assertSee('Login');
         $response->assertSee('Register');
+        $response->assertSee('Kembali ke Beranda');
+        $response->assertDontSee('id="pwl-header"', false);
+        $response->assertDontSee('<footer', false);
     }
 
     public function test_login_authenticates_with_better_auth_and_redirects_to_dashboard(): void
@@ -45,7 +48,7 @@ class LoginFlowTest extends TestCase
             'password' => 'secret123',
         ]);
 
-        $response->assertRedirect(route('dashboard'));
+        $response->assertRedirect(route('customer.dashboard'));
         $response->assertSessionHas('auth_cookie', 'better-auth.session_token=signed-session-token');
         $response->assertSessionHas('auth_user.email', 'jane@example.com');
 

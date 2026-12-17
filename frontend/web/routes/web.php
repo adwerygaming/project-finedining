@@ -17,7 +17,9 @@ Route::get('/contact', [CustomerController::class, 'contact'])->name('contact');
 Route::get('/faq', [CustomerController::class, 'faq'])->name('faq');
 
 Route::prefix('customer')->name('customer.')->group(function () {
-    Route::get('/', [CustomerController::class, 'dashboard'])->name('dashboard');
+    Route::get('/', [CustomerController::class, 'dashboard'])
+        ->middleware('backend.auth')
+        ->name('dashboard');
     Route::get('/reserve', [CustomerController::class, 'reserve'])->name('reserve');
     Route::get('/bookings', [CustomerController::class, 'bookings'])->name('bookings');
 });
@@ -34,6 +36,5 @@ Route::get('/verify-email', [RegisterController::class, 'verify'])->name('verifi
 Route::post('/verify-email/resend', [RegisterController::class, 'resend'])->name('verification.resend');
 
 Route::middleware('backend.auth')->group(function () {
-    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::post('/logout', [DashboardController::class, 'logout'])->name('logout');
 });

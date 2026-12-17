@@ -1,3 +1,4 @@
 {
-    "cmake.sourceDirectory": "/home/masdepan/programming/project-finedining/frontend/mobile/linux"
+    "cmake.sourceDirectory": "/home/masdepan/programming/project-finedining/frontend/mobile/linux",
+    "cmake.ignoreCMakeListsMissing": true
 }
