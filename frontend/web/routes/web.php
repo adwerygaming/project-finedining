@@ -1,14 +1,28 @@
 <?php
 
+use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\RegisterController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
+// Public & Customer Pages (Ruang Rasa)
+Route::get('/', [CustomerController::class, 'home'])->name('home');
+Route::get('/about', [CustomerController::class, 'about'])->name('about');
+Route::get('/menu', [CustomerController::class, 'menu'])->name('menu');
+Route::get('/menu/{id}', [CustomerController::class, 'menuDetail'])->name('menu.show');
+Route::get('/promotions', [CustomerController::class, 'promotions'])->name('promotions');
+Route::get('/gallery', [CustomerController::class, 'gallery'])->name('gallery');
+Route::get('/contact', [CustomerController::class, 'contact'])->name('contact');
+Route::get('/faq', [CustomerController::class, 'faq'])->name('faq');
+
+Route::prefix('customer')->name('customer.')->group(function () {
+    Route::get('/', [CustomerController::class, 'dashboard'])->name('dashboard');
+    Route::get('/reserve', [CustomerController::class, 'reserve'])->name('reserve');
+    Route::get('/bookings', [CustomerController::class, 'bookings'])->name('bookings');
 });
 
+// Existing Auth Routes (Untouched)
 Route::get('/login', [LoginController::class, 'show'])->name('login.form');
 Route::post('/login', [LoginController::class, 'login'])->name('login');
 
