@@ -189,10 +189,7 @@ export const reservationsRelations = relations(reservations, ({ one }) => ({
     fields: [reservations.idMeja],
     references: [tables.idMeja],
   }),
-  preOrder: one(orders, {
-    fields: [reservations.idReservasi],
-    references: [orders.idReservasi],
-  }),
+  preOrder: one(orders),
 }));
 
 export const ordersRelations = relations(orders, ({ one, many }) => ({
