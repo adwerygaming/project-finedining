@@ -169,9 +169,22 @@ function initReservationWizard(showToast) {
     const guestsInput = document.getElementById('wizard-guests');
     const areaInput = document.getElementById('wizard-area');
     const notesInput = document.getElementById('wizard-notes');
+    const tablesList = document.getElementById('wizard-tables-list');
     const tablesEmpty = document.getElementById('wizard-tables-empty');
     const paymentSummaryList = document.getElementById('wizard-payment-summary');
     const ticketList = document.getElementById('wizard-ticket');
+
+    const checkAvailabilityUrl = wizard.dataset.checkAvailabilityUrl ?? '';
+    const tablesUrl = wizard.dataset.tablesUrl ?? '';
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? '';
+    let areaLabels = {};
+    try {
+        areaLabels = JSON.parse(wizard.dataset.areaLabels ?? '{}');
+    } catch {
+        areaLabels = {};
+    }
+    let availabilityBlocked = false;
+    let isCheckingAvailability = false;
 
     const formatRupiah = (amount) =>
         `Rp${new Intl.NumberFormat('id-ID').format(Number(amount) || 0)}`;
@@ -445,15 +458,188 @@ function initReservationWizard(showToast) {
     });
 
     if (areaInput) {
-        areaInput.addEventListener('change', filterTables);
+        areaInput.addEventListener('change', () => {
+            availabilityBlocked = false;
+            setFieldError(null, 'wizard-table', '');
+            setError('');
+            filterTables();
+        });
     }
 
+    if (tablesList) {
+        tablesList.addEventListener('change', (event) => {
+            if (event.target?.matches('input[name="wizard_table"]')) {
+                availabilityBlocked = false;
+                setFieldError(null, 'wizard-table', '');
+                setError('');
+            }
+        });
+    }
+
+    [dateInput, timeInput, guestsInput].forEach((el) => {
+        if (!el) return;
+        const eventName = el.tagName === 'SELECT' ? 'change' : 'input';
+        el.addEventListener(eventName, () => {
+            availabilityBlocked = false;
+        });
+    });
+
+    const escapeHtml = (str) =>
+        String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+
+    const normalizeZoneKey = (rawZone) => {
+        const lower = String(rawZone ?? '').toLowerCase();
+        if (lower === 'indoor') return 'Indoor';
+        if (lower === 'outdoor') return 'Outdoor';
+        if (lower === 'vip') return 'VIP';
+        return String(rawZone ?? '');
+    };
+
+    const renderTables = (tables) => {
+        if (!tablesList) return;
+        tablesList.innerHTML = tables
+            .map((table, index) => {
+                const tableId = escapeHtml(table.idMeja);
+                const tableNumber = escapeHtml(table.noMeja ?? table.idMeja);
+                const tableCapacity = escapeHtml(table.kapasitas);
+                const areaKey = normalizeZoneKey(table.zona);
+                const areaLabel = escapeHtml(areaLabels[areaKey] ?? areaKey);
+                const safeAreaKey = escapeHtml(areaKey);
+                const tableLabel = `Meja ${tableNumber} (${areaLabel} · ${tableCapacity} kursi)`;
+
+                return `
+                    <label
+                        data-table-option
+                        data-table-id="${tableId}"
+                        data-table-area="${safeAreaKey}"
+                        data-table-area-label="${areaLabel}"
+                        data-table-capacity="${tableCapacity}"
+                        data-table-label="${tableLabel}"
+                        class="flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-base-300 bg-base-100 p-4 hover:border-primary"
+                    >
+                        <div class="flex items-center gap-3">
+                            <input
+                                type="radio"
+                                name="wizard_table"
+                                value="${tableId}"
+                                class="radio radio-primary"
+                                ${index === 0 ? 'checked' : ''}
+                            />
+                            <div>
+                                <p class="font-extrabold">Meja ${tableNumber}</p>
+                                <p class="text-sm text-muted">
+                                    ${areaLabel} · Kapasitas ${tableCapacity} tamu
+                                </p>
+                            </div>
+                        </div>
+                        <span class="badge badge-sm badge-success bg-green-100 font-bold text-success">
+                            Tersedia
+                        </span>
+                    </label>`;
+            })
+            .join('');
+
+        filterTables();
+    };
+
+    const refetchTables = async () => {
+        if (!tablesUrl) return;
+        try {
+            const res = await fetch(tablesUrl, {
+                headers: { Accept: 'application/json' },
+            });
+            if (!res.ok) return;
+            const json = await res.json();
+            if (Array.isArray(json?.data)) {
+                renderTables(json.data);
+            }
+        } catch {
+            // Keep existing table list if refetch fails
+        }
+    };
+
+    const checkTableAvailability = async (btn) => {
+        if (availabilityBlocked) {
+            const msg = 'Meja yang dipilih tidak tersedia. Silakan ubah pilihan meja, section, tanggal, atau jam terlebih dahulu.';
+            setFieldError(null, 'wizard-table', msg);
+            setError(msg);
+            return false;
+        }
+
+        if (!checkAvailabilityUrl) return true;
+        if (isCheckingAvailability) return false;
+
+        const selectedRadio = wizard.querySelector('input[name="wizard_table"]:checked');
+        const tableId = Number(selectedRadio?.value ?? 0);
+        const date = dateInput?.value ?? '';
+        const time = timeInput?.value ?? '';
+
+        const originalText = btn.textContent;
+        isCheckingAvailability = true;
+        btn.disabled = true;
+        btn.textContent = 'Memeriksa ketersediaan...';
+
+        try {
+            const res = await fetch(checkAvailabilityUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Accept: 'application/json',
+                    ...(csrfToken ? { 'X-CSRF-TOKEN': csrfToken } : {}),
+                },
+                body: JSON.stringify({
+                    date,
+                    time,
+                    table_id: tableId,
+                }),
+            });
+
+            const json = await res.json().catch(() => ({}));
+
+            if (res.ok && json?.available === true) {
+                availabilityBlocked = false;
+                setFieldError(null, 'wizard-table', '');
+                setError('');
+                return true;
+            }
+
+            availabilityBlocked = true;
+            const msg =
+                json?.message ||
+                'Meja yang dipilih tidak tersedia pada tanggal dan jam tersebut. Silakan pilih meja lain.';
+            setFieldError(null, 'wizard-table', msg);
+            setError(msg);
+            await refetchTables();
+            return false;
+        } catch {
+            availabilityBlocked = true;
+            const msg = 'Gagal memeriksa ketersediaan meja. Silakan coba lagi atau pilih meja lain.';
+            setFieldError(null, 'wizard-table', msg);
+            setError(msg);
+            await refetchTables();
+            return false;
+        } finally {
+            isCheckingAvailability = false;
+            btn.disabled = false;
+            btn.textContent = originalText;
+        }
+    };
+
     wizard.querySelectorAll('[data-wizard-next]').forEach((btn) => {
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', async () => {
             const target = Number(btn.dataset.wizardNext);
             if (target === 1 && !validateCustomerStep()) return;
             if (target === 2 && !validateReservationStep()) return;
-            if (target === 3 && !validateTableStep()) return;
+            if (target === 3) {
+                if (!validateTableStep()) return;
+                const available = await checkTableAvailability(btn);
+                if (!available) return;
+            }
             if (target === 4 && !validateThemeStep()) return;
             goToStep(target);
         });

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class CustomerPagesTest extends TestCase
@@ -78,5 +79,127 @@ class CustomerPagesTest extends TestCase
         $response->assertSee('data-field-error="wizard-email"', false);
         $response->assertSee('data-field-error="wizard-phone"', false);
         $response->assertDontSee('Pilihan Menu Awal');
+    }
+
+    public function test_reserve_page_renders_available_tables_from_backend_api(): void
+    {
+        config(['services.backend.url' => 'http://backend.test']);
+
+        Http::fake([
+            'http://backend.test/api/tables/available' => Http::response([
+                'data' => [
+                    [
+                        'idMeja' => 12,
+                        'noMeja' => 'V02',
+                        'kapasitas' => 6,
+                        'zona' => 'vip',
+                        'status' => 'available',
+                    ],
+                    [
+                        'idMeja' => 15,
+                        'noMeja' => 'I04',
+                        'kapasitas' => 4,
+                        'zona' => 'indoor',
+                        'status' => 'available',
+                    ],
+                ],
+            ], 200),
+        ]);
+
+        $response = $this->get('/customer/reserve');
+
+        $response->assertOk();
+        $response->assertSee('Meja V02');
+        $response->assertSee('VIP · Kapasitas 6 tamu');
+        $response->assertSee('data-table-id="12"', false);
+        $response->assertSee('data-table-area="VIP"', false);
+        $response->assertSee('data-table-capacity="6"', false);
+        $response->assertSee('Meja I04');
+        $response->assertSee('Dalam Ruangan · Kapasitas 4 tamu');
+        $response->assertSee('data-table-id="15"', false);
+        $response->assertSee('data-table-area="Indoor"', false);
+    }
+
+    public function test_check_availability_endpoint_returns_true_when_table_is_not_taken(): void
+    {
+        config(['services.backend.url' => 'http://backend.test']);
+
+        Http::fake([
+            'http://backend.test/api/tables/available' => Http::response([
+                'isTaken' => false,
+            ], 200),
+        ]);
+
+        $response = $this->postJson('/customer/reserve/check-availability', [
+            'date' => '2026-12-20',
+            'time' => '19:00',
+            'table_id' => 12,
+        ]);
+
+        $response->assertOk()->assertJson([
+            'available' => true,
+        ]);
+
+        Http::assertSent(function ($request) {
+            return $request->url() === 'http://backend.test/api/tables/available'
+                && $request['tableId'] === 12
+                && $request['time'] === '19:00'
+                && is_string($request['date'])
+                && str_ends_with($request['date'], 'Z');
+        });
+    }
+
+    public function test_check_availability_endpoint_returns_false_when_table_is_taken(): void
+    {
+        config(['services.backend.url' => 'http://backend.test']);
+
+        Http::fake([
+            'http://backend.test/api/tables/available' => Http::response([
+                'isTaken' => true,
+            ], 200),
+        ]);
+
+        $response = $this->postJson('/customer/reserve/check-availability', [
+            'date' => '2026-12-20',
+            'time' => '19:00',
+            'table_id' => 12,
+        ]);
+
+        $response->assertOk()->assertJson([
+            'available' => false,
+        ]);
+    }
+
+    public function test_reserve_tables_endpoint_returns_available_tables(): void
+    {
+        config(['services.backend.url' => 'http://backend.test']);
+
+        Http::fake([
+            'http://backend.test/api/tables/available' => Http::response([
+                'data' => [
+                    [
+                        'idMeja' => 3,
+                        'noMeja' => 'O01',
+                        'kapasitas' => 2,
+                        'zona' => 'outdoor',
+                        'status' => 'available',
+                    ],
+                ],
+            ], 200),
+        ]);
+
+        $response = $this->getJson('/customer/reserve/tables');
+
+        $response->assertOk()->assertJson([
+            'data' => [
+                [
+                    'idMeja' => 3,
+                    'noMeja' => 'O01',
+                    'kapasitas' => 2,
+                    'zona' => 'outdoor',
+                    'status' => 'available',
+                ],
+            ],
+        ]);
     }
 }

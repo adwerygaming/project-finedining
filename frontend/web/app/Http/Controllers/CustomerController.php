@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\Api\ReservationService;
 use App\Support\MockRestaurantData;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -114,12 +115,9 @@ class CustomerController extends Controller
         ]);
     }
 
-    public function reserve(Request $request): View
+    public function reserve(Request $request, ReservationService $reservationService): View
     {
-        $availableTables = array_values(array_filter(
-            MockRestaurantData::tables(),
-            fn (array $table): bool => !$table['maintenance']
-        ));
+        $availableTables = $reservationService->getTables();
 
         return view('customer.reserve', [
             'settings' => MockRestaurantData::settings(),

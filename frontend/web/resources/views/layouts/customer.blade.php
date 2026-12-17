@@ -26,6 +26,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="csrf-token" content="{{ csrf_token() }}" />
     <title>@yield('title', $restaurantName . ' | Reservasi dan Pengelolaan Restoran')</title>
     <meta name="description" content="Jelajahi hidangan Nusantara, ajukan reservasi meja, dan kelola pemesanan Anda di Ruang Rasa Restaurant." />
     <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}" />

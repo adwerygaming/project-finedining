@@ -24,6 +24,9 @@
         class="mx-auto w-full max-w-4xl px-4 py-9 sm:px-8 sm:py-12"
         data-reserve-wizard
         data-duration="{{ $settings['durationMinutes'] }}"
+        data-check-availability-url="{{ route('customer.reserve.check-availability') }}"
+        data-tables-url="{{ route('customer.reserve.tables') }}"
+        data-area-labels='@json($areaLabels)'
     >
         <header class="mb-7 print:hidden">
             <p class="font-extrabold tracking-widest text-primary uppercase">
@@ -222,27 +225,40 @@
 
             <div id="wizard-tables-list" class="mt-5 grid gap-3 sm:grid-cols-2">
                 @foreach ($tables as $index => $table)
+                    @php
+                        $tableId = $table['idMeja'];
+                        $tableNumber = $table['noMeja'] ?? $tableId;
+                        $tableCapacity = $table['kapasitas'];
+                        $rawZone = (string) ($table['zona'] ?? '');
+                        $areaKey = match (strtolower($rawZone)) {
+                            'indoor' => 'Indoor',
+                            'outdoor' => 'Outdoor',
+                            'vip' => 'VIP',
+                            default => $rawZone,
+                        };
+                        $areaLabel = $areaLabels[$areaKey] ?? $areaKey;
+                    @endphp
                     <label
                         data-table-option
-                        data-table-id="{{ $table['id'] }}"
-                        data-table-area="{{ $table['area'] }}"
-                        data-table-area-label="{{ $areaLabels[$table['area']] ?? $table['area'] }}"
-                        data-table-capacity="{{ $table['capacity'] }}"
-                        data-table-label="Meja {{ $table['id'] }} ({{ $areaLabels[$table['area']] ?? $table['area'] }} · {{ $table['capacity'] }} kursi)"
+                        data-table-id="{{ $tableId }}"
+                        data-table-area="{{ $areaKey }}"
+                        data-table-area-label="{{ $areaLabel }}"
+                        data-table-capacity="{{ $tableCapacity }}"
+                        data-table-label="Meja {{ $tableNumber }} ({{ $areaLabel }} · {{ $tableCapacity }} kursi)"
                         class="flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-base-300 bg-base-100 p-4 hover:border-primary"
                     >
                         <div class="flex items-center gap-3">
                             <input
                                 type="radio"
                                 name="wizard_table"
-                                value="{{ $table['id'] }}"
+                                value="{{ $tableId }}"
                                 class="radio radio-primary"
                                 @checked($index === 0)
                             />
                             <div>
-                                <p class="font-extrabold">Meja {{ $table['id'] }}</p>
+                                <p class="font-extrabold">Meja {{ $tableNumber }}</p>
                                 <p class="text-sm text-muted">
-                                    {{ $areaLabels[$table['area']] ?? $table['area'] }} · Kapasitas {{ $table['capacity'] }} tamu
+                                    {{ $areaLabel }} · Kapasitas {{ $tableCapacity }} tamu
                                 </p>
                             </div>
                         </div>
@@ -255,7 +271,7 @@
 
             <div
                 id="wizard-tables-empty"
-                class="mt-5 hidden rounded-lg border border-dashed border-control bg-base-200 p-5 text-center text-sm text-muted"
+                class="mt-5 {{ empty($tables) ? '' : 'hidden' }} rounded-lg border border-dashed border-control bg-base-200 p-5 text-center text-sm text-muted"
             >
                 Tidak ada meja tersedia untuk kombinasi jumlah tamu dan section ini. Silakan ubah section atau jumlah orang.
             </div>

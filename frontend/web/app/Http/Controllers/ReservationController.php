@@ -8,8 +8,7 @@ use Illuminate\Http\Request;
 
 class ReservationController extends Controller
 {
-       public function __construct(private readonly ApiReservationService $reservationService)
-    {
+    public function __construct(private readonly ApiReservationService $reservationService) {
     }
 
     public function verifyTableAvailability(Request $request): array {
@@ -28,6 +27,12 @@ class ReservationController extends Controller
         return [
             'available' => $isAvailable,
             'message' => $isAvailable ? 'Table is available.' : 'No tables available for the selected time.',
+        ];
+    }
+
+    public function tables(): array {
+        return [
+            'data' => $this->reservationService->getTables(),
         ];
     }
 }
