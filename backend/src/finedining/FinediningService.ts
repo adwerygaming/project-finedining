@@ -2,6 +2,7 @@ import { db } from "@/database/Index";
 import { tablesSchema, tableStatuses, type Tables } from "@/database/schema/fancy";
 import tags from "@/utils/Tags";
 import { asc, eq, sql } from "drizzle-orm/sql";
+import moment from "moment";
 import { tableZones } from '../database/schema/fancy';
 
 const ReservationService = {
@@ -22,8 +23,10 @@ interface TablesCreateProp {
 
 const TablesService = {
     async isTaken({ tableId, date, time }: TablesIsTakenProp): Promise<boolean> {
+        const formattedTime = moment(time, "HH:mm").format("HH:mm:ss");
+
         const [rows] = await db.execute<{ is_taken: number }>(
-            sql`SELECT fn_has_reservation_conflict(${tableId}, ${date}, ${time}) AS is_taken`
+            sql`SELECT fn_has_reservation_conflict(${tableId}, ${date}, ${formattedTime}) AS is_taken`
         );
 
         const isTaken = Boolean(rows[0]?.is_taken);
