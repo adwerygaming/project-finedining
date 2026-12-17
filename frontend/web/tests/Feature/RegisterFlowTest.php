@@ -134,6 +134,7 @@ class RegisterFlowTest extends TestCase
         $response->assertSee('jane@example.com');
         $response->assertSee('Email Verified');
         $response->assertSee('Logout');
+        $response->assertSee('Belum ada reservasi tersimpan');
     }
 
     public function test_logout_clears_session_and_redirects_to_login(): void

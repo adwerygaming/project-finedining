@@ -5,15 +5,13 @@ namespace App\Services\Api;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 
-class AuthService
-{
+class AuthService {
     /**
      * Sign in an existing user via Better Auth email sign-in.
      *
      * @return array{ok: bool, status: int, user: ?array, cookie: ?string, message: ?string}
      */
-    public function login(string $email, string $password): array
-    {
+    public function login(string $email, string $password): array {
         $res = Http::acceptJson()->post($this->backendUrl('/api/auth/sign-in/email'), [
             'email' => $email,
             'password' => $password,
@@ -37,8 +35,7 @@ class AuthService
      *
      * @return array{ok: bool, status: int, data: array, message: ?string}
      */
-    public function register(string $name, string $email, string $password): array
-    {
+    public function register(string $name, string $email, string $password): array {
         $res = Http::acceptJson()->post($this->backendUrl('/api/auth/sign-up/email'), [
             'name' => $name,
             'email' => $email,
@@ -58,8 +55,7 @@ class AuthService
      *
      * @return array{ok: bool, user: ?array, cookie: ?string, message: ?string}
      */
-    public function verifyEmail(string $token): array
-    {
+    public function verifyEmail(string $token): array {
         $res = Http::acceptJson()
             ->withOptions(['allow_redirects' => false])
             ->get($this->backendUrl('/api/auth/verify-email'), [
@@ -90,8 +86,7 @@ class AuthService
      *
      * @return array{ok: bool, message: ?string}
      */
-    public function resendVerificationEmail(string $email): array
-    {
+    public function resendVerificationEmail(string $email): array {
         $res = Http::acceptJson()->post($this->backendUrl('/api/auth/send-verification-email'), [
             'email' => $email,
         ]);
@@ -107,8 +102,7 @@ class AuthService
     /**
      * Fetch the current Better Auth session using the stored Cookie header.
      */
-    public function getSession(string $cookie): ?array
-    {
+    public function getSession(string $cookie): ?array {
         $res = Http::acceptJson()
             ->withHeaders(['Cookie' => $cookie])
             ->get($this->backendUrl('/api/auth/get-session'));
@@ -128,8 +122,7 @@ class AuthService
     /**
      * Sign out the current Better Auth session.
      */
-    public function logout(string $cookie): bool
-    {
+    public function logout(string $cookie): bool {
         $res = Http::acceptJson()
             ->withHeaders(['Cookie' => $cookie])
             ->post($this->backendUrl('/api/auth/sign-out'), []);
@@ -142,8 +135,7 @@ class AuthService
      *
      * @return array{ok: bool, status: int, user: ?array, cookie: ?string, message: ?string}
      */
-    private function extractAuthenticatedSession(Response $res, string $missingSessionMessage): array
-    {
+    private function extractAuthenticatedSession(Response $res, string $missingSessionMessage): array {
         $data = $res->json() ?? [];
         $cookie = $this->extractCookieHeader($res);
         $user = $data['user'] ?? null;
@@ -172,15 +164,13 @@ class AuthService
         ];
     }
 
-    private function backendUrl(string $path): string
-    {
+    private function backendUrl(string $path): string {
         $base = rtrim((string) config('services.backend.url'), '/');
 
         return $base . $path;
     }
 
-    private function extractErrorMessage(Response $res, string $fallback): ?string
-    {
+    private function extractErrorMessage(Response $res, string $fallback): ?string {
         if ($res->successful()) {
             return null;
         }
@@ -193,8 +183,7 @@ class AuthService
         return $fallback;
     }
 
-    private function extractCookieHeader(Response $res): ?string
-    {
+    private function extractCookieHeader(Response $res): ?string {
         $setCookies = $res->toPsrResponse()->getHeader('Set-Cookie');
         if (empty($setCookies)) {
             return null;

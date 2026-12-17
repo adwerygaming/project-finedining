@@ -114,23 +114,20 @@ class CustomerController extends Controller
         ]);
     }
 
-    public function reserve(): View
+    public function reserve(Request $request): View
     {
         $availableTables = array_values(array_filter(
             MockRestaurantData::tables(),
             fn (array $table): bool => !$table['maintenance']
         ));
-        $availableMenu = array_values(array_filter(
-            MockRestaurantData::menuItems(),
-            fn (array $item): bool => $item['available']
-        ));
 
         return view('customer.reserve', [
             'settings' => MockRestaurantData::settings(),
+            'user' => $request->session()->get('auth_user'),
             'tables' => $availableTables,
             'areaLabels' => MockRestaurantData::areaLabels(),
             'bookingOptions' => MockRestaurantData::bookingOptions(),
-            'menuItems' => $availableMenu,
+            'menuThemes' => MockRestaurantData::menuThemes(),
         ]);
     }
 

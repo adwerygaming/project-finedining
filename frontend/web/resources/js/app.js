@@ -161,16 +161,20 @@ function initReservationWizard(showToast) {
     const stepPills = wizard.querySelectorAll('[data-wizard-step-pill]');
     const errorBox = document.getElementById('wizard-error');
 
+    const nameInput = document.getElementById('wizard-name');
+    const emailInput = document.getElementById('wizard-email');
+    const phoneInput = document.getElementById('wizard-phone');
     const dateInput = document.getElementById('wizard-date');
     const timeInput = document.getElementById('wizard-time');
     const guestsInput = document.getElementById('wizard-guests');
     const areaInput = document.getElementById('wizard-area');
-    const nameInput = document.getElementById('wizard-name');
-    const emailInput = document.getElementById('wizard-email');
-    const phoneInput = document.getElementById('wizard-phone');
     const notesInput = document.getElementById('wizard-notes');
-    const summaryList = document.getElementById('wizard-summary');
+    const tablesEmpty = document.getElementById('wizard-tables-empty');
+    const paymentSummaryList = document.getElementById('wizard-payment-summary');
     const ticketList = document.getElementById('wizard-ticket');
+
+    const formatRupiah = (amount) =>
+        `Rp${new Intl.NumberFormat('id-ID').format(Number(amount) || 0)}`;
 
     const setError = (message) => {
         if (!errorBox) return;
@@ -178,10 +182,138 @@ function initReservationWizard(showToast) {
         errorBox.classList.toggle('hidden', !message);
     };
 
+    const setFieldError = (fieldEl, errorKey, message) => {
+        const errorEl = wizard.querySelector(`[data-field-error="${errorKey}"]`);
+        if (errorEl) {
+            errorEl.textContent = message;
+            errorEl.classList.toggle('hidden', !message);
+        }
+        if (fieldEl) {
+            const hasError = Boolean(message);
+            fieldEl.classList.toggle('border-error', hasError);
+            fieldEl.classList.toggle('input-error', hasError);
+            fieldEl.classList.toggle('border-control', !hasError);
+            fieldEl.setAttribute('aria-invalid', hasError ? 'true' : 'false');
+        }
+        return !message;
+    };
+
+    const validateCustomerStep = () => {
+        const name = nameInput?.value.trim() ?? '';
+        const email = emailInput?.value.trim() ?? '';
+        const phoneRaw = phoneInput?.value.trim() ?? '';
+        const phoneNormalized = phoneRaw.replace(/[\s-]/g, '');
+
+        let valid = true;
+        if (!name) {
+            valid = setFieldError(nameInput, 'wizard-name', 'Nama lengkap wajib diisi.') && valid;
+        } else if (name.length < 2) {
+            valid = setFieldError(nameInput, 'wizard-name', 'Nama lengkap minimal 2 karakter.') && valid;
+        } else {
+            setFieldError(nameInput, 'wizard-name', '');
+        }
+
+        if (!email) {
+            valid = setFieldError(emailInput, 'wizard-email', 'Email wajib diisi.') && valid;
+        } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            valid = setFieldError(emailInput, 'wizard-email', 'Format email tidak valid (contoh: nama@contoh.com).') && valid;
+        } else {
+            setFieldError(emailInput, 'wizard-email', '');
+        }
+
+        if (!phoneRaw) {
+            valid = setFieldError(phoneInput, 'wizard-phone', 'No HP wajib diisi.') && valid;
+        } else if (!/^(\+62|62|0)[0-9]{8,13}$/.test(phoneNormalized)) {
+            valid = setFieldError(phoneInput, 'wizard-phone', 'Format No HP tidak valid (gunakan 08... atau +62..., 9–15 digit).') && valid;
+        } else {
+            setFieldError(phoneInput, 'wizard-phone', '');
+        }
+
+        if (!valid) {
+            setError('Periksa kembali data customer yang ditandai merah.');
+        }
+        return valid;
+    };
+
+    const validateReservationStep = () => {
+        const dateVal = dateInput?.value ?? '';
+        const timeVal = timeInput?.value ?? '';
+        const guestsVal = Number(guestsInput?.value ?? 0);
+        const todayStr = new Date().toISOString().slice(0, 10);
+
+        let valid = true;
+        if (!dateVal) {
+            valid = setFieldError(dateInput, 'wizard-date', 'Tanggal reservasi wajib diisi.') && valid;
+        } else if (dateVal < todayStr) {
+            valid = setFieldError(dateInput, 'wizard-date', 'Tanggal reservasi tidak boleh di masa lalu.') && valid;
+        } else {
+            setFieldError(dateInput, 'wizard-date', '');
+        }
+
+        if (!timeVal) {
+            valid = setFieldError(timeInput, 'wizard-time', 'Jam kedatangan wajib dipilih.') && valid;
+        } else {
+            setFieldError(timeInput, 'wizard-time', '');
+        }
+
+        if (!guestsInput?.value || Number.isNaN(guestsVal) || !Number.isInteger(guestsVal)) {
+            valid = setFieldError(guestsInput, 'wizard-guests', 'Jumlah orang wajib diisi dengan angka bulat.') && valid;
+        } else if (guestsVal < 1 || guestsVal > 12) {
+            valid = setFieldError(guestsInput, 'wizard-guests', 'Jumlah orang harus antara 1 hingga 12 tamu.') && valid;
+        } else {
+            setFieldError(guestsInput, 'wizard-guests', '');
+        }
+
+        if (!valid) {
+            setError('Periksa kembali detail reservasi yang ditandai merah.');
+        }
+        return valid;
+    };
+
+    const validateTableStep = () => {
+        const selectedRadio = wizard.querySelector('input[name="wizard_table"]:checked');
+        const selectedOption = selectedRadio?.closest('[data-table-option]');
+        const isVisible = selectedOption && !selectedOption.classList.contains('hidden');
+
+        if (!selectedRadio || !isVisible) {
+            setFieldError(null, 'wizard-table', 'Pilih satu meja yang tersedia untuk melanjutkan.');
+            setError('Tidak ada meja yang dipilih atau tersedia untuk jumlah tamu tersebut.');
+            return false;
+        }
+
+        setFieldError(null, 'wizard-table', '');
+        return true;
+    };
+
+    const validateThemeStep = () => {
+        const selectedTheme = wizard.querySelector('input[name="wizard_theme"]:checked');
+        if (!selectedTheme) {
+            setFieldError(null, 'wizard-theme', 'Pilih salah satu tema makanan.');
+            setError('Pilih tema makanan terlebih dahulu.');
+            return false;
+        }
+
+        setFieldError(null, 'wizard-theme', '');
+        return true;
+    };
+
+    const validatePaymentStep = () => {
+        const selectedMethod = wizard.querySelector('input[name="wizard_payment_method"]:checked');
+        if (!selectedMethod) {
+            setFieldError(null, 'wizard-payment', 'Pilih metode pembayaran DP terlebih dahulu.');
+            setError('Pilih metode pembayaran DP untuk menyelesaikan reservasi.');
+            return false;
+        }
+
+        setFieldError(null, 'wizard-payment', '');
+        return true;
+    };
+
     const filterTables = () => {
         const guests = Number(guestsInput?.value ?? 2);
         const area = areaInput?.value ?? 'Any';
         const options = wizard.querySelectorAll('[data-table-option]');
+        let visibleCount = 0;
         let firstVisibleRadio = null;
         let hasCheckedVisible = false;
 
@@ -192,49 +324,75 @@ function initReservationWizard(showToast) {
             opt.classList.toggle('hidden', !matches);
             const radio = opt.querySelector('input[type="radio"]');
             if (matches && radio) {
+                visibleCount += 1;
                 if (!firstVisibleRadio) firstVisibleRadio = radio;
                 if (radio.checked) hasCheckedVisible = true;
+            } else if (radio && radio.checked) {
+                radio.checked = false;
             }
         });
 
         if (!hasCheckedVisible && firstVisibleRadio) {
             firstVisibleRadio.checked = true;
         }
+        if (tablesEmpty) {
+            tablesEmpty.classList.toggle('hidden', visibleCount > 0);
+        }
+        if (visibleCount > 0) {
+            setFieldError(null, 'wizard-table', '');
+        }
     };
 
     const buildDetailsMarkup = (entries) =>
         entries
             .map(
-                ([label, value]) => `
-                <div class="min-w-0 rounded-md bg-base-200 p-3">
-                    <dt class="font-bold text-muted">${label}</dt>
-                    <dd class="mt-1 font-semibold break-words">${value}</dd>
+                ([label, value, highlight]) => `
+                <div class="min-w-0 rounded-md ${highlight ? 'border border-primary/30 bg-accent' : 'bg-base-200'} p-3">
+                    <dt class="font-bold ${highlight ? 'text-primary' : 'text-muted'}">${label}</dt>
+                    <dd class="mt-1 font-semibold break-words ${highlight ? 'text-primary' : ''}">${value}</dd>
                 </div>`
             )
             .join('');
 
     const collectEntries = (code) => {
-        const selectedRadio = wizard.querySelector('input[name="wizard_table"]:checked');
-        const selectedLabel =
-            selectedRadio?.closest('[data-table-option]')?.dataset.tableLabel ?? 'T01';
-        const options = Array.from(
-            wizard.querySelectorAll('input[name="wizard_options[]"]:checked')
-        ).map((el) => el.value);
-        const preorders = Array.from(
-            wizard.querySelectorAll('input[name="wizard_preorder[]"]:checked')
-        ).map((el) => el.value);
+        const guests = Number(guestsInput?.value ?? 2);
+        const selectedTable = wizard
+            .querySelector('input[name="wizard_table"]:checked')
+            ?.closest('[data-table-option]');
+        const tableLabel = selectedTable?.dataset.tableLabel ?? '-';
+
+        const selectedThemeEl = wizard
+            .querySelector('input[name="wizard_theme"]:checked')
+            ?.closest('[data-theme-option]');
+        const themeName = selectedThemeEl?.dataset.themeName ?? '-';
+        const pricePerGuest = Number(selectedThemeEl?.dataset.themePrice ?? 0);
+        let themeItems = [];
+        try {
+            themeItems = JSON.parse(selectedThemeEl?.dataset.themeItems ?? '[]');
+        } catch {
+            themeItems = [];
+        }
+
+        const totalAmount = pricePerGuest * guests;
+        const dpAmount = Math.round(totalAmount * 0.5);
+        const paymentMethod =
+            wizard.querySelector('input[name="wizard_payment_method"]:checked')?.value ?? '-';
+        const itemsSummary = themeItems.length
+            ? themeItems.map((i) => `${i.category}: ${i.name}`).join(' · ')
+            : '-';
 
         const entries = [
-            ...(code ? [['Kode Reservasi', code]] : []),
-            ['Tanggal & Waktu', `${dateInput?.value ?? '-'} pukul ${timeInput?.value ?? '-'}`],
-            ['Jumlah Tamu', `${guestsInput?.value ?? '2'} tamu`],
-            ['Meja', selectedLabel],
-            ['Nama Pemesan', nameInput?.value.trim() || '-'],
+            ...(code ? [['Kode Receipt / Reservasi', code, true]] : []),
+            ['Customer', `${nameInput?.value.trim() || '-'} (${phoneInput?.value.trim() || '-'})`],
             ['Email', emailInput?.value.trim() || '-'],
-            ['Telepon', phoneInput?.value.trim() || '-'],
-            ['Permintaan Khusus', options.length ? options.join(', ') : 'Tidak ada'],
-            ['Menu Awal', preorders.length ? preorders.join(', ') : 'Tidak ada'],
-            ['Catatan', notesInput?.value.trim() || 'Tidak ada'],
+            ['Jadwal Reservasi', `${dateInput?.value ?? '-'} pukul ${timeInput?.value ?? '-'} (${guests} orang)`],
+            ['Meja & Section', tableLabel],
+            ['Tema Makanan', `${themeName} (${formatRupiah(pricePerGuest)} / tamu)`],
+            ['Rangkaian Menu', itemsSummary],
+            ['Total Paket', formatRupiah(totalAmount)],
+            ['DP Wajib (50%)', formatRupiah(dpAmount), true],
+            ...(code ? [['Metode Pembayaran', paymentMethod]] : []),
+            ...(notesInput?.value.trim() ? [['Catatan', notesInput.value.trim()]] : []),
         ];
         return entries;
     };
@@ -242,8 +400,8 @@ function initReservationWizard(showToast) {
     const goToStep = (stepIndex) => {
         setError('');
         if (stepIndex === 2) filterTables();
-        if (stepIndex === 4 && summaryList) {
-            summaryList.innerHTML = buildDetailsMarkup(collectEntries());
+        if (stepIndex === 4 && paymentSummaryList) {
+            paymentSummaryList.innerHTML = buildDetailsMarkup(collectEntries());
         }
 
         panels.forEach((panel) => {
@@ -269,15 +427,34 @@ function initReservationWizard(showToast) {
         });
     };
 
+    // Clear per-field errors as user edits
+    [
+        [nameInput, 'wizard-name'],
+        [emailInput, 'wizard-email'],
+        [phoneInput, 'wizard-phone'],
+        [dateInput, 'wizard-date'],
+        [timeInput, 'wizard-time'],
+        [guestsInput, 'wizard-guests'],
+    ].forEach(([el, key]) => {
+        if (!el) return;
+        const eventName = el.tagName === 'SELECT' ? 'change' : 'input';
+        el.addEventListener(eventName, () => {
+            setFieldError(el, key, '');
+            setError('');
+        });
+    });
+
+    if (areaInput) {
+        areaInput.addEventListener('change', filterTables);
+    }
+
     wizard.querySelectorAll('[data-wizard-next]').forEach((btn) => {
         btn.addEventListener('click', () => {
             const target = Number(btn.dataset.wizardNext);
-            if (target === 4) {
-                if (!nameInput?.value.trim() || !emailInput?.value.trim() || !phoneInput?.value.trim()) {
-                    setError('Harap isi nama lengkap, email, dan nomor telepon terlebih dahulu.');
-                    return;
-                }
-            }
+            if (target === 1 && !validateCustomerStep()) return;
+            if (target === 2 && !validateReservationStep()) return;
+            if (target === 3 && !validateTableStep()) return;
+            if (target === 4 && !validateThemeStep()) return;
             goToStep(target);
         });
     });
@@ -291,12 +468,13 @@ function initReservationWizard(showToast) {
     const submitBtn = wizard.querySelector('[data-wizard-submit]');
     if (submitBtn) {
         submitBtn.addEventListener('click', () => {
-            const code = `RSV-DEMO-${Math.floor(100 + Math.random() * 900)}`;
+            if (!validatePaymentStep()) return;
+            const code = `RSV-${Math.floor(100000 + Math.random() * 900000)}`;
             if (ticketList) {
                 ticketList.innerHTML = buildDetailsMarkup(collectEntries(code));
             }
             goToStep(5);
-            showToast(`Permintaan reservasi ${code} berhasil dikirim.`);
+            showToast(`Pembayaran DP berhasil. Receipt ${code} telah dibuat.`);
         });
     }
 }

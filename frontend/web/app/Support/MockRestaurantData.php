@@ -111,6 +111,57 @@ class MockRestaurantData
     }
 
     /**
+     * @return array<int, array{
+     *     id: string,
+     *     name: string,
+     *     tagline: string,
+     *     pricePerGuest: int,
+     *     items: array<int, array{category: string, name: string}>
+     * }>
+     */
+    public static function menuThemes(): array
+    {
+        return [
+            [
+                'id' => 'THEME-NUSANTARA',
+                'name' => 'Tema Nusantara Klasik',
+                'tagline' => 'Cita rasa rempah tradisional dengan sajian pembuka, hidangan utama, dan minuman segar.',
+                'pricePerGuest' => 140000,
+                'items' => [
+                    ['category' => 'Pembuka', 'name' => 'Tahu Tempe Bacem & Sambal Terasi'],
+                    ['category' => 'Hidangan Utama', 'name' => 'Nasi Rendang Sapi'],
+                    ['category' => 'Minuman', 'name' => 'Es Teh Lemon'],
+                    ['category' => 'Pencuci Mulut', 'name' => 'Klepon Hangat Gula Aren'],
+                ],
+            ],
+            [
+                'id' => 'THEME-ISTIMEWA',
+                'name' => 'Tema Jamuan Istimewa',
+                'tagline' => 'Paket fine dining pilihan koki untuk momen spesial dan perayaan.',
+                'pricePerGuest' => 220000,
+                'items' => [
+                    ['category' => 'Pembuka', 'name' => 'Sate Lilit Bali & Acar Kuning'],
+                    ['category' => 'Hidangan Utama', 'name' => 'Iga Bakar Madu & Nasi Pandan'],
+                    ['category' => 'Minuman', 'name' => 'Wedang Jahe Madu / Es Markisa'],
+                    ['category' => 'Pencuci Mulut', 'name' => 'Puding Kelapa Muda Gula Melaka'],
+                ],
+            ],
+            [
+                'id' => 'THEME-KELUARGA',
+                'name' => 'Tema Santap Keluarga',
+                'tagline' => 'Menu hangat bersahabat untuk segala usia dengan porsi yang memuaskan.',
+                'pricePerGuest' => 120000,
+                'items' => [
+                    ['category' => 'Pembuka', 'name' => 'Perkedel Jagung Renyah'],
+                    ['category' => 'Hidangan Utama', 'name' => 'Nasi Ayam Panggang Arang'],
+                    ['category' => 'Minuman', 'name' => 'Es Jeruk Nipis Segar'],
+                    ['category' => 'Pencuci Mulut', 'name' => 'Pisang Goreng Karamel'],
+                ],
+            ],
+        ];
+    }
+
+    /**
      * @return array<int, array{id: string, area: string, capacity: int, maintenance: bool}>
      */
     public static function tables(): array
@@ -137,35 +188,7 @@ class MockRestaurantData
      */
     public static function guestBookings(): array
     {
-        return [
-            [
-                'id' => 'RSV-20261204-001',
-                'tableId' => 'T02',
-                'guests' => 4,
-                'dateLabel' => '4 Desember 2026 pukul 19:00',
-                'deadlineLabel' => '4 Desember 2026 pukul 16:00',
-                'canCancel' => true,
-                'status' => 'Confirmed',
-            ],
-            [
-                'id' => 'RSV-DEMO-002',
-                'tableId' => 'T01',
-                'guests' => 2,
-                'dateLabel' => '18 Desember 2026 pukul 18:30',
-                'deadlineLabel' => '18 Desember 2026 pukul 15:30',
-                'canCancel' => true,
-                'status' => 'Pending',
-            ],
-            [
-                'id' => 'RSV-DEMO-005',
-                'tableId' => 'T01',
-                'guests' => 2,
-                'dateLabel' => '10 Desember 2026 pukul 13:00',
-                'deadlineLabel' => '10 Desember 2026 pukul 10:00',
-                'canCancel' => false,
-                'status' => 'Cancelled',
-            ],
-        ];
+        return [];
     }
 
     /**

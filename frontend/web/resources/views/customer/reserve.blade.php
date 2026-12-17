@@ -5,14 +5,19 @@
 @section('content')
     @php
         $wizardSteps = [
-            'Tanggal & Waktu',
-            'Jumlah Tamu',
-            'Pilih Meja',
-            'Data Pemesan',
-            'Ringkasan',
-            'Konfirmasi',
+            'Customer',
+            'Reservasi',
+            'Meja',
+            'Menu',
+            'Pembayaran (DP)',
+            'Hasil (Receipt)',
         ];
         $timeSlots = ['11:00', '11:30', '12:00', '12:30', '13:00', '13:30', '17:00', '17:30', '18:00', '18:30', '19:00', '19:30', '20:00'];
+        $paymentMethods = [
+            ['id' => 'QRIS', 'label' => 'QRIS', 'desc' => 'Scan QR instan dari aplikasi e-wallet atau mobile banking.'],
+            ['id' => 'Transfer Bank (VA)', 'label' => 'Transfer Bank (Virtual Account)', 'desc' => 'Pembayaran via Virtual Account BCA, Mandiri, BNI, atau BRI.'],
+            ['id' => 'Kartu Kredit / Debit', 'label' => 'Kartu Kredit / Debit', 'desc' => 'Visa, Mastercard, atau kartu debit berlogo GPN/Visa.'],
+        ];
     @endphp
 
     <section
@@ -22,13 +27,14 @@
     >
         <header class="mb-7 print:hidden">
             <p class="font-extrabold tracking-widest text-primary uppercase">
-                Pemesanan tamu · Tanpa pembayaran
+                Pemesanan meja · DP 50%
             </p>
             <h1 class="mt-2 text-heading font-extrabold tracking-tight sm:text-display">
                 Reservasi Meja
             </h1>
             <p class="mt-3 max-w-2xl text-base text-muted">
-                Ajukan permintaan meja dengan durasi {{ $settings['durationMinutes'] }} menit di {{ $settings['restaurantName'] }}.
+                Lengkapi data pelanggan, jadwal kedatangan, pilihan meja, tema menu, dan pembayaran DP 50% untuk
+                durasi {{ $settings['durationMinutes'] }} menit di {{ $settings['restaurantName'] }}.
             </p>
         </header>
 
@@ -54,34 +60,58 @@
             class="alert alert-error mb-4 hidden rounded-md border-0 bg-red-100 p-3 text-error"
         ></p>
 
-        {{-- Step 1: Tanggal & Waktu --}}
+        {{-- Step 1: Customer (Nama, Email, No HP) --}}
         <div data-wizard-panel="0" class="card min-w-0 rounded-lg border border-base-300 bg-base-100 p-5 sm:p-6">
-            <h2 class="text-section font-extrabold">Pilih Tanggal &amp; Waktu</h2>
+            <h2 class="text-section font-extrabold">1. Data Customer</h2>
             <p class="mt-2 text-muted">
-                Jam operasional {{ $settings['opensAt'] }}–{{ $settings['closesAt'] }} ({{ $settings['timeZone'] }}).
+                Masukkan identitas pemesan untuk keperluan konfirmasi dan receipt reservasi.
             </p>
             <div class="mt-5 grid gap-4 sm:grid-cols-2">
-                <div class="grid min-w-0 gap-1.5">
-                    <label class="font-bold" for="wizard-date">Tanggal</label>
+                <div class="grid min-w-0 gap-1.5 sm:col-span-2">
+                    <label class="font-bold" for="wizard-name">
+                        Nama Lengkap <span class="text-error" aria-hidden="true">*</span>
+                    </label>
                     <input
-                        id="wizard-date"
-                        type="date"
-                        value="{{ now()->addDay()->format('Y-m-d') }}"
-                        min="{{ now()->format('Y-m-d') }}"
+                        id="wizard-name"
+                        type="text"
+                        value="{{ $user['name'] ?? '' }}"
+                        placeholder="Contoh: Budi Santoso"
                         class="input min-h-11 w-full rounded-md border border-control bg-base-100 px-3 py-2 text-sm"
+                        aria-describedby="error-wizard-name"
                         required
                     />
+                    <p id="error-wizard-name" data-field-error="wizard-name" class="hidden text-xs font-semibold text-error"></p>
                 </div>
+
                 <div class="grid min-w-0 gap-1.5">
-                    <label class="font-bold" for="wizard-time">Waktu Kedatangan</label>
-                    <select
-                        id="wizard-time"
-                        class="select min-h-11 w-full rounded-md border border-control bg-base-100 px-3 py-2 text-sm"
-                    >
-                        @foreach ($timeSlots as $slot)
-                            <option value="{{ $slot }}" @selected($slot === '19:00')>{{ $slot }}</option>
-                        @endforeach
-                    </select>
+                    <label class="font-bold" for="wizard-email">
+                        Email <span class="text-error" aria-hidden="true">*</span>
+                    </label>
+                    <input
+                        id="wizard-email"
+                        type="email"
+                        value="{{ $user['email'] ?? '' }}"
+                        placeholder="nama@contoh.com"
+                        class="input min-h-11 w-full rounded-md border border-control bg-base-100 px-3 py-2 text-sm"
+                        aria-describedby="error-wizard-email"
+                        required
+                    />
+                    <p id="error-wizard-email" data-field-error="wizard-email" class="hidden text-xs font-semibold text-error"></p>
+                </div>
+
+                <div class="grid min-w-0 gap-1.5">
+                    <label class="font-bold" for="wizard-phone">
+                        No HP <span class="text-error" aria-hidden="true">*</span>
+                    </label>
+                    <input
+                        id="wizard-phone"
+                        type="tel"
+                        placeholder="081234567890"
+                        class="input min-h-11 w-full rounded-md border border-control bg-base-100 px-3 py-2 text-sm"
+                        aria-describedby="error-wizard-phone"
+                        required
+                    />
+                    <p id="error-wizard-phone" data-field-error="wizard-phone" class="hidden text-xs font-semibold text-error"></p>
                 </div>
             </div>
             <div class="mt-6 flex flex-wrap gap-3">
@@ -90,20 +120,55 @@
                     data-wizard-next="1"
                     class="btn btn-primary min-h-11 rounded-md px-5 py-2 text-sm font-bold"
                 >
-                    Lanjutkan ke Jumlah Tamu →
+                    Lanjutkan ke Reservasi →
                 </button>
             </div>
         </div>
 
-        {{-- Step 2: Jumlah Tamu --}}
+        {{-- Step 2: Reservasi (Tgl, Jam, Jumlah Orang) --}}
         <div data-wizard-panel="1" class="card hidden min-w-0 rounded-lg border border-base-300 bg-base-100 p-5 sm:p-6">
-            <h2 class="text-section font-extrabold">Jumlah Tamu</h2>
+            <h2 class="text-section font-extrabold">2. Detail Reservasi</h2>
             <p class="mt-2 text-muted">
-                Pilih jumlah tamu dan preferensi area tempat duduk.
+                Jam operasional {{ $settings['opensAt'] }}–{{ $settings['closesAt'] }} ({{ $settings['timeZone'] }}).
             </p>
-            <div class="mt-5 grid gap-4 sm:grid-cols-2">
+            <div class="mt-5 grid gap-4 sm:grid-cols-3">
                 <div class="grid min-w-0 gap-1.5">
-                    <label class="font-bold" for="wizard-guests">Jumlah Tamu</label>
+                    <label class="font-bold" for="wizard-date">
+                        Tanggal <span class="text-error" aria-hidden="true">*</span>
+                    </label>
+                    <input
+                        id="wizard-date"
+                        type="date"
+                        value="{{ now()->addDay()->format('Y-m-d') }}"
+                        min="{{ now()->format('Y-m-d') }}"
+                        class="input min-h-11 w-full rounded-md border border-control bg-base-100 px-3 py-2 text-sm"
+                        aria-describedby="error-wizard-date"
+                        required
+                    />
+                    <p id="error-wizard-date" data-field-error="wizard-date" class="hidden text-xs font-semibold text-error"></p>
+                </div>
+
+                <div class="grid min-w-0 gap-1.5">
+                    <label class="font-bold" for="wizard-time">
+                        Jam <span class="text-error" aria-hidden="true">*</span>
+                    </label>
+                    <select
+                        id="wizard-time"
+                        class="select min-h-11 w-full rounded-md border border-control bg-base-100 px-3 py-2 text-sm"
+                        aria-describedby="error-wizard-time"
+                        required
+                    >
+                        @foreach ($timeSlots as $slot)
+                            <option value="{{ $slot }}" @selected($slot === '19:00')>{{ $slot }}</option>
+                        @endforeach
+                    </select>
+                    <p id="error-wizard-time" data-field-error="wizard-time" class="hidden text-xs font-semibold text-error"></p>
+                </div>
+
+                <div class="grid min-w-0 gap-1.5">
+                    <label class="font-bold" for="wizard-guests">
+                        Jumlah Orang <span class="text-error" aria-hidden="true">*</span>
+                    </label>
                     <input
                         id="wizard-guests"
                         type="number"
@@ -111,20 +176,10 @@
                         max="12"
                         value="2"
                         class="input min-h-11 w-full rounded-md border border-control bg-base-100 px-3 py-2 text-sm"
+                        aria-describedby="error-wizard-guests"
                         required
                     />
-                </div>
-                <div class="grid min-w-0 gap-1.5">
-                    <label class="font-bold" for="wizard-area">Preferensi Area</label>
-                    <select
-                        id="wizard-area"
-                        class="select min-h-11 w-full rounded-md border border-control bg-base-100 px-3 py-2 text-sm"
-                    >
-                        <option value="Any">Semua Area</option>
-                        @foreach ($areaLabels as $key => $label)
-                            <option value="{{ $key }}">{{ $label }}</option>
-                        @endforeach
-                    </select>
+                    <p id="error-wizard-guests" data-field-error="wizard-guests" class="hidden text-xs font-semibold text-error"></p>
                 </div>
             </div>
             <div class="mt-6 flex flex-wrap gap-3">
@@ -140,25 +195,40 @@
                     data-wizard-next="2"
                     class="btn btn-primary min-h-11 rounded-md px-5 py-2 text-sm font-bold"
                 >
-                    Cari Meja Tersedia →
+                    Pilih Meja →
                 </button>
             </div>
         </div>
 
-        {{-- Step 3: Pilih Meja --}}
+        {{-- Step 3: Meja (Nomor Meja, Tipe Meja/Section) --}}
         <div data-wizard-panel="2" class="card hidden min-w-0 rounded-lg border border-base-300 bg-base-100 p-5 sm:p-6">
-            <h2 class="text-section font-extrabold">Pilih Meja</h2>
+            <h2 class="text-section font-extrabold">3. Pilih Meja</h2>
             <p class="mt-2 text-muted">
-                Pilih meja yang sesuai dengan jumlah tamu Anda.
+                Pilih tipe meja / section dan nomor meja yang tersedia sesuai jumlah tamu Anda.
             </p>
+
+            <div class="mt-5 grid min-w-0 gap-1.5 sm:max-w-xs">
+                <label class="font-bold" for="wizard-area">Tipe Meja / Section</label>
+                <select
+                    id="wizard-area"
+                    class="select min-h-11 w-full rounded-md border border-control bg-base-100 px-3 py-2 text-sm"
+                >
+                    <option value="Any">Semua Section</option>
+                    @foreach ($areaLabels as $key => $label)
+                        <option value="{{ $key }}">{{ $label }}</option>
+                    @endforeach
+                </select>
+            </div>
+
             <div id="wizard-tables-list" class="mt-5 grid gap-3 sm:grid-cols-2">
                 @foreach ($tables as $index => $table)
                     <label
                         data-table-option
                         data-table-id="{{ $table['id'] }}"
                         data-table-area="{{ $table['area'] }}"
+                        data-table-area-label="{{ $areaLabels[$table['area']] ?? $table['area'] }}"
                         data-table-capacity="{{ $table['capacity'] }}"
-                        data-table-label="{{ $table['id'] }} ({{ $areaLabels[$table['area']] ?? $table['area'] }} · {{ $table['capacity'] }} kursi)"
+                        data-table-label="Meja {{ $table['id'] }} ({{ $areaLabels[$table['area']] ?? $table['area'] }} · {{ $table['capacity'] }} kursi)"
                         class="flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-base-300 bg-base-100 p-4 hover:border-primary"
                     >
                         <div class="flex items-center gap-3">
@@ -176,12 +246,21 @@
                                 </p>
                             </div>
                         </div>
-                        <span class="badge badge-sm badge-success bg-green-100 text-success font-bold">
+                        <span class="badge badge-sm badge-success bg-green-100 font-bold text-success">
                             Tersedia
                         </span>
                     </label>
                 @endforeach
             </div>
+
+            <div
+                id="wizard-tables-empty"
+                class="mt-5 hidden rounded-lg border border-dashed border-control bg-base-200 p-5 text-center text-sm text-muted"
+            >
+                Tidak ada meja tersedia untuk kombinasi jumlah tamu dan section ini. Silakan ubah section atau jumlah orang.
+            </div>
+            <p id="error-wizard-table" data-field-error="wizard-table" class="mt-2 hidden text-xs font-semibold text-error"></p>
+
             <div class="mt-6 flex flex-wrap gap-3">
                 <button
                     type="button"
@@ -195,95 +274,60 @@
                     data-wizard-next="3"
                     class="btn btn-primary min-h-11 rounded-md px-5 py-2 text-sm font-bold"
                 >
-                    Lanjutkan ke Data Pemesan →
+                    Pilih Tema Menu →
                 </button>
             </div>
         </div>
 
-        {{-- Step 4: Data Pemesan --}}
+        {{-- Step 4: Menu (Pemilihan Tema Makanan) --}}
         <div data-wizard-panel="3" class="card hidden min-w-0 rounded-lg border border-base-300 bg-base-100 p-5 sm:p-6">
-            <h2 class="text-section font-extrabold">Data Pemesan &amp; Permintaan Khusus</h2>
+            <h2 class="text-section font-extrabold">4. Pemilihan Tema Makanan</h2>
             <p class="mt-2 text-muted">
-                Lengkapi detail kontak Anda. Anda juga dapat memilih menu lebih awal.
+                Pilih satu tema sajian. Setiap tema sudah mencakup rangkaian hidangan pembuka, utama, minuman, dan pencuci mulut per tamu.
             </p>
-            <div class="mt-5 grid gap-4 sm:grid-cols-2">
-                <div class="grid min-w-0 gap-1.5 sm:col-span-2">
-                    <label class="font-bold" for="wizard-name">Nama Lengkap</label>
-                    <input
-                        id="wizard-name"
-                        type="text"
-                        placeholder="Contoh: Tamu Demo"
-                        class="input min-h-11 w-full rounded-md border border-control bg-base-100 px-3 py-2 text-sm"
-                        required
-                    />
-                </div>
-                <div class="grid min-w-0 gap-1.5">
-                    <label class="font-bold" for="wizard-email">Email</label>
-                    <input
-                        id="wizard-email"
-                        type="email"
-                        placeholder="guest@example.test"
-                        class="input min-h-11 w-full rounded-md border border-control bg-base-100 px-3 py-2 text-sm"
-                        required
-                    />
-                </div>
-                <div class="grid min-w-0 gap-1.5">
-                    <label class="font-bold" for="wizard-phone">Nomor Telepon</label>
-                    <input
-                        id="wizard-phone"
-                        type="tel"
-                        placeholder="081200000000"
-                        class="input min-h-11 w-full rounded-md border border-control bg-base-100 px-3 py-2 text-sm"
-                        required
-                    />
-                </div>
-                <div class="grid min-w-0 gap-1.5 sm:col-span-2">
-                    <span class="font-bold">Permintaan Tempat Duduk</span>
-                    <div class="grid gap-2 sm:grid-cols-2">
-                        @foreach ($bookingOptions as $key => $label)
-                            <label class="flex cursor-pointer items-center gap-2.5 rounded-md border border-base-300 px-3 py-2">
+
+            <div id="wizard-themes-list" class="mt-5 grid gap-4">
+                @foreach ($menuThemes as $index => $theme)
+                    <label
+                        data-theme-option
+                        data-theme-id="{{ $theme['id'] }}"
+                        data-theme-name="{{ $theme['name'] }}"
+                        data-theme-price="{{ $theme['pricePerGuest'] }}"
+                        data-theme-items="{{ json_encode($theme['items']) }}"
+                        class="block cursor-pointer rounded-lg border border-base-300 bg-base-100 p-4 transition-colors hover:border-primary"
+                    >
+                        <div class="flex flex-wrap items-start justify-between gap-3">
+                            <div class="flex items-start gap-3">
                                 <input
-                                    type="checkbox"
-                                    name="wizard_options[]"
-                                    value="{{ $label }}"
-                                    class="checkbox checkbox-primary checkbox-sm"
+                                    type="radio"
+                                    name="wizard_theme"
+                                    value="{{ $theme['id'] }}"
+                                    class="radio radio-primary mt-0.5"
+                                    @checked($index === 0)
                                 />
-                                <span>{{ $label }}</span>
-                            </label>
-                        @endforeach
-                    </div>
-                </div>
-                <div class="grid min-w-0 gap-1.5 sm:col-span-2">
-                    <span class="font-bold">Pilihan Menu Awal (Opsional · Tanpa Pembayaran)</span>
-                    <div class="grid gap-2 sm:grid-cols-2">
-                        @foreach ($menuItems as $item)
-                            <label class="flex cursor-pointer items-center justify-between gap-2 rounded-md border border-base-300 px-3 py-2">
-                                <span class="flex items-center gap-2.5">
-                                    <input
-                                        type="checkbox"
-                                        name="wizard_preorder[]"
-                                        value="{{ $item['name'] }}"
-                                        class="checkbox checkbox-primary checkbox-sm"
-                                    />
-                                    <span>{{ $item['name'] }}</span>
-                                </span>
-                                <span class="text-xs font-bold text-primary">
-                                    {{ \App\Support\MockRestaurantData::rupiah($item['promotionalPrice'] ?? $item['price']) }}
-                                </span>
-                            </label>
-                        @endforeach
-                    </div>
-                </div>
-                <div class="grid min-w-0 gap-1.5 sm:col-span-2">
-                    <label class="font-bold" for="wizard-notes">Catatan Tambahan</label>
-                    <textarea
-                        id="wizard-notes"
-                        rows="3"
-                        placeholder="Alergi makanan atau catatan khusus lainnya..."
-                        class="textarea w-full rounded-md border border-control bg-base-100 px-3 py-2 text-sm"
-                    ></textarea>
-                </div>
+                                <div>
+                                    <p class="text-subheading font-extrabold">{{ $theme['name'] }}</p>
+                                    <p class="mt-1 text-sm text-muted">{{ $theme['tagline'] }}</p>
+                                </div>
+                            </div>
+                            <span class="badge badge-md bg-accent px-3 py-2 font-extrabold text-primary">
+                                {{ \App\Support\MockRestaurantData::rupiah($theme['pricePerGuest']) }} / tamu
+                            </span>
+                        </div>
+
+                        <ul class="mt-4 grid gap-2 border-t border-base-300 pt-3 sm:grid-cols-2">
+                            @foreach ($theme['items'] as $item)
+                                <li class="rounded-md bg-base-200 px-3 py-2 text-xs">
+                                    <span class="font-bold text-primary">{{ $item['category'] }}:</span>
+                                    <span class="font-medium text-base-content">{{ $item['name'] }}</span>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </label>
+                @endforeach
             </div>
+            <p id="error-wizard-theme" data-field-error="wizard-theme" class="mt-2 hidden text-xs font-semibold text-error"></p>
+
             <div class="mt-6 flex flex-wrap gap-3">
                 <button
                     type="button"
@@ -297,18 +341,54 @@
                     data-wizard-next="4"
                     class="btn btn-primary min-h-11 rounded-md px-5 py-2 text-sm font-bold"
                 >
-                    Tinjau Ringkasan →
+                    Lanjutkan ke Pembayaran (DP) →
                 </button>
             </div>
         </div>
 
-        {{-- Step 5: Ringkasan --}}
+        {{-- Step 5: Pembayaran (DP 50%) --}}
         <div data-wizard-panel="4" class="card hidden min-w-0 rounded-lg border border-base-300 bg-base-100 p-5 sm:p-6">
-            <h2 class="text-section font-extrabold">Ringkasan Reservasi</h2>
+            <h2 class="text-section font-extrabold">5. Pembayaran (DP 50%)</h2>
             <p class="mt-2 text-muted">
-                Periksa kembali detail reservasi Anda sebelum mengirim permintaan.
+                Periksa ringkasan reservasi dan selesaikan pembayaran uang muka (DP) sebesar 50% dari total paket.
             </p>
-            <dl id="wizard-summary" class="mt-5 grid gap-3 sm:grid-cols-2"></dl>
+
+            <dl id="wizard-payment-summary" class="mt-5 grid gap-3 sm:grid-cols-2"></dl>
+
+            <div class="mt-5 grid gap-1.5">
+                <span class="font-bold">
+                    Metode Pembayaran <span class="text-error" aria-hidden="true">*</span>
+                </span>
+                <div class="grid gap-3 sm:grid-cols-3">
+                    @foreach ($paymentMethods as $index => $method)
+                        <label class="flex cursor-pointer flex-col gap-1 rounded-lg border border-base-300 bg-base-100 p-3.5 hover:border-primary">
+                            <span class="flex items-center gap-2 font-extrabold">
+                                <input
+                                    type="radio"
+                                    name="wizard_payment_method"
+                                    value="{{ $method['id'] }}"
+                                    class="radio radio-primary radio-sm"
+                                    @checked($index === 0)
+                                />
+                                <span>{{ $method['label'] }}</span>
+                            </span>
+                            <span class="text-xs text-muted">{{ $method['desc'] }}</span>
+                        </label>
+                    @endforeach
+                </div>
+                <p id="error-wizard-payment" data-field-error="wizard-payment" class="hidden text-xs font-semibold text-error"></p>
+            </div>
+
+            <div class="mt-4 grid min-w-0 gap-1.5">
+                <label class="font-bold" for="wizard-notes">Catatan Tambahan (Opsional)</label>
+                <textarea
+                    id="wizard-notes"
+                    rows="2"
+                    placeholder="Alergi makanan, kursi bayi, atau catatan khusus lainnya..."
+                    class="textarea w-full rounded-md border border-control bg-base-100 px-3 py-2 text-sm"
+                ></textarea>
+            </div>
+
             <div class="mt-6 flex flex-wrap gap-3">
                 <button
                     type="button"
@@ -322,22 +402,24 @@
                     data-wizard-submit
                     class="btn btn-primary min-h-11 rounded-md px-5 py-2 text-sm font-bold"
                 >
-                    Kirim Permintaan Reservasi
+                    Bayar DP &amp; Konfirmasi →
                 </button>
             </div>
         </div>
 
-        {{-- Step 6: Konfirmasi --}}
+        {{-- Step 6: Hasil (Receipt) --}}
         <div data-wizard-panel="5" class="card hidden min-w-0 rounded-lg border border-base-300 bg-base-100 p-5 sm:p-6">
-            <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-base-300 pb-4">
                 <div>
-                    <p class="font-extrabold tracking-widest text-primary uppercase">E-Tiket Reservasi</p>
-                    <h2 class="mt-1 text-section font-extrabold">Permintaan Reservasi Terkirim</h2>
+                    <p class="font-extrabold tracking-widest text-primary uppercase">Bukti Reservasi · Receipt</p>
+                    <h2 class="mt-1 text-section font-extrabold">Pembayaran DP Berhasil</h2>
                 </div>
-                <x-status-badge status="Pending" />
+                <span class="badge badge-sm badge-success bg-green-100 font-bold text-success">
+                    DP 50% Dibayar
+                </span>
             </div>
-            <p class="mt-2 text-muted">
-                Simpan kode reservasi Anda di bawah ini. Staf restoran akan meninjau dan mengonfirmasi permintaan Anda.
+            <p class="mt-3 text-muted">
+                Simpan atau cetak receipt di bawah ini sebagai bukti reservasi meja dan pembayaran DP Anda.
             </p>
             <dl id="wizard-ticket" class="mt-5 grid gap-3 sm:grid-cols-2"></dl>
             <div class="mt-6 flex flex-wrap gap-3 print:hidden">
@@ -346,7 +428,7 @@
                     onclick="window.print()"
                     class="btn btn-outline btn-primary min-h-11 rounded-md bg-base-100 px-5 py-2 text-sm font-bold"
                 >
-                    Cetak E-Tiket
+                    Cetak Receipt
                 </button>
                 <a
                     href="{{ route('customer.bookings') }}"
