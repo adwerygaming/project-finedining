@@ -27,7 +27,7 @@ export default {
 
         const data = skena.data;
         
-        const isTaken = await FinediningService.tables.isTaken({
+        const isTaken = await FinediningService.reservation.isTableTaken({
             tableId: data.tableId,
             date: data.date,
             time: data.time,
