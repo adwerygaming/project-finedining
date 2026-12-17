@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+export const publicBase = "#";
 export const customerBase = "#/customer";
 export const photo = (name: string) => `${import.meta.env.BASE_URL}ruang-rasa/${name}.webp`;
 export const dishPhotos: Partial<Record<string, string>> = {

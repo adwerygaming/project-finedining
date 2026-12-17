@@ -4,20 +4,19 @@ import { useEffect, useRef, useState } from "react";
 import { useRestaurantStore } from "../../data/useRestaurantStore";
 import { staffSessionService, useStaffSession } from "../../domain/services/staffSessionService";
 import { CustomerStaffLogin } from "./CustomerStaffLogin";
+import { CustomerDashboard } from "./CustomerDashboard";
 import { Home, Information, Menu, MenuDetail } from "./PublicPages";
 import { ReservationWizard } from "./ReservationWizard";
 import { BookingDashboard } from "./BookingDashboard";
-import { customerBase } from "./presentation";
+import { customerBase, publicBase } from "./presentation";
 
 const links = [
-  ["", "Beranda"],
-  ["/about", "Tentang Kami"],
-  ["/menu", "Menu"],
-  ["/promotions", "Promo"],
-  ["/gallery", "Galeri"],
-  ["/contact", "Kontak"],
-  ["/faq", "Pertanyaan Umum"],
-  ["/bookings", "Reservasi Saya"],
+  [`${publicBase}/`, "Beranda", ""],
+  [`${publicBase}/about`, "Tentang Kami", "about"],
+  [`${publicBase}/menu`, "Menu", "menu"],
+  [`${publicBase}/gallery`, "Galeri", "gallery"],
+  [`${publicBase}/contact`, "Kontak", "contact"],
+  [`${publicBase}/faq`, "Pertanyaan Umum", "faq"],
 ];
 
 export function CustomerSite({ path }: { path: string }) {
@@ -25,6 +24,7 @@ export function CustomerSite({ path }: { path: string }) {
   const staff = useStaffSession(db);
   const [toast, setToast] = useState("");
   const [open, setOpen] = useState(false);
+  const [scrolledPastHero, setScrolledPastHero] = useState(false);
   const main = useRef<HTMLElement>(null);
   const last = useRef(path);
   useEffect(() => {
@@ -33,112 +33,169 @@ export function CustomerSite({ path }: { path: string }) {
     main.current?.focus();
     window.scrollTo(0, 0);
   }, [path]);
-  const [, , page = "", id] = path.split("/");
+  const isCustomerRoute = path === "/customer" || path.startsWith("/customer/");
+  const subPath = isCustomerRoute ? path.slice("/customer".length) : path;
+  const [, page = "", id] = subPath.split("/");
+  const isHome = !isCustomerRoute && !page;
+  const isCustomerDashboard = isCustomerRoute && !page;
+  const activeKey =
+    isCustomerRoute && (!page || page === "bookings" || page === "reserve")
+      ? "customer"
+      : page === "promotions"
+        ? "menu"
+        : page;
+
+  useEffect(() => {
+    if (!isHome) {
+      setScrolledPastHero(false);
+      return;
+    }
+    const updateScroll = () => {
+      const hero = document.getElementById("home-hero");
+      const halfHero = hero ? hero.offsetTop + hero.offsetHeight * 0.5 : window.innerHeight * 0.5;
+      setScrolledPastHero(window.scrollY >= halfHero);
+    };
+    updateScroll();
+    window.addEventListener("scroll", updateScroll, { passive: true });
+    window.addEventListener("resize", updateScroll);
+    return () => {
+      window.removeEventListener("scroll", updateScroll);
+      window.removeEventListener("resize", updateScroll);
+    };
+  }, [isHome]);
+
+  const transparentNav = isHome && !scrolledPastHero && !open;
   return (
     <div
       data-theme="ruang-rasa"
       className="pwl flex min-h-screen flex-col bg-base-200 text-base-content"
     >
-      {staff && (
-        <div className="bg-primary text-white print:hidden">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 px-4 sm:px-8">
-            <p className="py-2">
-              Masuk sebagai{" "}
-              <strong>
-                {staff.name} ({staffRole[staff.role]})
-              </strong>
-            </p>
-            <div className="flex flex-wrap gap-2">
-              <a
-                className="inline-flex min-h-11 items-center px-3 font-bold hover:underline"
-                href="#/management/dashboard"
-              >
-                Buka BP2
-              </a>
-              <button
-                type="button"
-                className="min-h-11 px-3 font-bold hover:underline"
-                onClick={() => {
-                  try {
-                    staffSessionService.logout(db, "PWL");
-                    setToast("Staf telah keluar dari BP2 dan PWL.");
-                  } catch (failure) {
-                    setToast((failure as Error).message);
-                  }
-                }}
-              >
-                Keluar
-              </button>
+      <div
+        className={`${isHome ? "fixed inset-x-0 top-0 z-30" : "sticky top-0 z-30"} print:hidden`}
+      >
+        {staff && (
+          <div className="bg-primary text-white">
+            <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 px-4 sm:px-8">
+              <p className="py-2">
+                Masuk sebagai{" "}
+                <strong>
+                  {staff.name} ({staffRole[staff.role]})
+                </strong>
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <a
+                  className="inline-flex min-h-11 items-center px-3 font-bold hover:underline"
+                  href="#/management/dashboard"
+                >
+                  Buka BP2
+                </a>
+                <button
+                  type="button"
+                  className="min-h-11 px-3 font-bold hover:underline"
+                  onClick={() => {
+                    try {
+                      staffSessionService.logout(db, "PWL");
+                      setToast("Staf telah keluar dari BP2 dan PWL.");
+                    } catch (failure) {
+                      setToast((failure as Error).message);
+                    }
+                  }}
+                >
+                  Keluar
+                </button>
+              </div>
             </div>
           </div>
-        </div>
-      )}
-      <header className="border-b border-base-300 bg-base-100 print:hidden">
-        <div className="navbar mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-8">
-          <a
-            href={customerBase}
-            aria-label={`Beranda ${db.settings.restaurantName}`}
-            onClick={() => setOpen(false)}
-            className="inline-flex min-h-11 items-center gap-2.5 font-extrabold text-primary"
-          >
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 36 36"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.3"
-              className="size-9 shrink-0 rounded-full bg-primary text-white"
-            >
-              <circle cx="18" cy="18" r="12" />
-              <path d="M13 22c1-9 8-11 11-10 0 7-3 10-11 10Zm0 0 7-6" />
-            </svg>
-            <span className="text-subheading tracking-tight">
-              {db.settings.restaurantName.replace(/ Restaurant$/, "")}
-            </span>
-          </a>
-          <button
-            type="button"
-            className="btn btn-outline btn-primary min-h-11 rounded-md bg-base-100 px-4 py-2 text-sm font-bold lg:hidden"
-            aria-expanded={open}
-            aria-controls="customer-navigation"
-            onClick={() => setOpen(!open)}
-          >
-            {open ? "Tutup" : "Menu"}
-          </button>
-          <nav
-            id="customer-navigation"
-            aria-label="Restoran"
-            className={`${open ? "flex" : "hidden"} order-last w-full flex-col gap-1 border-t border-base-300 pt-3 lg:order-none lg:flex lg:w-auto lg:flex-row lg:flex-wrap lg:border-0 lg:pt-0`}
-          >
-            {links.map(([to, label]) => (
-              <a
-                key={to}
-                href={`${customerBase}${to}`}
-                onClick={() => setOpen(false)}
-                aria-current={page === to.slice(1) ? "page" : undefined}
-                className={`inline-flex min-h-11 items-center rounded-md px-3 font-bold ${page === to.slice(1) ? "bg-accent text-primary" : "text-muted hover:bg-base-200"}`}
-              >
-                {label}
-              </a>
-            ))}
+        )}
+        <header
+          className={`transition-colors duration-300 ${
+            transparentNav
+              ? "border-b border-transparent bg-transparent text-white"
+              : "border-b border-base-300 bg-base-100 text-base-content shadow-xs"
+          }`}
+        >
+          <div className="navbar mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-8">
             <a
-              href={`${customerBase}/reserve`}
+              href={`${publicBase}/`}
+              aria-label={`Beranda ${db.settings.restaurantName}`}
               onClick={() => setOpen(false)}
-              className="inline-flex min-h-11 items-center rounded-md px-3 font-bold text-primary lg:hidden"
+              className={`inline-flex min-h-11 items-center gap-2.5 font-extrabold ${
+                transparentNav ? "text-white" : "text-primary"
+              }`}
             >
-              Reservasi Meja →
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 36 36"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.3"
+                className="size-9 shrink-0 rounded-full bg-primary text-white"
+              >
+                <circle cx="18" cy="18" r="12" />
+                <path d="M13 22c1-9 8-11 11-10 0 7-3 10-11 10Zm0 0 7-6" />
+              </svg>
+              <span className="text-subheading tracking-tight">
+                {db.settings.restaurantName.replace(/ Restaurant$/, "")}
+              </span>
             </a>
-          </nav>
-          <div className="hidden lg:block">
-            <a
-              href="#/customer/reserve"
-              className="btn btn-primary min-h-11 rounded-md px-5 py-2 text-sm font-bold"
+            <button
+              type="button"
+              className={`btn min-h-11 rounded-md px-4 py-2 text-sm font-bold lg:hidden ${
+                transparentNav
+                  ? "border border-white/60 bg-transparent text-white hover:bg-white/15"
+                  : "btn-outline btn-primary bg-base-100"
+              }`}
+              aria-expanded={open}
+              aria-controls="customer-navigation"
+              onClick={() => setOpen(!open)}
             >
-              Reservasi Meja
-            </a>
+              {open ? "Tutup" : "Menu"}
+            </button>
+            <nav
+              id="customer-navigation"
+              aria-label="Restoran"
+              className={`${open ? "flex" : "hidden"} order-last w-full flex-col gap-1 border-t border-base-300 pt-3 lg:order-none lg:flex lg:w-auto lg:flex-row lg:flex-wrap lg:border-0 lg:pt-0`}
+            >
+              {links.map(([href, label, key]) => (
+                <a
+                  key={href}
+                  href={href}
+                  onClick={() => setOpen(false)}
+                  aria-current={activeKey === key ? "page" : undefined}
+                  className={`inline-flex min-h-11 items-center rounded-md px-3 font-bold ${
+                    transparentNav
+                      ? activeKey === key
+                        ? "bg-white/20 text-white"
+                        : "text-white/90 hover:bg-white/15 hover:text-white"
+                      : activeKey === key
+                        ? "bg-accent text-primary"
+                        : "text-muted hover:bg-base-200"
+                  }`}
+                >
+                  {label}
+                </a>
+              ))}
+              <a
+                href={customerBase}
+                onClick={() => setOpen(false)}
+                className={`inline-flex min-h-11 items-center rounded-md px-3 font-bold lg:hidden ${
+                  transparentNav ? "text-white" : "text-primary"
+                }`}
+              >
+                Portal Pelanggan →
+              </a>
+            </nav>
+            <div className="hidden lg:block">
+              <a
+                href={customerBase}
+                className="btn btn-primary min-h-11 rounded-md px-5 py-2 text-sm font-bold"
+              >
+                Portal Pelanggan
+              </a>
+            </div>
           </div>
-        </div>
-      </header>
+        </header>
+      </div>
       <main ref={main} tabIndex={-1} className="grow focus:outline-none">
         {notice && (
           <p
@@ -156,10 +213,10 @@ export function CustomerSite({ path }: { path: string }) {
                 {staff ? (
                   <div className="mt-4">
                     <a
-                      href="#/customer"
+                      href="#/"
                       className="btn btn-outline btn-primary min-h-11 rounded-md bg-base-100 px-5 py-2 text-sm font-bold"
                     >
-                      Kembali ke Situs Pelanggan
+                      Kembali ke Beranda
                     </a>{" "}
                     <a
                       className="inline-flex min-h-11 items-center px-3 font-bold text-primary hover:underline"
@@ -194,6 +251,8 @@ export function CustomerSite({ path }: { path: string }) {
                 </a>
               </div>
             </section>
+          ) : isCustomerDashboard ? (
+            <CustomerDashboard db={db} />
           ) : !page ? (
             <Home db={db} />
           ) : page === "menu" ? (
@@ -234,9 +293,9 @@ export function CustomerSite({ path }: { path: string }) {
             </a>
             <a
               className="inline-flex min-h-11 items-center font-bold text-primary hover:underline"
-              href="#/"
+              href="#/demo"
             >
-              Pilih Aplikasi ↗
+              Panduan Demo ↗
             </a>
           </nav>
         </div>

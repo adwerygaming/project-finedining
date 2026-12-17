@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { type Database, type MenuItem } from "../../domain/model";
 import {
-  customerBase,
   dishPhotos,
   displayContent,
   Photo,
+  publicBase,
   rupiah,
   sectionClass,
 } from "./presentation";
@@ -61,7 +61,7 @@ export function DishCard({ item }: { item: MenuItem }) {
         </div>
         <p className="mt-2 text-muted">{displayContent(item.description)}</p>
         <a
-          href={`${customerBase}/menu/${encodeURIComponent(item.id)}`}
+          href={`${publicBase}/menu/${encodeURIComponent(item.id)}`}
           className="mt-2 inline-flex min-h-11 items-center font-bold text-primary hover:underline"
         >
           Lihat Hidangan{" "}
@@ -89,17 +89,17 @@ export function Home({ db }: { db: Database }) {
   const featured = db.menuItems.filter((item) => item.available).slice(0, 3);
   return (
     <>
-      <section className="hero relative isolate overflow-hidden bg-neutral text-white">
+      <section
+        id="home-hero"
+        className="hero relative isolate min-h-dvh overflow-hidden bg-neutral text-white"
+      >
         <Photo
           image="hero"
           alt="Hidangan Indonesia tersaji di meja kayu bernuansa hangat"
-          className="h-60 w-full object-right sm:absolute sm:inset-0 sm:h-full sm:object-center"
+          className="absolute inset-0 h-full w-full object-cover object-center"
         />
-        <div
-          className="hero-overlay absolute inset-0 -z-0 hidden bg-black/50 sm:block"
-          aria-hidden="true"
-        />
-        <div className="hero-content relative mx-auto max-w-6xl px-5 py-8 sm:flex sm:min-h-[31rem] sm:flex-col sm:items-start sm:justify-center sm:px-8">
+        <div className="hero-overlay absolute inset-0 -z-0 bg-black/50" aria-hidden="true" />
+        <div className="hero-content relative mx-auto flex min-h-dvh w-full max-w-6xl flex-col items-start justify-center px-5 pt-24 pb-12 sm:px-8">
           <p className="mb-4 font-extrabold tracking-widest text-white uppercase">
             Dapur Nusantara · Jakarta
           </p>
@@ -120,7 +120,7 @@ export function Home({ db }: { db: Database }) {
               Reservasi Meja →
             </a>
             <a
-              href="#/customer/menu"
+              href="#/menu"
               className="btn btn-outline btn-primary min-h-11 rounded-md bg-base-100 px-5 py-2 text-sm font-bold"
             >
               Jelajahi Menu
@@ -151,7 +151,7 @@ export function Home({ db }: { db: Database }) {
             <h2 className="text-heading font-extrabold tracking-tight">Hidangan Andalan</h2>
           </div>
           <a
-            href="#/customer/menu"
+            href="#/menu"
             className="btn btn-outline btn-primary min-h-11 rounded-md bg-base-100 px-5 py-2 text-sm font-bold"
           >
             Lihat Semua Menu
@@ -186,7 +186,7 @@ export function Home({ db }: { db: Database }) {
             pas untuk Anda.
           </p>
           <a
-            href="#/customer/about"
+            href="#/about"
             className="btn btn-outline btn-primary min-h-11 rounded-md bg-base-100 px-5 py-2 text-sm font-bold"
           >
             Kenali Kami
@@ -200,6 +200,9 @@ export function Home({ db }: { db: Database }) {
 export function Menu({ db }: { db: Database }) {
   const [category, setCategory] = useState("");
   const [query, setQuery] = useState("");
+  const promoItems = db.menuItems.filter(
+    (item) => item.available && item.promotionalPrice !== undefined,
+  );
   const items = db.menuItems.filter(
     (item) =>
       (!category || item.categoryId === category) &&
@@ -219,6 +222,41 @@ export function Menu({ db }: { db: Database }) {
           Nikmati hidangan khas Indonesia, minuman segar, dan pilihan pencuci mulut.
         </p>
       </header>
+      {promoItems.length > 0 && (
+        <div
+          aria-label="Penawaran Saat Ini"
+          className="card mb-7 rounded-lg border border-base-300 bg-accent p-5 sm:p-6"
+        >
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="max-w-xl">
+              <p className="text-xs font-extrabold tracking-widest text-primary uppercase">
+                Penawaran Saat Ini
+              </p>
+              <h2 className="mt-1 text-subheading font-extrabold text-base-content">
+                Promo Menu Pilihan
+              </h2>
+              <p className="mt-1 text-muted">
+                Harga spesial berikut mengikuti menu restoran yang sedang berlaku.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              {promoItems.map((item) => (
+                <a
+                  key={item.id}
+                  href={`${publicBase}/menu/${encodeURIComponent(item.id)}`}
+                  className="flex min-h-11 items-center gap-3 rounded-md border border-base-300 bg-base-100 px-4 py-2 hover:border-primary"
+                >
+                  <span className="font-bold text-base-content">{displayContent(item.name)}</span>
+                  <span className="flex items-center gap-1.5 text-sm font-bold text-primary">
+                    <del className="text-muted">{rupiah(item.price)}</del>
+                    <span>{rupiah(item.promotionalPrice!)}</span>
+                  </span>
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
       <div className="mb-5 grid gap-4 sm:grid-cols-[1fr_auto] sm:items-end">
         <div role="group" aria-label="Kategori Menu" className="flex flex-wrap gap-2">
           {[{ id: "", name: "Semua Hidangan" }, ...db.menuCategories].map((item) => (
@@ -275,7 +313,7 @@ export function MenuDetail({ db, id }: { db: Database; id: string }) {
     <section className={sectionClass}>
       <nav className="breadcrumbs" aria-label="Jejak navigasi">
         <a
-          href="#/customer/menu"
+          href="#/menu"
           className="btn btn-outline btn-primary min-h-11 rounded-md bg-base-100 px-5 py-2 text-sm font-bold"
         >
           ← Kembali ke Menu
@@ -332,50 +370,7 @@ export function MenuDetail({ db, id }: { db: Database; id: string }) {
 }
 
 export function Information({ db, page }: { db: Database; page: string }) {
-  if (page === "promotions") {
-    const items = db.menuItems.filter(
-      (item) => item.available && item.promotionalPrice !== undefined,
-    );
-    return (
-      <section className={sectionClass}>
-        <header className="mb-7">
-          <p className="font-extrabold tracking-widest text-primary uppercase">
-            Penawaran Saat Ini
-          </p>
-          <h1 className="mt-2 text-heading font-extrabold tracking-tight sm:text-display">Promo</h1>
-          <p className="mt-3 max-w-2xl text-base text-muted">
-            Lihat pilihan promo saat ini. Harga mengikuti menu restoran.
-          </p>
-        </header>
-        {items.length ? (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {items.map((item) => (
-              <DishCard key={item.id} item={item} />
-            ))}
-          </div>
-        ) : (
-          <div className="alert grid justify-items-center gap-2 rounded-lg border border-dashed border-control px-5 py-7 text-center">
-            <span
-              aria-hidden="true"
-              className="grid size-9 place-items-center rounded-full bg-base-200 text-lg font-bold text-primary"
-            >
-              –
-            </span>
-            <h3 className="font-extrabold">Belum ada promo</h3>
-            <p className="text-muted">
-              Lihat menu lengkap untuk mengetahui hidangan yang tersedia.
-            </p>
-            <a
-              href="#/customer/menu"
-              className="btn btn-outline btn-primary min-h-11 rounded-md bg-base-100 px-5 py-2 text-sm font-bold"
-            >
-              Lihat Menu
-            </a>
-          </div>
-        )}
-      </section>
-    );
-  }
+  if (page === "promotions") return <Menu db={db} />;
   if (page === "gallery")
     return (
       <section className={sectionClass}>
@@ -527,10 +522,7 @@ export function Information({ db, page }: { db: Database; page: string }) {
         </span>
         <h3 className="font-extrabold">Halaman tidak ditemukan</h3>
         <p className="text-muted">Kembali ke beranda restoran.</p>
-        <a
-          href="#/customer"
-          className="btn btn-primary min-h-11 rounded-md px-5 py-2 text-sm font-bold"
-        >
+        <a href="#/" className="btn btn-primary min-h-11 rounded-md px-5 py-2 text-sm font-bold">
           Ke Beranda
         </a>
       </div>
