@@ -1,0 +1,10 @@
+{
+  "description": "An integrated restaurant platform for staff to manage reservations, tables, orders, and operations, while customers browse menus, book tables, and track orders.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

@@ -1,0 +1,127 @@
+/* Preserve the PWL design while using DaisyUI's HTML component classes. */
+.pwl .navbar {
+  min-height: 0;
+}
+.pwl .hero,
+.pwl .hero-content {
+  display: block;
+}
+.pwl .hero-content {
+  max-width: 72rem;
+  gap: 0;
+  isolation: auto;
+}
+@media (min-width: 40rem) {
+  .pwl .hero-content {
+    display: flex;
+  }
+}
+.pwl .footer {
+  display: flex;
+  align-items: center;
+  width: auto;
+  font-size: inherit;
+}
+.pwl .footer > * {
+  display: block;
+}
+.pwl .footer > nav {
+  display: flex;
+}
+.pwl .btn {
+  height: auto;
+  box-shadow: none;
+  text-shadow: none;
+}
+.pwl .btn-primary:not(.btn-outline) {
+  border-width: 0;
+}
+.pwl .btn-primary:not(.btn-outline):hover {
+  background-color: var(--color-secondary);
+}
+.pwl .btn-outline {
+  border-color: var(--color-control);
+  color: var(--color-primary);
+}
+.pwl .btn-outline:hover {
+  background-color: var(--color-accent);
+}
+.pwl .btn-ghost {
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+.pwl .btn:disabled {
+  background-color: var(--color-base-200);
+  color: var(--color-muted);
+}
+.pwl :is(.input, .select, .textarea) {
+  height: auto;
+  box-shadow: none;
+}
+.pwl .select {
+  appearance: auto;
+  background-image: none;
+}
+.pwl .input:disabled {
+  background-color: var(--color-base-200);
+}
+.pwl .badge {
+  height: auto;
+  border: 0;
+}
+.pwl .alert {
+  box-shadow: none;
+}
+.pwl .alert:not(.grid, .flex) {
+  display: block;
+}
+.pwl .steps {
+  grid-auto-flow: row;
+  overflow: visible;
+}
+.pwl .steps .step {
+  display: block;
+  min-width: 0;
+}
+.pwl .steps .step::before,
+.pwl .steps .step::after {
+  content: none;
+  display: none;
+}
+.pwl details.collapse {
+  display: block;
+}
+.pwl .collapse > .collapse-title {
+  display: list-item;
+  min-height: 2.75rem;
+}
+.pwl .collapse-title::-webkit-details-marker {
+  display: revert;
+}
+.pwl .collapse:not([open]) > .collapse-content {
+  display: none;
+}
+.pwl .collapse[open] > .collapse-content {
+  visibility: visible;
+}
+.pwl .collapse > .collapse-content {
+  padding: 0 0 1rem;
+}
+.pwl .breadcrumbs {
+  padding: 0;
+}
+.pwl .toast {
+  translate: none;
+}
+
+.pwl .dropdown .btn-ghost[aria-current="date"] {
+  background: var(--color-primary);
+  color: var(--color-primary-content);
+}
+.pwl .dropdown .btn-ghost:not([aria-current="date"]):hover {
+  background: var(--color-accent);
+}
+.pwl .dropdown summary {
+  width: 2.75rem;
+}

@@ -1,0 +1,73 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+@import 'tailwindcss';
+
+@plugin 'daisyui' {
+  themes: false;
+  include: alert, badge, breadcrumbs, button, card, checkbox, collapse, dropdown, footer, hero, input, navbar, radio, select, steps, textarea, toast;
+  logs: false;
+}
+
+@plugin 'daisyui/theme' {
+  name: 'ruang-rasa';
+  --color-base-100: #fff;
+  --color-base-200: #f7f3ee;
+  --color-base-300: #e6dcd7;
+  --color-base-content: #292426;
+  --color-primary: #5b2333;
+  --color-primary-content: #fff;
+  --color-secondary: #7a3448;
+  --color-secondary-content: #fff;
+  --color-accent: #f3e6e9;
+  --color-accent-content: #5b2333;
+  --color-neutral: #292426;
+  --color-neutral-content: #fff;
+  --color-error: #b42318;
+  --radius-selector: 0.375rem;
+  --radius-field: 0.375rem;
+  --radius-box: 0.5rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@theme {
+  --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --color-burgundy: #5b2333;
+  --color-wine: #7a3448;
+  --color-cream: #f7f3ee;
+  --color-charcoal: #292426;
+  --color-muted: #6b6260;
+  --color-success: #166534;
+  --color-warning: #92400e;
+  --color-danger: #b42318;
+  --color-info: #1d4ed8;
+  --color-line: #e6dcd7;
+  --color-control: #958783;
+  --color-blush: #f3e6e9;
+  --text-display: 2.5rem;
+  --text-heading: 2rem;
+  --text-section: 1.5rem;
+  --text-subheading: 1.25rem;
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  body { @apply bg-cream font-sans text-sm text-charcoal; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-info; }
+  button:not(:disabled) { cursor: pointer; }
+  dialog::backdrop { background: rgb(41 36 38 / 55%); }
+}
+
+@keyframes demo-enter {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: no-preference) and (screen) {
+  .demo-enter { animation: demo-enter 200ms ease-out both; }
+}
