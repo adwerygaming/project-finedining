@@ -5,6 +5,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\ReservationController;
+use App\Http\Middleware\EnsureBackendAuthenticated;
 use Illuminate\Support\Facades\Route;
 
 // Public & Customer Pages (Ruang Rasa)
@@ -17,9 +18,11 @@ Route::get('/gallery', [CustomerController::class, 'gallery'])->name('gallery');
 Route::get('/contact', [CustomerController::class, 'contact'])->name('contact');
 Route::get('/faq', [CustomerController::class, 'faq'])->name('faq');
 
-Route::prefix('customer')->name('customer.')->group(function () {
+Route::prefix('customer')
+->name('customer.')
+->middleware(EnsureBackendAuthenticated::class)
+->group(function () {
     Route::get('/', [CustomerController::class, 'dashboard'])
-        ->middleware('backend.auth')
         ->name('dashboard');
     Route::get('/reserve', [CustomerController::class, 'reserve'])->name('reserve');
     Route::post('/reserve/check-availability', [ReservationController::class, 'verifyTableAvailability'])

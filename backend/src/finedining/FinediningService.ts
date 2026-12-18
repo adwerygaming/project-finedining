@@ -1,5 +1,5 @@
 import { db } from "@/database/Index";
-import { tablesSchema, type TableStatuses, type TableZones, type Tables } from "@/database/schema/fancy";
+import { tablesSchema, type Categories, type Menus, type TableStatuses, type TableZones, type Tables } from "@/database/schema/fancy";
 import tags from "@/utils/Tags";
 import { asc, eq, sql } from "drizzle-orm/sql";
 import moment from "moment";
@@ -16,6 +16,10 @@ interface TablesCreateProp {
     status?: TableStatuses;
 }
 
+interface GetMenusResult extends Categories {
+    menus: Menus[];
+} 
+
 const ReservationService = {
     async isTableTaken({ tableId, date, time }: TablesIsTakenProp): Promise<boolean> {
         // 14:30 => 14:30:00
@@ -31,6 +35,33 @@ const ReservationService = {
         const isTaken = Boolean(rows[0]?.is_taken);
         return isTaken;
     },
+
+    async getMenus(): Promise<GetMenusResult[]> {
+        const themes = await db.query.categoriesSchema.findMany({
+            orderBy: {
+                idKategori: "asc"
+            },
+            with: {
+                menus: {
+                    where: {
+                        tersedia: true
+                    },
+                    orderBy: {
+                        course: "asc",
+                    },
+                },
+            },
+        });
+        
+        console.log(themes)
+        console.log(`[${tags.Debug}] Retrieved ${themes.length} menu themes with available menus`);
+
+        if (themes.length === 0) {
+            return [];
+        }
+
+        return themes;
+    }
 }
 
 const TablesService = {
@@ -57,8 +88,8 @@ const TablesService = {
             throw new Error("Failed to create table");
         }
 
-        console.log(`[${tags.Debug}] Created new table`);
         console.log(theTable);
+        console.log(`[${tags.Debug}] Created new table`);
 
         return theTable as unknown as Tables
     }

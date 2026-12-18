@@ -1,5 +1,3 @@
-import { auditLogsSchema, paymentsSchema, reservationsSchema } from "@/database/schema/fancy";
-import { relations } from "drizzle-orm/_relations";
 import {
     boolean,
     int,
@@ -14,8 +12,7 @@ import {
 // 1. ENUMS
 // ==========================================
 
-export const roleNamesEnum = mysqlEnum("nama_role", ["customer", "admin", "receptionist"]);
-export type RoleNames = typeof roleNamesEnum._.data;
+export const roleNames = ["customer", "admin", "receptionist"] as const;
 
 // ==========================================
 // 2. ROLES & BETTER-AUTH TABLES
@@ -23,7 +20,7 @@ export type RoleNames = typeof roleNamesEnum._.data;
 
 export const rolesSchema = mysqlTable("roles", {
   idRole: int("id_role").autoincrement().primaryKey(),
-  namaRole: roleNamesEnum.notNull().unique(),
+  namaRole: mysqlEnum("nama_role", roleNames).notNull().unique(),
 });
 
 export type Roles = typeof rolesSchema.$inferSelect;
@@ -90,19 +87,6 @@ export const verificationSchema = mysqlTable("verification", {
 
 export type Verification = typeof verificationSchema.$inferSelect;
 
-export const rolesRelations = relations(rolesSchema, ({ many }) => ({
-  users: many(userSchema),
-}));
-
-export const userRelations = relations(userSchema, ({ one, many }) => ({
-  role: one(rolesSchema, { fields: [userSchema.idRole], references: [rolesSchema.idRole] }),
-  sessions: many(sessionSchema),
-  accounts: many(accountSchema),
-  reservations: many(reservationsSchema),
-  payments: many(paymentsSchema),
-  auditLogs: many(auditLogsSchema),
-}));
-
 export const jwksSchema = mysqlTable("jwks", {
   id: varchar("id", { length: 36 }).primaryKey(),
   publicKey: text("public_key").notNull(),
@@ -114,11 +98,3 @@ export const jwksSchema = mysqlTable("jwks", {
 });
 
 export type Jwks = typeof jwksSchema.$inferSelect;
-
-export const sessionRelations = relations(sessionSchema, ({ one }) => ({
-  user: one(userSchema, { fields: [sessionSchema.userId], references: [userSchema.id] }),
-}));
-
-export const accountRelations = relations(accountSchema, ({ one }) => ({
-  user: one(userSchema, { fields: [accountSchema.userId], references: [userSchema.id] }),
-}));
