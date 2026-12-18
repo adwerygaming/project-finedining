@@ -7,9 +7,9 @@ import { asc, eq, sql } from "drizzle-orm/sql";
 import moment from "moment";
 
 interface TablesIsTakenProp {
-    tableId: Tables["idMeja"];
-    date: Reservations["tglJam"];
-    time: Reservations["tglJam"];
+    tableId: Tables["id_meja"];
+    date: Reservations["tgl_jam"];
+    time: Reservations["tgl_jam"];
 }
 
 interface TablesCreateProp {
@@ -24,7 +24,7 @@ interface GetThemesResult extends Categories {
 
 interface ChargePaymentProp {
     paymentType: PaymentMethods,
-    orderNo: Orders["noOrder"],
+    orderNo: Orders["no_order"],
     grossAmount: number // Orders["totalHarga"]
 }
 
@@ -34,25 +34,25 @@ interface ChargePaymentResult {
 }
 
 interface CreateReservationProp {
-    bookingId: Reservations["kodeBooking"];
+    bookingId: Reservations["kode_booking"];
     userId: User["id"];
-    tableId: Tables['idMeja'];
-    tglJam: Reservations['tglJam'];
-    jmlTamu: Reservations['jmlTamu'];
+    tableId: Tables['id_meja'];
+    tglJam: Reservations['tgl_jam'];
+    jmlTamu: Reservations['jml_tamu'];
 }
 
 interface CreatePaymentProp {
     userId: User["id"];
-    orderId: Orders["idOrder"];
+    orderId: Orders["id_order"];
     paymentMethod: PaymentMethods;
-    totalPrice: Payments["jmlBayar"];
+    totalPrice: Payments["jml_bayar"];
 }
 
 interface CreatePreOrderProp {
-    orderNo: Orders["noOrder"];
-    reservationId: Reservations["idReservasi"];
-    categoryId: Categories["idKategori"];
-    jmlTamu: Reservations["jmlTamu"];
+    orderNo: Orders["no_order"];
+    reservationId: Reservations["id_reservasi"];
+    categoryId: Categories["id_kategori"];
+    jmlTamu: Reservations["jml_tamu"];
 }
 
 const CategoryService = {
@@ -60,11 +60,11 @@ const CategoryService = {
         const [category] = await db
             .select()
             .from(categoriesSchema)
-            .where(eq(categoriesSchema.idKategori, categoryId));
+            .where(eq(categoriesSchema.id_kategori, categoryId));
 
         return category || null;
     }
-}
+};
 
 const OrderService = {
     async generateOrderNo(): Promise<string> {
@@ -79,7 +79,7 @@ const OrderService = {
         const [order] = await db
             .select()
             .from(ordersSchema)
-            .where(eq(ordersSchema.noOrder, orderNo));
+            .where(eq(ordersSchema.no_order, orderNo));
 
         return order || null;
     },
@@ -104,19 +104,19 @@ const OrderService = {
             await tx
                 .update(ordersSchema)
                 .set({ ...data })
-                .where(eq(ordersSchema.noOrder, orderNo));
+                .where(eq(ordersSchema.no_order, orderNo));
 
             const [row] = await tx
                 .select()
                 .from(ordersSchema)
-                .where(eq(ordersSchema.noOrder, orderNo))
+                .where(eq(ordersSchema.no_order, orderNo));
             
                 return row;
-        })
+        });
 
         return updatedOrder || null;
     }
-}
+};
 
 const PaymentService = {
     async create({ userId, orderId, paymentMethod, totalPrice }: CreatePaymentProp): Promise<Payments> {
@@ -141,7 +141,7 @@ const PaymentService = {
                 order_id: orderNo,
                 gross_amount: grossAmount
             }
-        }
+        };
 
         const res = await axios.post(`${process.env.MIDTRANS_BASE_URL}/v2/charge`, payload, {
             headers: {
@@ -149,10 +149,10 @@ const PaymentService = {
                 Accept: "application/json",
                 Authorization: `Basic ${auth}`,
             }
-        })
+        });
 
-        console.log(res.status, res.statusText)
-        console.log(res.data)
+        console.log(res.status, res.statusText);
+        console.log(res.data);
 
         const chargeData = res.data;
 
@@ -171,19 +171,19 @@ const PaymentService = {
             await tx
                 .update(paymentsSchema)
                 .set({ ...data })
-                .where(eq(paymentsSchema.idOrder, orderId));
+                .where(eq(paymentsSchema.id_order, orderId));
 
             const [row] = await tx
                 .select()
                 .from(paymentsSchema)
-                .where(eq(paymentsSchema.idOrder, orderId))
+                .where(eq(paymentsSchema.id_order, orderId));
 
             return row;
-        })
+        });
 
         return updatedPayment || null;
     }
-}
+};
 
 const ReservationService = {
     async generateBookingCode(): Promise<string> {
@@ -208,11 +208,11 @@ const ReservationService = {
         const [reservation] = await db
             .select()
             .from(reservationsSchema)
-            .where(eq(reservationsSchema.kodeBooking, bookingId))
+            .where(eq(reservationsSchema.kode_booking, bookingId))
             .limit(1);
 
         if (!reservation) {
-            return null
+            return null;
         }
 
         return reservation;
@@ -223,15 +223,15 @@ const ReservationService = {
             await tx
                 .update(reservationsSchema)
                 .set({ ...data })
-                .where(eq(reservationsSchema.idReservasi, reservationId));
+                .where(eq(reservationsSchema.id_reservasi, reservationId));
 
             const [row] = await tx
                 .select()
                 .from(reservationsSchema)
-                .where(eq(reservationsSchema.idReservasi, reservationId))
+                .where(eq(reservationsSchema.id_reservasi, reservationId));
 
             return row;
-        })
+        });
 
         return updatedReservation || null;
     },
@@ -254,7 +254,7 @@ const ReservationService = {
     async getThemes(): Promise<GetThemesResult[]> {
         const themes = await db.query.categoriesSchema.findMany({
             orderBy: {
-                idKategori: "asc"
+                id_kategori: "asc"
             },
             with: {
                 menus: {
@@ -268,7 +268,7 @@ const ReservationService = {
             },
         });
         
-        console.log(themes)
+        console.log(themes);
         console.log(`[${tags.Debug}] Retrieved ${themes.length} menu themes with available menus`);
 
         if (themes.length === 0) {
@@ -277,7 +277,7 @@ const ReservationService = {
 
         return themes;
     }
-}
+};
 
 const TablesService = {
     async getAvailable(): Promise<Tables[]> {
@@ -285,7 +285,7 @@ const TablesService = {
             .select()
             .from(tablesSchema)
             .where(eq(tablesSchema.status, "available"))
-            .orderBy(asc(tablesSchema.idMeja));
+            .orderBy(asc(tablesSchema.id_meja));
 
         if (availableTables.length === 0) {
             return [];
@@ -310,7 +310,7 @@ const TablesService = {
         const created = (rows as unknown as Tables[][])[0]![0]!;
         return created;
     }
-}
+};
 
 export const FinediningService = {
     reservation: ReservationService,
@@ -318,4 +318,4 @@ export const FinediningService = {
     payments: PaymentService,
     orders: OrderService,
     category: CategoryService
-}
+};

@@ -7,4 +7,4 @@ export default {
         
         return res.json({ data: menus });
     }
-} satisfies RouteLayout
+} satisfies RouteLayout;

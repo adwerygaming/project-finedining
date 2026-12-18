@@ -14,6 +14,6 @@ if (!DATABASE_URL) {
 const schema = {
     ...auth,
     ...fancy
-}
+};
 
 export const db = drizzle(DATABASE_URL, { relations: relations.relations });

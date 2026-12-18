@@ -53,8 +53,8 @@ export type MenuCourse = typeof menuCourseEnum._.data;
 // ==========================================
 
 export const tablesSchema = mysqlTable("tables", {
-  idMeja: int("id_meja").autoincrement().primaryKey(),
-  noMeja: varchar("no_meja", { length: 50 }).notNull().unique(),
+  id_meja: int("id_meja").autoincrement().primaryKey(),
+  no_meja: varchar("no_meja", { length: 50 }).notNull().unique(),
   kapasitas: int("kapasitas").notNull(),
   zona: tableZonesEnum.notNull(),
   status: tableStatusesEnum.notNull().default("available"),
@@ -63,18 +63,18 @@ export const tablesSchema = mysqlTable("tables", {
 export type Tables = typeof tablesSchema.$inferSelect;
 
 export const reservationsSchema = mysqlTable("reservations", {
-  idReservasi: int("id_reservasi").autoincrement().primaryKey(),
-  kodeBooking: varchar("kode_booking", { length: 100 }).notNull().unique(),
-  tglJam: timestamp("tgl_jam").notNull(),
-  jmlTamu: int("jml_tamu").notNull(),
+  id_reservasi: int("id_reservasi").autoincrement().primaryKey(),
+  kode_booking: varchar("kode_booking", { length: 100 }).notNull().unique(),
+  tgl_jam: timestamp("tgl_jam").notNull(),
+  jml_tamu: int("jml_tamu").notNull(),
   status: reservationStatusesEnum.notNull().default("pending"),
   // FKs
-  userId: varchar("user_id", { length: 255 })
+  user_id: varchar("user_id", { length: 255 })
     .notNull()
     .references(() => userSchema.id, { onDelete: "cascade" }),
-  idMeja: int("id_meja")
+  id_meja: int("id_meja")
     .notNull()
-    .references(() => tablesSchema.idMeja, { onDelete: "restrict" }),
+    .references(() => tablesSchema.id_meja, { onDelete: "restrict" }),
 });
 
 export type Reservations = typeof reservationsSchema.$inferSelect;
@@ -84,17 +84,17 @@ export type Reservations = typeof reservationsSchema.$inferSelect;
 // ==========================================
 
 export const ordersSchema = mysqlTable("orders", {
-  idOrder: int("id_order").autoincrement().primaryKey(),
-  noOrder: varchar("no_order", { length: 100 }).notNull().unique(),
-  tipeOrder: orderTypesEnum.notNull(),
-  totalHarga: decimal("total_harga", { precision: 12, scale: 2 }).notNull(),
+  id_order: int("id_order").autoincrement().primaryKey(),
+  no_order: varchar("no_order", { length: 100 }).notNull().unique(),
+  tipe_order: orderTypesEnum.notNull(),
+  total_harga: decimal("total_harga", { precision: 12, scale: 2 }).notNull(),
   status: orderStatusEnum.notNull().default("draft"),
   // FK: Reservations (1) -> Orders (1) [Pre_Order]
-  idReservasi: int("id_reservasi")
+  id_reservasi: int("id_reservasi")
     .unique()
-    .references(() => reservationsSchema.idReservasi, { onDelete: "set null" }),
+    .references(() => reservationsSchema.id_reservasi, { onDelete: "set null" }),
   // FK: Tables (1) -> Orders (N) [Melayani]
-  idMeja: int("id_meja").references(() => tablesSchema.idMeja, {
+  id_meja: int("id_meja").references(() => tablesSchema.id_meja, {
     onDelete: "set null",
   }),
 });
@@ -102,29 +102,29 @@ export const ordersSchema = mysqlTable("orders", {
 export type Orders = typeof ordersSchema.$inferSelect;
 
 export const paymentsSchema = mysqlTable("payments", {
-  idBayar: int("id_bayar").autoincrement().primaryKey(),
-  statusBayar: paymentStatusesEnum.notNull().default("pending"),
+  id_bayar: int("id_bayar").autoincrement().primaryKey(),
+  status_bayar: paymentStatusesEnum.notNull().default("pending"),
   metode: paymentMethodsEnum.notNull(),
-  jmlBayar: decimal("jml_bayar", { precision: 12, scale: 2 }).notNull(),
-  timestampBayar: timestamp("timestamp_bayar"),
+  jml_bayar: decimal("jml_bayar", { precision: 12, scale: 2 }).notNull(),
+  timestamp_bayar: timestamp("timestamp_bayar"),
   // FKs
-  userId: varchar("user_id", { length: 255 })
+  user_id: varchar("user_id", { length: 255 })
     .notNull()
     .references(() => userSchema.id, { onDelete: "restrict" }),
-  idOrder: int("id_order")
+  id_order: int("id_order")
     .notNull()
-    .references(() => ordersSchema.idOrder, { onDelete: "cascade" }),
+    .references(() => ordersSchema.id_order, { onDelete: "cascade" }),
 });
 
 export type Payments = typeof paymentsSchema.$inferSelect;
 
 export const auditLogsSchema = mysqlTable("audit_logs", {
-  idLog: int("id_log").autoincrement().primaryKey(),
-  sumberApp: auditLogSourcesEnum.notNull(),
+  id_log: int("id_log").autoincrement().primaryKey(),
+  sumber_app: auditLogSourcesEnum.notNull(),
   aksi: text("aksi").notNull(),
   waktu: timestamp("waktu").notNull().defaultNow(),
   // FK: User (1) -> Audit_Logs (N)
-  userId: varchar("user_id", { length: 255 }).references(() => userSchema.id, {
+  user_id: varchar("user_id", { length: 255 }).references(() => userSchema.id, {
     onDelete: "set null",
   }),
 });
@@ -136,10 +136,10 @@ export type AuditLogs = typeof auditLogsSchema.$inferSelect;
 // ==========================================
 
 export const categoriesSchema = mysqlTable("categories", {
-  idKategori: int("id_kategori").autoincrement().primaryKey(),
-  namaKategori: varchar("nama_kategori", { length: 100 }).notNull(),
+  id_kategori: int("id_kategori").autoincrement().primaryKey(),
+  nama_kategori: varchar("nama_kategori", { length: 100 }).notNull(),
   deskripsi: text("deskripsi"),
-  hargaPaket: decimal("harga_paket", { precision: 12, scale: 2 })
+  harga_paket: decimal("harga_paket", { precision: 12, scale: 2 })
     .notNull()
     .default("0.00"),
 });
@@ -147,23 +147,23 @@ export const categoriesSchema = mysqlTable("categories", {
 export type Categories = typeof categoriesSchema.$inferSelect;
 
 export const menusSchema = mysqlTable("menus", {
-  idMenu: int("id_menu").autoincrement().primaryKey(),
-  namaMenu: varchar("nama_menu", { length: 150 }).notNull(),
+  id_menu: int("id_menu").autoincrement().primaryKey(),
+  nama_menu: varchar("nama_menu", { length: 150 }).notNull(),
   course: menuCourseEnum.notNull(),
   harga: decimal("harga", { precision: 12, scale: 2 }).default("0.00"),
   tersedia: boolean("tersedia").notNull().default(true),
-  idKategori: int("id_kategori")
+  id_kategori: int("id_kategori")
     .notNull()
-    .references(() => categoriesSchema.idKategori, { onDelete: "cascade" }),
+    .references(() => categoriesSchema.id_kategori, { onDelete: "cascade" }),
 });
 
 export type Menus = typeof menusSchema.$inferSelect;
 
 export const ingredientsSchema = mysqlTable("ingredients", {
-  idBahan: int("id_bahan").autoincrement().primaryKey(),
-  namaBahan: varchar("nama_bahan", { length: 255 }).notNull().unique(),
+  id_bahan: int("id_bahan").autoincrement().primaryKey(),
+  nama_bahan: varchar("nama_bahan", { length: 255 }).notNull().unique(),
   satuan: ingredientUnitsEnum.notNull(),
-  stokSaatIni: decimal("stok_saat_ini", { precision: 10, scale: 2 })
+  stok_saat_ini: decimal("stok_saat_ini", { precision: 10, scale: 2 })
     .notNull()
     .default("0.00"),
 });
@@ -171,15 +171,15 @@ export const ingredientsSchema = mysqlTable("ingredients", {
 export type Ingredients = typeof ingredientsSchema.$inferSelect;
 
 export const stockMovementsSchema = mysqlTable("stock_movements", {
-  idMutasi: int("id_mutasi").autoincrement().primaryKey(),
+  id_mutasi: int("id_mutasi").autoincrement().primaryKey(),
   tanggal: timestamp("tanggal").notNull().defaultNow(),
-  tipeMutasi: stockMovementTypesEnum.notNull(),
+  tipe_mutasi: stockMovementTypesEnum.notNull(),
   jumlah: decimal("jumlah", { precision: 10, scale: 2 }).notNull(),
   // FKs
-  idBahan: int("id_bahan")
+  id_bahan: int("id_bahan")
     .notNull()
-    .references(() => ingredientsSchema.idBahan, { onDelete: "cascade" }),
-  idOrder: int("id_order").references(() => ordersSchema.idOrder, {
+    .references(() => ingredientsSchema.id_bahan, { onDelete: "cascade" }),
+  id_order: int("id_order").references(() => ordersSchema.id_order, {
     onDelete: "set null",
   }),
 });
@@ -194,16 +194,16 @@ export type StockMovements = typeof stockMovementsSchema.$inferSelect;
 export const orderItemsSchema = mysqlTable(
   "order_items",
   {
-    idOrder: int("id_order")
+    id_order: int("id_order")
       .notNull()
-      .references(() => ordersSchema.idOrder, { onDelete: "cascade" }),
-    idMenu: int("id_menu")
+      .references(() => ordersSchema.id_order, { onDelete: "cascade" }),
+    id_menu: int("id_menu")
       .notNull()
-      .references(() => menusSchema.idMenu, { onDelete: "restrict" }),
+      .references(() => menusSchema.id_menu, { onDelete: "restrict" }),
     qty: int("qty").notNull(),
     subtotal: decimal("subtotal", { precision: 12, scale: 2 }).notNull(),
   },
-  (table) => [primaryKey({ columns: [table.idOrder, table.idMenu] })]
+  (table) => [primaryKey({ columns: [table.id_order, table.id_menu] })]
 );
 
 export type OrderItems = typeof orderItemsSchema.$inferSelect;
@@ -212,15 +212,15 @@ export type OrderItems = typeof orderItemsSchema.$inferSelect;
 export const recipesSchema = mysqlTable(
   "recipes",
   {
-    idMenu: int("id_menu")
+    id_menu: int("id_menu")
       .notNull()
-      .references(() => menusSchema.idMenu, { onDelete: "cascade" }),
-    idBahan: int("id_bahan")
+      .references(() => menusSchema.id_menu, { onDelete: "cascade" }),
+    id_bahan: int("id_bahan")
       .notNull()
-      .references(() => ingredientsSchema.idBahan, { onDelete: "cascade" }),
+      .references(() => ingredientsSchema.id_bahan, { onDelete: "cascade" }),
     takaran: decimal("takaran", { precision: 10, scale: 2 }).notNull(),
   },
-  (table) => [primaryKey({ columns: [table.idMenu, table.idBahan] })]
+  (table) => [primaryKey({ columns: [table.id_menu, table.id_bahan] })]
 );
 
 export type Recipes = typeof recipesSchema.$inferSelect;

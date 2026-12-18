@@ -15,19 +15,19 @@ const convertedPaymentSchema = createInsertSchema(paymentsSchema);
 const reservationSchema = z.object({
     tanggal: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Invalid date format. Expected YYYY-MM-DD"),
     jam: z.string().regex(/^\d{2}:\d{2}$/, "Invalid time format. Expected HH:mm"),
-    jmlTamu:  convertedReservationSchema.shape.jmlTamu,
+    jmlTamu: convertedReservationSchema.shape.jml_tamu,
 
-    idMeja: convertedReservationSchema.shape.idMeja,
-    idKategori: convertedCategorySchema.shape.idKategori.unwrap(),
+    idMeja: convertedReservationSchema.shape.id_meja,
+    idKategori: convertedCategorySchema.shape.id_kategori.unwrap(),
 
     metodePembayaran: convertedPaymentSchema.shape.metode,
-})
+});
 
 export default {
     POST: async (req, res) => {
         const session = await auth.api.getSession({
             headers: fromNodeHeaders(req.headers),
-        })
+        });
 
         if (!session || !session.user) {
             return res.status(401).json({ message: "Unauthorized" });
@@ -53,7 +53,7 @@ export default {
         console.log(`[${tags.Debug}] Category:`, category);
 
         // calculate stuff
-        const totalPaket = Number(category.hargaPaket) * Number(data.jmlTamu);
+        const totalPaket = Number(category.harga_paket) * Number(data.jmlTamu);
         const dpAmount = Math.round(totalPaket * 0.5); // 50% DP
 
         // reservation creation
@@ -65,7 +65,7 @@ export default {
             tableId: data.idMeja,
             tglJam: convertedTglJam,
             jmlTamu: data.jmlTamu,
-        })
+        });
 
         console.log(`[${tags.Debug}] Reservation:`, reservation);
 
@@ -73,7 +73,7 @@ export default {
         const orderNo = await FinediningService.orders.generateOrderNo();
         const order = await FinediningService.orders.createPreOrder({
             orderNo,
-            reservationId: reservation.idReservasi,
+            reservationId: reservation.id_reservasi,
             categoryId: data.idKategori,
             jmlTamu: data.jmlTamu,
         });
@@ -84,7 +84,7 @@ export default {
         let qrCodeUrl: string | null = null;
         const paymentRes = await FinediningService.payments.charge({
             paymentType: "qris",
-            orderNo: order.noOrder,
+            orderNo: order.no_order,
             grossAmount: dpAmount,
         });
         qrCodeUrl = paymentRes.qrCodeUrl;
@@ -103,4 +103,4 @@ export default {
             },
         });
     }
-} satisfies RouteLayout
+} satisfies RouteLayout;

@@ -5,7 +5,7 @@ import crypto from "crypto";
 
 export default {
     POST: async (req, res) => {
-        console.log(`[${tags.Debug}] Webhook called from payment gateway.`)
+        console.log(`[${tags.Debug}] Webhook called from payment gateway.`);
 
         try {
             const { order_no, status_code, gross_amount, signature_key, transaction_status, fraud_status } = req.body;
@@ -21,7 +21,7 @@ export default {
             }
 
             const order = await FinediningService.orders.getByNoOrder(order_no);
-            if (!order || !order.idReservasi) {
+            if (!order || !order.id_reservasi) {
                 return res.status(404).json({ message: "Order not found" });
             }
 
@@ -29,21 +29,21 @@ export default {
             const isFailed = transaction_status === "cancel" || transaction_status === "deny" || transaction_status === "expire";
 
             if (isPaid) {
-                await FinediningService.payments.updateByOrderId(order.idReservasi, {
-                    statusBayar: "paid"
+                await FinediningService.payments.updateByOrderId(order.id_reservasi, {
+                    status_bayar: "paid"
                 });
 
-                await FinediningService.reservation.updateById(order.idReservasi, {
+                await FinediningService.reservation.updateById(order.id_reservasi, {
                     status: "confirmed",
-                })
+                });
             } else if (isFailed) {
-                await FinediningService.payments.updateByOrderId(order.idReservasi, {
-                    statusBayar: "failed"
+                await FinediningService.payments.updateByOrderId(order.id_reservasi, {
+                    status_bayar: "failed"
                 });
 
-                await FinediningService.reservation.updateById(order.idReservasi, {
+                await FinediningService.reservation.updateById(order.id_reservasi, {
                     status: "cancelled",
-                })
+                });
             }
 
             return res.status(200).json({ message: "t-t-the payment are being p-p-processed. please wait ookayy?" });
@@ -52,4 +52,4 @@ export default {
             return res.status(500).json({ message: "An error occurred while processing the webhook." });
         }
     }
-} satisfies RouteLayout
+} satisfies RouteLayout;

@@ -89,15 +89,15 @@ class CustomerPagesTest extends TestCase
             'http://backend.test/api/tables/available' => Http::response([
                 'data' => [
                     [
-                        'idMeja' => 12,
-                        'noMeja' => 'V02',
+                        'id_meja' => 12,
+                        'no_meja' => 'V02',
                         'kapasitas' => 6,
                         'zona' => 'vip',
                         'status' => 'available',
                     ],
                     [
-                        'idMeja' => 15,
-                        'noMeja' => 'I04',
+                        'id_meja' => 15,
+                        'no_meja' => 'I04',
                         'kapasitas' => 4,
                         'zona' => 'indoor',
                         'status' => 'available',
@@ -184,8 +184,8 @@ class CustomerPagesTest extends TestCase
             'http://backend.test/api/tables/available' => Http::response([
                 'data' => [
                     [
-                        'idMeja' => 3,
-                        'noMeja' => 'O01',
+                        'id_meja' => 3,
+                        'no_meja' => 'O01',
                         'kapasitas' => 2,
                         'zona' => 'outdoor',
                         'status' => 'available',
@@ -199,8 +199,8 @@ class CustomerPagesTest extends TestCase
         $response->assertOk()->assertJson([
             'data' => [
                 [
-                    'idMeja' => 3,
-                    'noMeja' => 'O01',
+                    'id_meja' => 3,
+                    'no_meja' => 'O01',
                     'kapasitas' => 2,
                     'zona' => 'outdoor',
                     'status' => 'available',
@@ -222,11 +222,11 @@ class CustomerPagesTest extends TestCase
                 'message' => 'Reservation created',
                 'data' => [
                     'reservation' => [
-                        'idReservasi' => 42,
-                        'kodeBooking' => 'RSV-20260323-001',
-                        'jmlTamu' => 4,
+                        'id_reservasi' => 42,
+                        'kode_booking' => 'RSV-20260323-001',
+                        'jml_tamu' => 4,
                         'status' => 'pending',
-                        'idMeja' => 12,
+                        'id_meja' => 12,
                     ],
                     'kodeBooking' => 'RSV-20260323-001',
                     'totalPaket' => 1800000,

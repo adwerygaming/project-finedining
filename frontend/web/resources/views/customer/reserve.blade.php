@@ -279,8 +279,8 @@
                             <div class="grid gap-3 sm:grid-cols-2">
                                 @foreach ($groupedTables[$areaKey] as $table)
                                     @php
-                                        $tableId = $table['idMeja'];
-                                        $tableNumber = $table['noMeja'] ?? $tableId;
+                                        $tableId = $table['id_meja'];
+                                        $tableNumber = $table['no_meja'] ?? $tableId;
                                         $tableCapacity = $table['kapasitas'];
                                     @endphp
                                     <label
@@ -353,10 +353,10 @@
             <div id="wizard-themes-list" class="mt-5 grid gap-4">
                 @forelse ($menuThemes as $index => $theme)
                     @php
-                        $themeId = $theme['idKategori'];
-                        $themeName = $theme['namaKategori'];
+                        $themeId = $theme['id_kategori'];
+                        $themeName = $theme['nama_kategori'];
                         $themeTagline = $theme['deskripsi'] ?? '';
-                        $themePrice = (int) round((float) ($theme['hargaPaket'] ?? 0));
+                        $themePrice = (int) round((float) ($theme['harga_paket'] ?? 0));
                         $themeItems = array_map(function (array $menu): array {
                             $course = strtolower((string) ($menu['course'] ?? ''));
                             $categoryLabel = match ($course) {
@@ -368,9 +368,9 @@
                             };
 
                             return [
-                                'id' => $menu['idMenu'] ?? null,
+                                'id' => $menu['id_menu'] ?? null,
                                 'category' => $categoryLabel,
-                                'name' => $menu['namaMenu'] ?? '',
+                                'name' => $menu['nama_menu'] ?? '',
                             ];
                         }, $theme['menus'] ?? []);
                     @endphp

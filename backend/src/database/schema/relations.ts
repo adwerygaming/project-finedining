@@ -70,26 +70,26 @@ export const relations = defineRelations(
     },
     reservationsSchema: {
       user: r.one.userSchema({
-        from: r.reservationsSchema.userId,
+        from: r.reservationsSchema.user_id,
         to: r.userSchema.id,
       }),
       table: r.one.tablesSchema({
-        from: r.reservationsSchema.idMeja,
-        to: r.tablesSchema.idMeja,
+        from: r.reservationsSchema.id_meja,
+        to: r.tablesSchema.id_meja,
       }),
       preOrder: r.one.ordersSchema({
-        from: r.reservationsSchema.idReservasi,
-        to: r.ordersSchema.idReservasi,
+        from: r.reservationsSchema.id_reservasi,
+        to: r.ordersSchema.id_reservasi,
       }),
     },
     ordersSchema: {
       reservation: r.one.reservationsSchema({
-        from: r.ordersSchema.idReservasi,
-        to: r.reservationsSchema.idReservasi,
+        from: r.ordersSchema.id_reservasi,
+        to: r.reservationsSchema.id_reservasi,
       }),
       table: r.one.tablesSchema({
-        from: r.ordersSchema.idMeja,
-        to: r.tablesSchema.idMeja,
+        from: r.ordersSchema.id_meja,
+        to: r.tablesSchema.id_meja,
       }),
       payments: r.many.paymentsSchema(),
       orderItems: r.many.orderItemsSchema(),
@@ -97,17 +97,17 @@ export const relations = defineRelations(
     },
     paymentsSchema: {
       user: r.one.userSchema({
-        from: r.paymentsSchema.userId,
+        from: r.paymentsSchema.user_id,
         to: r.userSchema.id,
       }),
       order: r.one.ordersSchema({
-        from: r.paymentsSchema.idOrder,
-        to: r.ordersSchema.idOrder,
+        from: r.paymentsSchema.id_order,
+        to: r.ordersSchema.id_order,
       }),
     },
     auditLogsSchema: {
       user: r.one.userSchema({
-        from: r.auditLogsSchema.userId,
+        from: r.auditLogsSchema.user_id,
         to: r.userSchema.id,
       }),
     },
@@ -116,8 +116,8 @@ export const relations = defineRelations(
     },
     menusSchema: {
       category: r.one.categoriesSchema({
-        from: r.menusSchema.idKategori,
-        to: r.categoriesSchema.idKategori,
+        from: r.menusSchema.id_kategori,
+        to: r.categoriesSchema.id_kategori,
       }),
       orderItems: r.many.orderItemsSchema(),
       recipes: r.many.recipesSchema(),
@@ -128,32 +128,32 @@ export const relations = defineRelations(
     },
     stockMovementsSchema: {
       ingredient: r.one.ingredientsSchema({
-        from: r.stockMovementsSchema.idBahan,
-        to: r.ingredientsSchema.idBahan,
+        from: r.stockMovementsSchema.id_bahan,
+        to: r.ingredientsSchema.id_bahan,
       }),
       order: r.one.ordersSchema({
-        from: r.stockMovementsSchema.idOrder,
-        to: r.ordersSchema.idOrder,
+        from: r.stockMovementsSchema.id_order,
+        to: r.ordersSchema.id_order,
       }),
     },
     orderItemsSchema: {
       order: r.one.ordersSchema({
-        from: r.orderItemsSchema.idOrder,
-        to: r.ordersSchema.idOrder,
+        from: r.orderItemsSchema.id_order,
+        to: r.ordersSchema.id_order,
       }),
       menu: r.one.menusSchema({
-        from: r.orderItemsSchema.idMenu,
-        to: r.menusSchema.idMenu,
+        from: r.orderItemsSchema.id_menu,
+        to: r.menusSchema.id_menu,
       }),
     },
     recipesSchema: {
       menu: r.one.menusSchema({
-        from: r.recipesSchema.idMenu,
-        to: r.menusSchema.idMenu,
+        from: r.recipesSchema.id_menu,
+        to: r.menusSchema.id_menu,
       }),
       ingredient: r.one.ingredientsSchema({
-        from: r.recipesSchema.idBahan,
-        to: r.ingredientsSchema.idBahan,
+        from: r.recipesSchema.id_bahan,
+        to: r.ingredientsSchema.id_bahan,
       }),
     },
   })

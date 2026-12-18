@@ -6,8 +6,8 @@ export default {
     GET: async (req, res) => {
         const asd = await auth.api.getSession({
             headers: fromNodeHeaders(req.headers),
-        })
+        });
 
         return res.json({ message: "you are " });
     }
-} satisfies RouteLayout
+} satisfies RouteLayout;

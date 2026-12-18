@@ -446,7 +446,7 @@ function initReservationWizard(showToast) {
     };
 
     const collectEntries = (serverData = null) => {
-        const guests = Number(serverData?.reservation?.jmlTamu ?? guestsInput?.value ?? 2);
+        const guests = Number(serverData?.reservation?.jml_tamu ?? guestsInput?.value ?? 2);
         const selectedTable = wizard
             .querySelector('input[name="wizard_table"]:checked')
             ?.closest('[data-table-option]');
@@ -471,7 +471,7 @@ function initReservationWizard(showToast) {
             wizard.querySelector('input[name="wizard_payment_method"]:checked')?.value ??
             '-';
         const paymentMethod = formatPaymentMethodLabel(rawPaymentMethod);
-        const code = serverData?.kodeBooking ?? serverData?.reservation?.kodeBooking ?? null;
+        const code = serverData?.kodeBooking ?? serverData?.reservation?.kode_booking ?? null;
         const reservationStatus = serverData?.reservation?.status ?? null;
         const formattedDate = formatIndonesianDate(dateInput?.value ?? '');
         const scheduleText = timeInput?.value ? `${formattedDate} pukul ${timeInput.value}` : formattedDate;
@@ -706,8 +706,8 @@ function initReservationWizard(showToast) {
 
                 const optionsMarkup = grouped[areaKey]
                     .map((table) => {
-                        const tableId = escapeHtml(table.idMeja);
-                        const tableNumber = escapeHtml(table.noMeja ?? table.idMeja);
+                        const tableId = escapeHtml(table.id_meja);
+                        const tableNumber = escapeHtml(table.no_meja ?? table.id_meja);
                         const tableCapacity = escapeHtml(table.kapasitas);
                         const tableLabel = `${tableNumber} (${areaLabel} · ${tableCapacity} kursi)`;
                         const checkedAttr = isFirstTable ? 'checked' : '';
@@ -877,7 +877,7 @@ function initReservationWizard(showToast) {
             }
         }
         if (qrCodeEl) {
-            qrCodeEl.textContent = data?.kodeBooking ?? data?.reservation?.kodeBooking ?? '-';
+            qrCodeEl.textContent = data?.kodeBooking ?? data?.reservation?.kode_booking ?? '-';
         }
         if (qrAmountEl) {
             qrAmountEl.textContent = formatRupiah(data?.dpAmount ?? 0);
@@ -950,7 +950,7 @@ function initReservationWizard(showToast) {
                 ticketList.innerHTML = buildDetailsMarkup(collectEntries(createdReservation));
             }
             goToStep(6);
-            const code = createdReservation?.kodeBooking ?? createdReservation?.reservation?.kodeBooking ?? '';
+            const code = createdReservation?.kodeBooking ?? createdReservation?.reservation?.kode_booking ?? '';
             showToast(code ? `Pembayaran DP dikonfirmasi. Receipt ${code} siap dicetak.` : 'Receipt reservasi siap dicetak.');
         });
     }

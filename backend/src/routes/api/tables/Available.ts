@@ -7,7 +7,7 @@ const checkAvailibilityPayloadSchema = z.object({
     date: z.string().datetime(),
     time: z.string().regex(/^\d{2}:\d{2}$/),
     tableId: z.number().int().min(1),
-})
+});
 
 export default {
     GET: async (req, res) => {
@@ -37,4 +37,4 @@ export default {
 
         return res.json({ isTaken });
     }
-} satisfies RouteLayout
+} satisfies RouteLayout;
