@@ -85,6 +85,8 @@ const OrderService = {
     },
 
     async createPreOrder({ orderNo, reservationId, categoryId, jmlTamu }: CreatePreOrderProp): Promise<Orders> {
+        console.log(orderNo, reservationId, categoryId, jmlTamu);
+        
         const [rows] = await db.execute(
             sql`CALL sp_create_preorder_for_reservation(${orderNo}, ${reservationId}, ${categoryId}, ${jmlTamu})`
         );
@@ -117,13 +119,13 @@ const OrderService = {
 }
 
 const PaymentService = {
-    async create({ userId, orderId, paymentMethod, totalPrice }: CreatePaymentProp): Promise<Omit<Payments, "userId">> {
+    async create({ userId, orderId, paymentMethod, totalPrice }: CreatePaymentProp): Promise<Payments> {
         const [rows] = await db.execute(
             sql`CALL sp_create_payment(${userId}, ${orderId}, ${paymentMethod}, ${totalPrice})`
         );
 
         // this one is kinda tricky but if it works, it works.
-        const created = (rows as unknown as Omit<Payments, "userId">[][])[0]![0]!;
+        const created = (rows as unknown as Payments[][])[0]![0]!;
         return created;
     },
     
@@ -192,13 +194,13 @@ const ReservationService = {
         return data[0]!.code;
     },
 
-    async create({ bookingId, userId, tableId, tglJam, jmlTamu }: CreateReservationProp): Promise<Omit<Reservations, "userId">> {
+    async create({ bookingId, userId, tableId, tglJam, jmlTamu }: CreateReservationProp): Promise<Reservations> {
         const [rows] = await db.execute(
             sql`CALL sp_create_reservation(${bookingId}, ${userId}, ${tableId}, ${tglJam}, ${jmlTamu})`
         );
 
         // this one is kinda tricky but if it works, it works.
-        const created = (rows as unknown as Omit<Reservations, "userId">[][])[0]![0]!;
+        const created = (rows as unknown as Reservations[][])[0]![0]!;
         return created;
     },
 

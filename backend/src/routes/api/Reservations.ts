@@ -1,4 +1,4 @@
-import { categoriesSchema, paymentMethodsEnum, reservationsSchema } from "@/database/schema/fancy";
+import { categoriesSchema, paymentsSchema, reservationsSchema } from "@/database/schema/fancy";
 import { FinediningService } from "@/finedining/FinediningService";
 import { auth } from "@/lib/Auth";
 import type { RouteLayout } from "@/types/Server.types";
@@ -10,6 +10,7 @@ import { z } from "zod";
 
 const convertedReservationSchema = createInsertSchema(reservationsSchema);
 const convertedCategorySchema = createInsertSchema(categoriesSchema);
+const convertedPaymentSchema = createInsertSchema(paymentsSchema);
 
 const reservationSchema = z.object({
     tanggal: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Invalid date format. Expected YYYY-MM-DD"),
@@ -19,7 +20,7 @@ const reservationSchema = z.object({
     idMeja: convertedReservationSchema.shape.idMeja,
     idKategori: convertedCategorySchema.shape.idKategori.unwrap(),
 
-    metodePembayaran: paymentMethodsEnum
+    metodePembayaran: convertedPaymentSchema.shape.metode,
 })
 
 export default {
@@ -32,10 +33,10 @@ export default {
             return res.status(401).json({ message: "Unauthorized" });
         }
 
-        const body = await req.body();
-        console.log(`[${tags.Debug}] Data: `, body);
+        const body = await req.body;
+        console.log(`[${tags.Debug}] Received RAW Reservation Data: `, body);
 
-        const skena = reservationSchema.safeParse(body);
+        const skena = await reservationSchema.safeParse(body);
         if (!skena.success) {
             console.error(`[${tags.Error}] Validation failed:`, skena.error.format());
             return res.status(400).json({ message: "Validation failed", errors: skena.error.format() });
@@ -48,6 +49,8 @@ export default {
         if (!category) {
             return res.status(404).json({ message: "Menu theme not found" });
         }
+        
+        console.log(`[${tags.Debug}] Category:`, category);
 
         // calculate stuff
         const totalPaket = Number(category.hargaPaket) * Number(data.jmlTamu);
@@ -64,6 +67,8 @@ export default {
             jmlTamu: data.jmlTamu,
         })
 
+        console.log(`[${tags.Debug}] Reservation:`, reservation);
+
         // order creation
         const orderNo = await FinediningService.orders.generateOrderNo();
         const order = await FinediningService.orders.createPreOrder({
@@ -73,6 +78,8 @@ export default {
             jmlTamu: data.jmlTamu,
         });
 
+        console.log(`[${tags.Debug}] Order:`, order);
+
         // payment creation
         let qrCodeUrl: string | null = null;
         const paymentRes = await FinediningService.payments.charge({
@@ -81,6 +88,8 @@ export default {
             grossAmount: dpAmount,
         });
         qrCodeUrl = paymentRes.qrCodeUrl;
+
+        console.log(`[${tags.Debug}] Payment:`, paymentRes);
 
         return res.status(201).json({
             message: "Reservation created",
