@@ -27,10 +27,13 @@ export type ReservationStatuses = typeof reservationStatusesEnum._.data;
 export const orderTypesEnum = mysqlEnum("tipe_order", ["dine_in", "pre_order"]);
 export type OrderTypes = typeof orderTypesEnum._.data;
 
+export const orderStatusEnum = mysqlEnum("status_order", ['draft', 'scheduled', 'cooking', 'served', 'completed', 'cancelled']);
+export type OrderStatus = typeof orderStatusEnum._.data;
+
 export const paymentStatusesEnum = mysqlEnum("status_bayar", ["pending", "paid", "failed", "refunded"]);
 export type PaymentStatuses = typeof paymentStatusesEnum._.data;
 
-export const paymentMethodsEnum = mysqlEnum("metode", ["cash", "qris", "card", "transfer", "e_wallet"]);
+export const paymentMethodsEnum = mysqlEnum("metode", ["cash", "qris", "card"]);
 export type PaymentMethods = typeof paymentMethodsEnum._.data;
 
 export const auditLogSourcesEnum = mysqlEnum("sumber_app", ["web", "mobile", "admin", "api"]);
@@ -85,6 +88,7 @@ export const ordersSchema = mysqlTable("orders", {
   noOrder: varchar("no_order", { length: 100 }).notNull().unique(),
   tipeOrder: orderTypesEnum.notNull(),
   totalHarga: decimal("total_harga", { precision: 12, scale: 2 }).notNull(),
+  status: orderStatusEnum.notNull().default("draft"),
   // FK: Reservations (1) -> Orders (1) [Pre_Order]
   idReservasi: int("id_reservasi")
     .unique()
@@ -102,6 +106,7 @@ export const paymentsSchema = mysqlTable("payments", {
   statusBayar: paymentStatusesEnum.notNull().default("pending"),
   metode: paymentMethodsEnum.notNull(),
   jmlBayar: decimal("jml_bayar", { precision: 12, scale: 2 }).notNull(),
+  timestampBayar: timestamp("timestamp_bayar"),
   // FKs
   userId: varchar("user_id", { length: 255 })
     .notNull()

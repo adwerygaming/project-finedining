@@ -109,13 +109,19 @@ class CustomerPagesTest extends TestCase
         $response = $this->get('/customer/reserve');
 
         $response->assertOk();
-        $response->assertSee('Meja V02');
-        $response->assertSee('VIP · Kapasitas 6 tamu');
+        $response->assertSee('data-table-group="VIP"', false);
+        $response->assertSee('data-table-group="Indoor"', false);
+        $response->assertSee('V02');
+        $response->assertSee('6 tamu');
+        $response->assertDontSee('Meja V02');
         $response->assertSee('data-table-id="12"', false);
         $response->assertSee('data-table-area="VIP"', false);
         $response->assertSee('data-table-capacity="6"', false);
-        $response->assertSee('Meja I04');
-        $response->assertSee('Dalam Ruangan · Kapasitas 4 tamu');
+        $response->assertSee('I04');
+        $response->assertSee('4 tamu');
+        $response->assertDontSee('Meja I04');
+        $response->assertDontSee('Tersedia');
+        $response->assertSee('<svg', false);
         $response->assertSee('data-table-id="15"', false);
         $response->assertSee('data-table-area="Indoor"', false);
     }
@@ -201,5 +207,68 @@ class CustomerPagesTest extends TestCase
                 ],
             ],
         ]);
+    }
+
+    public function test_reserve_store_forwards_payload_and_cookie_to_backend_reservations_api(): void
+    {
+        config(['services.backend.url' => 'http://backend.test']);
+
+        Http::fake([
+            'http://backend.test/api/auth/get-session' => Http::response([
+                'session' => ['id' => 'sess-1'],
+                'user' => ['id' => 'user-1', 'name' => 'Budi', 'email' => 'budi@example.com'],
+            ], 200),
+            'http://backend.test/api/reservations' => Http::response([
+                'message' => 'Reservation created',
+                'data' => [
+                    'reservation' => [
+                        'idReservasi' => 42,
+                        'kodeBooking' => 'RSV-20260323-001',
+                        'jmlTamu' => 4,
+                        'status' => 'pending',
+                        'idMeja' => 12,
+                    ],
+                    'kodeBooking' => 'RSV-20260323-001',
+                    'totalPaket' => 1800000,
+                    'dpAmount' => 900000,
+                    'metodePembayaran' => 'qris',
+                    'qrCodeUrl' => 'https://api.sandbox.midtrans.com/v2/qris/test/qr-code',
+                ],
+            ], 201),
+        ]);
+
+        $response = $this->withSession([
+            'auth_cookie' => 'better-auth.session_token=abc123',
+            'auth_user' => ['id' => 'user-1', 'name' => 'Budi', 'email' => 'budi@example.com'],
+        ])->postJson('/customer/reserve', [
+            'tanggal' => '2026-03-23',
+            'jam' => '19:00',
+            'jmlTamu' => 4,
+            'idMeja' => 12,
+            'idKategori' => 2,
+            'metodePembayaran' => 'qris',
+        ]);
+
+        $response->assertCreated()->assertJson([
+            'message' => 'Reservation created',
+            'data' => [
+                'kodeBooking' => 'RSV-20260323-001',
+                'totalPaket' => 1800000,
+                'dpAmount' => 900000,
+                'metodePembayaran' => 'qris',
+                'qrCodeUrl' => 'https://api.sandbox.midtrans.com/v2/qris/test/qr-code',
+            ],
+        ]);
+
+        Http::assertSent(function ($request) {
+            return $request->url() === 'http://backend.test/api/reservations'
+                && $request->hasHeader('Cookie', 'better-auth.session_token=abc123')
+                && $request['tanggal'] === '2026-03-23'
+                && $request['jam'] === '19:00'
+                && $request['jmlTamu'] === 4
+                && $request['idMeja'] === 12
+                && $request['idKategori'] === 2
+                && $request['metodePembayaran'] === 'qris';
+        });
     }
 }

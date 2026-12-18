@@ -3,12 +3,44 @@
 namespace App\Http\Controllers;
 
 use App\Services\Api\ReservationService as ApiReservationService;
-use App\Services\ReservationService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class ReservationController extends Controller
 {
     public function __construct(private readonly ApiReservationService $reservationService) {
+    }
+
+    public function store(Request $request): JsonResponse {
+        $validated = $request->validate([
+            'tanggal' => ['required', 'date_format:Y-m-d'],
+            'jam' => ['required', 'date_format:H:i'],
+            'jmlTamu' => ['required', 'integer', 'min:1', 'max:12'],
+            'idMeja' => ['required', 'integer', 'min:1'],
+            'idKategori' => ['required', 'integer', 'min:1'],
+            'metodePembayaran' => ['required', 'in:cash,qris,card,transfer,e_wallet'],
+        ]);
+
+        $cookie = (string) $request->session()->get('auth_cookie', '');
+        $result = $this->reservationService->createReservation($cookie, [
+            'tanggal' => $validated['tanggal'],
+            'jam' => $validated['jam'],
+            'jmlTamu' => (int) $validated['jmlTamu'],
+            'idMeja' => (int) $validated['idMeja'],
+            'idKategori' => (int) $validated['idKategori'],
+            'metodePembayaran' => $validated['metodePembayaran'],
+        ]);
+
+        if (! $result['ok']) {
+            return response()->json([
+                'message' => $result['message'] ?? 'Gagal membuat reservasi.',
+            ], $result['status'] >= 400 ? $result['status'] : 422);
+        }
+
+        return response()->json([
+            'message' => $result['message'],
+            'data' => $result['data'],
+        ], $result['status'] >= 200 && $result['status'] < 300 ? $result['status'] : 201);
     }
 
     public function verifyTableAvailability(Request $request): array {
@@ -33,6 +65,12 @@ class ReservationController extends Controller
     public function tables(): array {
         return [
             'data' => $this->reservationService->getTables(),
+        ];
+    }
+
+    public function themes(): array {
+        return [
+            'data' => $this->reservationService->getThemes(),
         ];
     }
 }

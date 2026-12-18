@@ -25,6 +25,7 @@ Route::prefix('customer')
     Route::get('/', [CustomerController::class, 'dashboard'])
         ->name('dashboard');
     Route::get('/reserve', [CustomerController::class, 'reserve'])->name('reserve');
+    Route::post('/reserve', [ReservationController::class, 'store'])->name('reserve.store');
     Route::post('/reserve/check-availability', [ReservationController::class, 'verifyTableAvailability'])
         ->name('reserve.check-availability');
     Route::get('/reserve/tables', [ReservationController::class, 'tables'])

@@ -1,26 +1,239 @@
 import { db } from "@/database/Index";
-import { tablesSchema, type Categories, type Menus, type TableStatuses, type TableZones, type Tables } from "@/database/schema/fancy";
+import type { User } from "@/database/schema/auth";
+import { categoriesSchema, ordersSchema, paymentsSchema, reservationsSchema, tablesSchema, type Categories, type Menus, type Orders, type PaymentMethods, type Payments, type Reservations, type TableStatuses, type TableZones, type Tables } from "@/database/schema/fancy";
 import tags from "@/utils/Tags";
+import axios from "axios";
 import { asc, eq, sql } from "drizzle-orm/sql";
 import moment from "moment";
 
 interface TablesIsTakenProp {
-    tableId: number;
-    date: string;
-    time: string;
+    tableId: Tables["idMeja"];
+    date: Reservations["tglJam"];
+    time: Reservations["tglJam"];
 }
 
 interface TablesCreateProp {
-    capacity: number;
+    capacity: Tables["kapasitas"];
     zone: TableZones;
     status?: TableStatuses;
 }
 
-interface GetMenusResult extends Categories {
+interface GetThemesResult extends Categories {
     menus: Menus[];
 } 
 
+interface ChargePaymentProp {
+    paymentType: PaymentMethods,
+    orderNo: Orders["noOrder"],
+    grossAmount: number // Orders["totalHarga"]
+}
+
+interface ChargePaymentResult {
+    qrCodeUrl: string;
+    chargeData: any;
+}
+
+interface CreateReservationProp {
+    bookingId: Reservations["kodeBooking"];
+    userId: User["id"];
+    tableId: Tables['idMeja'];
+    tglJam: Reservations['tglJam'];
+    jmlTamu: Reservations['jmlTamu'];
+}
+
+interface CreatePaymentProp {
+    userId: User["id"];
+    orderId: Orders["idOrder"];
+    paymentMethod: PaymentMethods;
+    totalPrice: Payments["jmlBayar"];
+}
+
+interface CreatePreOrderProp {
+    orderNo: Orders["noOrder"];
+    reservationId: Reservations["idReservasi"];
+    categoryId: Categories["idKategori"];
+    jmlTamu: Reservations["jmlTamu"];
+}
+
+const CategoryService = {
+    async getById(categoryId: number): Promise<Categories | null> {
+        const [category] = await db
+            .select()
+            .from(categoriesSchema)
+            .where(eq(categoriesSchema.idKategori, categoryId));
+
+        return category || null;
+    }
+}
+
+const OrderService = {
+    async generateOrderNo(): Promise<string> {
+        const [rows] = await db.execute<{ code: string }>(
+            sql`SELECT fn_next_no_order() AS code`
+        );
+
+        return rows[0]!.code;
+    },
+
+    async getByNoOrder(orderNo: string): Promise<Orders | null> {
+        const [order] = await db
+            .select()
+            .from(ordersSchema)
+            .where(eq(ordersSchema.noOrder, orderNo));
+
+        return order || null;
+    },
+
+    async createPreOrder({ orderNo, reservationId, categoryId, jmlTamu }: CreatePreOrderProp): Promise<Orders> {
+        const [rows] = await db.execute(
+            sql`CALL sp_create_preorder_for_reservation(${orderNo}, ${reservationId}, ${categoryId}, ${jmlTamu})`
+        );
+
+        const created = (rows as unknown as Orders[][])[0]?.[0];
+        if (!created) {
+            throw new Error("Failed to create pre-order");
+        }
+
+        return created;
+    },
+
+    async updateByNoOrder(orderNo: string, { ...data }: Partial<Orders>): Promise<Orders | null> {
+        const updatedOrder = await db.transaction(async (tx) => {
+            await tx
+                .update(ordersSchema)
+                .set({ ...data })
+                .where(eq(ordersSchema.noOrder, orderNo));
+
+            const [row] = await tx
+                .select()
+                .from(ordersSchema)
+                .where(eq(ordersSchema.noOrder, orderNo))
+            
+                return row;
+        })
+
+        return updatedOrder || null;
+    }
+}
+
+const PaymentService = {
+    async create({ userId, orderId, paymentMethod, totalPrice }: CreatePaymentProp): Promise<Omit<Payments, "userId">> {
+        const [rows] = await db.execute(
+            sql`CALL sp_create_payment(${userId}, ${orderId}, ${paymentMethod}, ${totalPrice})`
+        );
+
+        // this one is kinda tricky but if it works, it works.
+        const created = (rows as unknown as Omit<Payments, "userId">[][])[0]![0]!;
+        return created;
+    },
+    
+    async charge({ paymentType, orderNo, grossAmount }: ChargePaymentProp): Promise<ChargePaymentResult> {
+        const auth = Buffer.from(`${process.env.MIDTRANS_SERVER_KEY}:`).toString("base64");
+
+        console.log(`[${tags.Debug}] Auth: ${auth}`);
+        console.log(`[${tags.Debug}] Charging payment with Midtrans for order_no: ${orderNo}, gross_amount: ${grossAmount}, payment_type: ${paymentType}`);
+        
+        const payload = {
+            payment_type: paymentType,
+            transaction_details: {
+                order_id: orderNo,
+                gross_amount: grossAmount
+            }
+        }
+
+        const res = await axios.post(`${process.env.MIDTRANS_BASE_URL}/v2/charge`, payload, {
+            headers: {
+                "Content-Type": "application/json",
+                Accept: "application/json",
+                Authorization: `Basic ${auth}`,
+            }
+        })
+
+        console.log(res.status, res.statusText)
+        console.log(res.data)
+
+        const chargeData = res.data;
+
+        const qrUrl = chargeData.actions?.find(
+            (a: { name: string; url: string }) => a.name === "generate-qr-code"
+        )?.url;
+
+        return {
+            qrCodeUrl: qrUrl,
+            chargeData
+        };
+    },
+
+    async updateByOrderId(orderId: number, data: Partial<Payments>): Promise<Payments | null> {
+        const updatedPayment = await db.transaction(async (tx) => {
+            await tx
+                .update(paymentsSchema)
+                .set({ ...data })
+                .where(eq(paymentsSchema.idOrder, orderId));
+
+            const [row] = await tx
+                .select()
+                .from(paymentsSchema)
+                .where(eq(paymentsSchema.idOrder, orderId))
+
+            return row;
+        })
+
+        return updatedPayment || null;
+    }
+}
+
 const ReservationService = {
+    async generateBookingCode(): Promise<string> {
+        const [data] = await db.execute<{ code: string }>(
+            sql`SELECT fn_next_kode_booking() AS code`
+        );
+
+        return data[0]!.code;
+    },
+
+    async create({ bookingId, userId, tableId, tglJam, jmlTamu }: CreateReservationProp): Promise<Omit<Reservations, "userId">> {
+        const [rows] = await db.execute(
+            sql`CALL sp_create_reservation(${bookingId}, ${userId}, ${tableId}, ${tglJam}, ${jmlTamu})`
+        );
+
+        // this one is kinda tricky but if it works, it works.
+        const created = (rows as unknown as Omit<Reservations, "userId">[][])[0]![0]!;
+        return created;
+    },
+
+    async getByBookingId(bookingId: string): Promise<Reservations | null> {
+        const [reservation] = await db
+            .select()
+            .from(reservationsSchema)
+            .where(eq(reservationsSchema.kodeBooking, bookingId))
+            .limit(1);
+
+        if (!reservation) {
+            return null
+        }
+
+        return reservation;
+    },
+
+    async updateById(reservationId: number, { ...data }: Partial<Reservations>): Promise<Reservations | null> {
+        const updatedReservation = await db.transaction(async (tx) => {
+            await tx
+                .update(reservationsSchema)
+                .set({ ...data })
+                .where(eq(reservationsSchema.idReservasi, reservationId));
+
+            const [row] = await tx
+                .select()
+                .from(reservationsSchema)
+                .where(eq(reservationsSchema.idReservasi, reservationId))
+
+            return row;
+        })
+
+        return updatedReservation || null;
+    },
+
     async isTableTaken({ tableId, date, time }: TablesIsTakenProp): Promise<boolean> {
         // 14:30 => 14:30:00
         const formattedTime = moment(time, "HH:mm").format("HH:mm:ss");
@@ -36,7 +249,7 @@ const ReservationService = {
         return isTaken;
     },
 
-    async getMenus(): Promise<GetMenusResult[]> {
+    async getThemes(): Promise<GetThemesResult[]> {
         const themes = await db.query.categoriesSchema.findMany({
             orderBy: {
                 idKategori: "asc"
@@ -80,22 +293,27 @@ const TablesService = {
     },
 
     async create({ capacity, zone, status }: TablesCreateProp): Promise<Tables> {
-        const [theTable] = await db.execute(
+        const [rows] = await db.execute(
             sql`CALL sp_create_table(${capacity}, ${zone}, ${status})`
         );
 
-        if (!theTable) {
+        if (!rows) {
             throw new Error("Failed to create table");
         }
 
-        console.log(theTable);
+        console.log(rows);
         console.log(`[${tags.Debug}] Created new table`);
 
-        return theTable as unknown as Tables
+        // this one is kinda tricky but if it works, it works.
+        const created = (rows as unknown as Tables[][])[0]![0]!;
+        return created;
     }
 }
 
 export const FinediningService = {
     reservation: ReservationService,
-    tables: TablesService
+    tables: TablesService,
+    payments: PaymentService,
+    orders: OrderService,
+    category: CategoryService
 }

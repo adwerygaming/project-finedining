@@ -1,13 +1,97 @@
+import { categoriesSchema, paymentMethodsEnum, reservationsSchema } from "@/database/schema/fancy";
+import { FinediningService } from "@/finedining/FinediningService";
 import { auth } from "@/lib/Auth";
 import type { RouteLayout } from "@/types/Server.types";
+import tags from "@/utils/Tags";
 import { fromNodeHeaders } from "better-auth/node";
+import { createInsertSchema } from "drizzle-orm/zod";
+import moment from "moment";
+import { z } from "zod";
+
+const convertedReservationSchema = createInsertSchema(reservationsSchema);
+const convertedCategorySchema = createInsertSchema(categoriesSchema);
+
+const reservationSchema = z.object({
+    tanggal: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Invalid date format. Expected YYYY-MM-DD"),
+    jam: z.string().regex(/^\d{2}:\d{2}$/, "Invalid time format. Expected HH:mm"),
+    jmlTamu:  convertedReservationSchema.shape.jmlTamu,
+
+    idMeja: convertedReservationSchema.shape.idMeja,
+    idKategori: convertedCategorySchema.shape.idKategori.unwrap(),
+
+    metodePembayaran: paymentMethodsEnum
+})
 
 export default {
     POST: async (req, res) => {
-        const asd = await auth.api.getSession({
+        const session = await auth.api.getSession({
             headers: fromNodeHeaders(req.headers),
         })
 
-        return res.json({ message: "Create a new reservation" });
+        if (!session || !session.user) {
+            return res.status(401).json({ message: "Unauthorized" });
+        }
+
+        const body = await req.body();
+        console.log(`[${tags.Debug}] Data: `, body);
+
+        const skena = reservationSchema.safeParse(body);
+        if (!skena.success) {
+            console.error(`[${tags.Error}] Validation failed:`, skena.error.format());
+            return res.status(400).json({ message: "Validation failed", errors: skena.error.format() });
+        }
+
+        const data = skena.data;
+
+        // category
+        const category = await FinediningService.category.getById(data.idKategori);
+        if (!category) {
+            return res.status(404).json({ message: "Menu theme not found" });
+        }
+
+        // calculate stuff
+        const totalPaket = Number(category.hargaPaket) * Number(data.jmlTamu);
+        const dpAmount = Math.round(totalPaket * 0.5); // 50% DP
+
+        // reservation creation
+        const bookingCode = await FinediningService.reservation.generateBookingCode();
+        const convertedTglJam = moment(`${data.tanggal} ${data.jam}`, "YYYY-MM-DD HH:mm").toDate();
+        const reservation = await FinediningService.reservation.create({
+            bookingId: bookingCode,
+            userId: session.user.id,
+            tableId: data.idMeja,
+            tglJam: convertedTglJam,
+            jmlTamu: data.jmlTamu,
+        })
+
+        // order creation
+        const orderNo = await FinediningService.orders.generateOrderNo();
+        const order = await FinediningService.orders.createPreOrder({
+            orderNo,
+            reservationId: reservation.idReservasi,
+            categoryId: data.idKategori,
+            jmlTamu: data.jmlTamu,
+        });
+
+        // payment creation
+        let qrCodeUrl: string | null = null;
+        const paymentRes = await FinediningService.payments.charge({
+            paymentType: "qris",
+            orderNo: order.noOrder,
+            grossAmount: dpAmount,
+        });
+        qrCodeUrl = paymentRes.qrCodeUrl;
+
+        return res.status(201).json({
+            message: "Reservation created",
+            data: {
+                reservation,
+                kodeBooking: bookingCode,
+                totalPaket,
+                dpAmount,
+                metodePembayaran: data.metodePembayaran,
+                qrCodeUrl,
+            },
+        });
     }
 } satisfies RouteLayout

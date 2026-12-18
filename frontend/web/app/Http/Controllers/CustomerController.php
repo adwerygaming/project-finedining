@@ -118,6 +118,7 @@ class CustomerController extends Controller
     public function reserve(Request $request, ReservationService $reservationService): View
     {
         $availableTables = $reservationService->getTables();
+        $menuThemes = $reservationService->getThemes();
 
         return view('customer.reserve', [
             'settings' => MockRestaurantData::settings(),
@@ -125,7 +126,7 @@ class CustomerController extends Controller
             'tables' => $availableTables,
             'areaLabels' => MockRestaurantData::areaLabels(),
             'bookingOptions' => MockRestaurantData::bookingOptions(),
-            'menuThemes' => MockRestaurantData::menuThemes(),
+            'menuThemes' => $menuThemes,
         ]);
     }
 

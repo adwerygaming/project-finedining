@@ -48,4 +48,63 @@ class ReservationService {
             return [];
         }
     }
+
+    public function getThemes(): array {
+        try {
+            $res = Http::acceptJson()->get($this->backendUrl('/api/menus/themes'));
+
+            if ($res->failed()) {
+                return [];
+            }
+
+            $data = $res->json('data', []);
+
+            return is_array($data) ? $data : [];
+        } catch (\Throwable) {
+            return [];
+        }
+    }
+
+    /**
+     * Create a reservation and charge DP via backend POST /api/reservations.
+     *
+     * @param  array{tanggal: string, jam: string, jmlTamu: int, idMeja: int, idKategori: int, metodePembayaran: string}  $payload
+     * @return array{ok: bool, status: int, data: ?array, message: ?string}
+     */
+    public function createReservation(string $cookie, array $payload): array {
+        try {
+            $res = Http::acceptJson()
+                ->withHeaders(['Cookie' => $cookie])
+                ->post($this->backendUrl('/api/reservations'), $payload);
+
+            $json = $res->json();
+
+            if ($res->failed()) {
+                return [
+                    'ok' => false,
+                    'status' => $res->status(),
+                    'data' => null,
+                    'message' => is_array($json) && isset($json['message'])
+                        ? (string) $json['message']
+                        : 'Gagal membuat reservasi.',
+                ];
+            }
+
+            return [
+                'ok' => true,
+                'status' => $res->status(),
+                'data' => is_array($json['data'] ?? null) ? $json['data'] : [],
+                'message' => is_array($json) && isset($json['message'])
+                    ? (string) $json['message']
+                    : 'Reservation created',
+            ];
+        } catch (\Throwable) {
+            return [
+                'ok' => false,
+                'status' => 502,
+                'data' => null,
+                'message' => 'Gagal menghubungi layanan reservasi.',
+            ];
+        }
+    }
 }

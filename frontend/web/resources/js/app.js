@@ -167,15 +167,24 @@ function initReservationWizard(showToast) {
     const dateInput = document.getElementById('wizard-date');
     const timeInput = document.getElementById('wizard-time');
     const guestsInput = document.getElementById('wizard-guests');
+    const guestsDisplay = document.getElementById('wizard-guests-display');
+    const guestsDecrementBtn = wizard.querySelector('[data-guests-decrement]');
+    const guestsIncrementBtn = wizard.querySelector('[data-guests-increment]');
     const areaInput = document.getElementById('wizard-area');
     const notesInput = document.getElementById('wizard-notes');
     const tablesList = document.getElementById('wizard-tables-list');
     const tablesEmpty = document.getElementById('wizard-tables-empty');
     const paymentSummaryList = document.getElementById('wizard-payment-summary');
     const ticketList = document.getElementById('wizard-ticket');
+    const qrImage = document.getElementById('wizard-qr-image');
+    const qrFallback = document.getElementById('wizard-qr-fallback');
+    const qrCodeEl = document.getElementById('wizard-qr-code');
+    const qrAmountEl = document.getElementById('wizard-qr-amount');
+    const qrMethodEl = document.getElementById('wizard-qr-method');
 
     const checkAvailabilityUrl = wizard.dataset.checkAvailabilityUrl ?? '';
     const tablesUrl = wizard.dataset.tablesUrl ?? '';
+    const createReservationUrl = wizard.dataset.createReservationUrl ?? '';
     const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? '';
     let areaLabels = {};
     try {
@@ -185,14 +194,18 @@ function initReservationWizard(showToast) {
     }
     let availabilityBlocked = false;
     let isCheckingAvailability = false;
+    let isCreatingReservation = false;
+    let createdReservation = null;
 
     const formatRupiah = (amount) =>
         `Rp${new Intl.NumberFormat('id-ID').format(Number(amount) || 0)}`;
 
     const setError = (message) => {
         if (!errorBox) return;
-        errorBox.textContent = message;
-        errorBox.classList.toggle('hidden', !message);
+        const text = String(message ?? '').trim();
+        errorBox.textContent = text;
+        errorBox.hidden = !text;
+        errorBox.classList.toggle('hidden', !text);
     };
 
     const setFieldError = (fieldEl, errorKey, message) => {
@@ -251,7 +264,6 @@ function initReservationWizard(showToast) {
     const validateReservationStep = () => {
         const dateVal = dateInput?.value ?? '';
         const timeVal = timeInput?.value ?? '';
-        const guestsVal = Number(guestsInput?.value ?? 0);
         const todayStr = new Date().toISOString().slice(0, 10);
 
         let valid = true;
@@ -269,14 +281,6 @@ function initReservationWizard(showToast) {
             setFieldError(timeInput, 'wizard-time', '');
         }
 
-        if (!guestsInput?.value || Number.isNaN(guestsVal) || !Number.isInteger(guestsVal)) {
-            valid = setFieldError(guestsInput, 'wizard-guests', 'Jumlah orang wajib diisi dengan angka bulat.') && valid;
-        } else if (guestsVal < 1 || guestsVal > 12) {
-            valid = setFieldError(guestsInput, 'wizard-guests', 'Jumlah orang harus antara 1 hingga 12 tamu.') && valid;
-        } else {
-            setFieldError(guestsInput, 'wizard-guests', '');
-        }
-
         if (!valid) {
             setError('Periksa kembali detail reservasi yang ditandai merah.');
         }
@@ -284,6 +288,21 @@ function initReservationWizard(showToast) {
     };
 
     const validateTableStep = () => {
+        const guestsVal = Number(guestsInput?.value ?? 0);
+        let guestsValid = true;
+        if (!guestsInput?.value || Number.isNaN(guestsVal) || !Number.isInteger(guestsVal)) {
+            guestsValid = setFieldError(guestsInput, 'wizard-guests', 'Jumlah orang wajib diisi dengan angka bulat.');
+        } else if (guestsVal < 1 || guestsVal > 12) {
+            guestsValid = setFieldError(guestsInput, 'wizard-guests', 'Jumlah orang harus antara 1 hingga 12 tamu.');
+        } else {
+            setFieldError(guestsInput, 'wizard-guests', '');
+        }
+
+        if (!guestsValid) {
+            setError('Periksa kembali jumlah orang yang ditandai merah.');
+            return false;
+        }
+
         const selectedRadio = wizard.querySelector('input[name="wizard_table"]:checked');
         const selectedOption = selectedRadio?.closest('[data-table-option]');
         const isVisible = selectedOption && !selectedOption.classList.contains('hidden');
@@ -323,7 +342,8 @@ function initReservationWizard(showToast) {
     };
 
     const filterTables = () => {
-        const guests = Number(guestsInput?.value ?? 2);
+        const rawGuests = Number(guestsInput?.value ?? 2);
+        const guests = Number.isFinite(rawGuests) && rawGuests > 0 ? rawGuests : 1;
         const area = areaInput?.value ?? 'Any';
         const options = wizard.querySelectorAll('[data-table-option]');
         let visibleCount = 0;
@@ -348,6 +368,10 @@ function initReservationWizard(showToast) {
         if (!hasCheckedVisible && firstVisibleRadio) {
             firstVisibleRadio.checked = true;
         }
+        wizard.querySelectorAll('[data-table-group]').forEach((group) => {
+            const hasVisibleOption = Boolean(group.querySelector('[data-table-option]:not(.hidden)'));
+            group.classList.toggle('hidden', !hasVisibleOption);
+        });
         if (tablesEmpty) {
             tablesEmpty.classList.toggle('hidden', visibleCount > 0);
         }
@@ -356,19 +380,73 @@ function initReservationWizard(showToast) {
         }
     };
 
-    const buildDetailsMarkup = (entries) =>
-        entries
+    const formatIndonesianDate = (dateStr) => {
+        if (!dateStr) return '-';
+        const parsed = new Date(`${dateStr}T00:00:00`);
+        if (Number.isNaN(parsed.getTime())) return dateStr;
+        const formatted = new Intl.DateTimeFormat('id-ID', {
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric',
+        }).format(parsed);
+        return formatted.charAt(0).toUpperCase() + formatted.slice(1);
+    };
+
+    const summaryIcons = {
+        user: '<svg class="h-4 w-4 shrink-0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+        phone: '<svg class="h-4 w-4 shrink-0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>',
+        mail: '<svg class="h-4 w-4 shrink-0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>',
+        calendar: '<svg class="h-4 w-4 shrink-0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>',
+        users: '<svg class="h-4 w-4 shrink-0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></svg>',
+        armchair: '<svg class="h-4 w-4 shrink-0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 9V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v3"/><path d="M3 16a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v2H7v-2a2 2 0 0 0-4 0Z"/><path d="M5 18v2"/><path d="M19 18v2"/></svg>',
+        utensils: '<svg class="h-4 w-4 shrink-0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>',
+        wallet: '<svg class="h-4 w-4 shrink-0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>',
+        creditCard: '<svg class="h-4 w-4 shrink-0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>',
+    };
+
+    const buildDetailsMarkup = (sections) =>
+        sections
             .map(
-                ([label, value, highlight]) => `
-                <div class="min-w-0 rounded-md ${highlight ? 'border border-primary/30 bg-accent' : 'bg-base-200'} p-3">
-                    <dt class="font-bold ${highlight ? 'text-primary' : 'text-muted'}">${label}</dt>
-                    <dd class="mt-1 font-semibold break-words ${highlight ? 'text-primary' : ''}">${value}</dd>
-                </div>`
+                ({ title, columns = 2, cards }) => `
+                <section class="grid gap-3">
+                    <div class="flex flex-row items-center gap-3">
+                        <h3 class="text-xs font-extrabold tracking-wider text-primary uppercase">${escapeHtml(title)}</h3>
+                        <hr class="flex-1 border-base-300" />
+                    </div>
+                    <dl class="grid gap-3 ${columns === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}">
+                        ${cards
+                            .map(
+                                ({ label, value, highlight = false, full = false, icon = '', isHtml = false }) => `
+                                <div class="min-w-0 rounded-md ${highlight ? 'border border-primary/30 bg-accent' : 'bg-base-200'} p-3 ${full ? 'sm:col-span-full' : ''}">
+                                    <dt class="flex items-center gap-1.5 text-xs font-bold ${highlight ? 'text-primary' : 'text-muted'}">
+                                        ${icon}
+                                        <span>${escapeHtml(label)}</span>
+                                    </dt>
+                                    <dd class="mt-1 font-semibold break-words ${highlight ? 'text-primary' : ''}">
+                                        ${isHtml ? value : escapeHtml(value)}
+                                    </dd>
+                                </div>`
+                            )
+                            .join('')}
+                    </dl>
+                </section>`
             )
             .join('');
 
-    const collectEntries = (code) => {
-        const guests = Number(guestsInput?.value ?? 2);
+    const formatPaymentMethodLabel = (method) => {
+        const labels = {
+            qris: 'QRIS',
+            transfer: 'Transfer Bank (VA)',
+            card: 'Kartu Kredit / Debit',
+            cash: 'Tunai',
+            e_wallet: 'E-Wallet',
+        };
+        return labels[String(method ?? '').toLowerCase()] ?? (method || '-');
+    };
+
+    const collectEntries = (serverData = null) => {
+        const guests = Number(serverData?.reservation?.jmlTamu ?? guestsInput?.value ?? 2);
         const selectedTable = wizard
             .querySelector('input[name="wizard_table"]:checked')
             ?.closest('[data-table-option]');
@@ -386,28 +464,93 @@ function initReservationWizard(showToast) {
             themeItems = [];
         }
 
-        const totalAmount = pricePerGuest * guests;
-        const dpAmount = Math.round(totalAmount * 0.5);
-        const paymentMethod =
-            wizard.querySelector('input[name="wizard_payment_method"]:checked')?.value ?? '-';
-        const itemsSummary = themeItems.length
-            ? themeItems.map((i) => `${i.category}: ${i.name}`).join(' · ')
+        const totalAmount = Number(serverData?.totalPaket ?? pricePerGuest * guests);
+        const dpAmount = Number(serverData?.dpAmount ?? Math.round(totalAmount * 0.5));
+        const rawPaymentMethod =
+            serverData?.metodePembayaran ??
+            wizard.querySelector('input[name="wizard_payment_method"]:checked')?.value ??
+            '-';
+        const paymentMethod = formatPaymentMethodLabel(rawPaymentMethod);
+        const code = serverData?.kodeBooking ?? serverData?.reservation?.kodeBooking ?? null;
+        const reservationStatus = serverData?.reservation?.status ?? null;
+        const formattedDate = formatIndonesianDate(dateInput?.value ?? '');
+        const scheduleText = timeInput?.value ? `${formattedDate} pukul ${timeInput.value}` : formattedDate;
+
+        const itemsMarkup = themeItems.length
+            ? `<ul class="space-y-1">${themeItems
+                  .map(
+                      (i) =>
+                          `<li>- <span class="font-bold text-primary">${escapeHtml(i.category)}:</span> ${escapeHtml(i.name)}</li>`
+                  )
+                  .join('')}</ul>`
             : '-';
 
-        const entries = [
-            ...(code ? [['Kode Receipt / Reservasi', code, true]] : []),
-            ['Customer', `${nameInput?.value.trim() || '-'} (${phoneInput?.value.trim() || '-'})`],
-            ['Email', emailInput?.value.trim() || '-'],
-            ['Jadwal Reservasi', `${dateInput?.value ?? '-'} pukul ${timeInput?.value ?? '-'} (${guests} orang)`],
-            ['Meja & Section', tableLabel],
-            ['Tema Makanan', `${themeName} (${formatRupiah(pricePerGuest)} / tamu)`],
-            ['Rangkaian Menu', itemsSummary],
-            ['Total Paket', formatRupiah(totalAmount)],
-            ['DP Wajib (50%)', formatRupiah(dpAmount), true],
-            ...(code ? [['Metode Pembayaran', paymentMethod]] : []),
-            ...(notesInput?.value.trim() ? [['Catatan', notesInput.value.trim()]] : []),
+        const sections = [
+            ...(code
+                ? [
+                      {
+                          title: 'Bukti Reservasi',
+                          columns: reservationStatus ? 3 : 2,
+                          cards: [
+                              { label: 'Kode Receipt / Reservasi', value: code, highlight: true },
+                              { label: 'Metode Pembayaran', value: paymentMethod, icon: summaryIcons.creditCard },
+                              ...(reservationStatus
+                                  ? [{ label: 'Status Reservasi', value: String(reservationStatus).toUpperCase() }]
+                                  : []),
+                          ],
+                      },
+                  ]
+                : []),
+            {
+                title: 'Data Pemesan',
+                columns: 3,
+                cards: [
+                    { label: 'Nama Lengkap', value: nameInput?.value.trim() || '-', icon: summaryIcons.user },
+                    { label: 'No HP', value: phoneInput?.value.trim() || '-', icon: summaryIcons.phone },
+                    { label: 'Email', value: emailInput?.value.trim() || '-', icon: summaryIcons.mail },
+                ],
+            },
+            {
+                title: 'Detail Reservasi',
+                columns: 3,
+                cards: [
+                    { label: 'Jadwal Reservasi', value: scheduleText, icon: summaryIcons.calendar },
+                    { label: 'Jumlah Tamu', value: `${guests} orang`, icon: summaryIcons.users },
+                    { label: 'Meja & Section', value: tableLabel, icon: summaryIcons.armchair },
+                ],
+            },
+            {
+                title: 'Tema & Rangkaian Menu',
+                columns: 2,
+                cards: [
+                    {
+                        label: 'Tema Makanan',
+                        value: `${themeName} (${formatRupiah(pricePerGuest)} / tamu)`,
+                        full: true,
+                        icon: summaryIcons.utensils,
+                    },
+                    {
+                        label: 'Rangkaian Menu',
+                        value: itemsMarkup,
+                        full: true,
+                        isHtml: themeItems.length > 0,
+                    },
+                ],
+            },
+            {
+                title: 'Rincian Pembayaran',
+                columns: 2,
+                cards: [
+                    { label: 'Total Paket', value: formatRupiah(totalAmount), icon: summaryIcons.wallet },
+                    { label: 'DP Wajib (50%)', value: formatRupiah(dpAmount), highlight: true, icon: summaryIcons.creditCard },
+                    ...(notesInput?.value.trim()
+                        ? [{ label: 'Catatan', value: notesInput.value.trim(), full: true }]
+                        : []),
+                ],
+            },
         ];
-        return entries;
+
+        return sections;
     };
 
     const goToStep = (stepIndex) => {
@@ -457,6 +600,37 @@ function initReservationWizard(showToast) {
         });
     });
 
+    const syncGuestsButtons = (count) => {
+        if (guestsDecrementBtn) guestsDecrementBtn.disabled = count <= 1;
+        if (guestsIncrementBtn) guestsIncrementBtn.disabled = count >= 12;
+    };
+
+    const setGuestsCount = (nextCount) => {
+        const clamped = Math.min(12, Math.max(1, Number(nextCount) || 1));
+        if (guestsInput) guestsInput.value = String(clamped);
+        if (guestsDisplay) guestsDisplay.textContent = String(clamped);
+        syncGuestsButtons(clamped);
+        availabilityBlocked = false;
+        setFieldError(null, 'wizard-guests', '');
+        setFieldError(null, 'wizard-table', '');
+        setError('');
+        filterTables();
+    };
+
+    syncGuestsButtons(Number(guestsInput?.value ?? 2));
+
+    if (guestsDecrementBtn) {
+        guestsDecrementBtn.addEventListener('click', () => {
+            setGuestsCount(Number(guestsInput?.value ?? 2) - 1);
+        });
+    }
+
+    if (guestsIncrementBtn) {
+        guestsIncrementBtn.addEventListener('click', () => {
+            setGuestsCount(Number(guestsInput?.value ?? 2) + 1);
+        });
+    }
+
     if (areaInput) {
         areaInput.addEventListener('change', () => {
             availabilityBlocked = false;
@@ -500,47 +674,85 @@ function initReservationWizard(showToast) {
         return String(rawZone ?? '');
     };
 
+    const usersIconSvg = `
+        <svg class="h-4 w-4 shrink-0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+            <path d="M16 3.128a4 4 0 0 1 0 7.744"/>
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+            <circle cx="9" cy="7" r="4"/>
+        </svg>`;
+
     const renderTables = (tables) => {
         if (!tablesList) return;
-        tablesList.innerHTML = tables
-            .map((table, index) => {
-                const tableId = escapeHtml(table.idMeja);
-                const tableNumber = escapeHtml(table.noMeja ?? table.idMeja);
-                const tableCapacity = escapeHtml(table.kapasitas);
-                const areaKey = normalizeZoneKey(table.zona);
+
+        const grouped = {};
+        tables.forEach((table) => {
+            const areaKey = normalizeZoneKey(table.zona);
+            if (!grouped[areaKey]) grouped[areaKey] = [];
+            grouped[areaKey].push(table);
+        });
+
+        const orderedZoneKeys = Array.from(
+            new Set([...Object.keys(areaLabels), ...Object.keys(grouped)])
+        );
+
+        let isFirstTable = true;
+
+        tablesList.innerHTML = orderedZoneKeys
+            .filter((areaKey) => Array.isArray(grouped[areaKey]) && grouped[areaKey].length > 0)
+            .map((areaKey) => {
                 const areaLabel = escapeHtml(areaLabels[areaKey] ?? areaKey);
                 const safeAreaKey = escapeHtml(areaKey);
-                const tableLabel = `Meja ${tableNumber} (${areaLabel} · ${tableCapacity} kursi)`;
+
+                const optionsMarkup = grouped[areaKey]
+                    .map((table) => {
+                        const tableId = escapeHtml(table.idMeja);
+                        const tableNumber = escapeHtml(table.noMeja ?? table.idMeja);
+                        const tableCapacity = escapeHtml(table.kapasitas);
+                        const tableLabel = `${tableNumber} (${areaLabel} · ${tableCapacity} kursi)`;
+                        const checkedAttr = isFirstTable ? 'checked' : '';
+                        isFirstTable = false;
+
+                        return `
+                            <label
+                                data-table-option
+                                data-table-id="${tableId}"
+                                data-table-area="${safeAreaKey}"
+                                data-table-area-label="${areaLabel}"
+                                data-table-capacity="${tableCapacity}"
+                                data-table-label="${tableLabel}"
+                                class="flex cursor-pointer items-center gap-3 rounded-lg border border-base-300 bg-base-100 p-4 hover:border-primary"
+                            >
+                                <input
+                                    type="radio"
+                                    name="wizard_table"
+                                    value="${tableId}"
+                                    class="radio radio-primary"
+                                    ${checkedAttr}
+                                />
+                                <div>
+                                    <p class="font-extrabold">${tableNumber}</p>
+                                    <p class="mt-0.5 flex items-center gap-1.5 text-sm text-muted">
+                                        ${usersIconSvg}
+                                        <span>${tableCapacity} tamu</span>
+                                    </p>
+                                </div>
+                            </label>`;
+                    })
+                    .join('');
 
                 return `
-                    <label
-                        data-table-option
-                        data-table-id="${tableId}"
-                        data-table-area="${safeAreaKey}"
-                        data-table-area-label="${areaLabel}"
-                        data-table-capacity="${tableCapacity}"
-                        data-table-label="${tableLabel}"
-                        class="flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-base-300 bg-base-100 p-4 hover:border-primary"
-                    >
-                        <div class="flex items-center gap-3">
-                            <input
-                                type="radio"
-                                name="wizard_table"
-                                value="${tableId}"
-                                class="radio radio-primary"
-                                ${index === 0 ? 'checked' : ''}
-                            />
-                            <div>
-                                <p class="font-extrabold">Meja ${tableNumber}</p>
-                                <p class="text-sm text-muted">
-                                    ${areaLabel} · Kapasitas ${tableCapacity} tamu
-                                </p>
-                            </div>
+                    <div data-table-group="${safeAreaKey}" class="grid gap-3">
+                        <div class="flex flex-row items-center gap-3">
+                            <h3 class="text-sm font-extrabold tracking-wide text-primary uppercase">
+                                ${areaLabel}
+                            </h3>
+                            <hr class="flex-1 border-base-300" />
                         </div>
-                        <span class="badge badge-sm badge-success bg-green-100 font-bold text-success">
-                            Tersedia
-                        </span>
-                    </label>`;
+                        <div class="grid gap-3 sm:grid-cols-2">
+                            ${optionsMarkup}
+                        </div>
+                    </div>`;
             })
             .join('');
 
@@ -651,16 +863,95 @@ function initReservationWizard(showToast) {
         });
     });
 
-    const submitBtn = wizard.querySelector('[data-wizard-submit]');
-    if (submitBtn) {
-        submitBtn.addEventListener('click', () => {
-            if (!validatePaymentStep()) return;
-            const code = `RSV-${Math.floor(100000 + Math.random() * 900000)}`;
-            if (ticketList) {
-                ticketList.innerHTML = buildDetailsMarkup(collectEntries(code));
+    const renderQrPaymentScreen = (data) => {
+        const qrUrl = data?.qrCodeUrl ?? null;
+        if (qrImage && qrFallback) {
+            if (qrUrl) {
+                qrImage.src = qrUrl;
+                qrImage.classList.remove('hidden');
+                qrFallback.classList.add('hidden');
+            } else {
+                qrImage.removeAttribute('src');
+                qrImage.classList.add('hidden');
+                qrFallback.classList.remove('hidden');
             }
-            goToStep(5);
-            showToast(`Pembayaran DP berhasil. Receipt ${code} telah dibuat.`);
+        }
+        if (qrCodeEl) {
+            qrCodeEl.textContent = data?.kodeBooking ?? data?.reservation?.kodeBooking ?? '-';
+        }
+        if (qrAmountEl) {
+            qrAmountEl.textContent = formatRupiah(data?.dpAmount ?? 0);
+        }
+        if (qrMethodEl) {
+            qrMethodEl.textContent = formatPaymentMethodLabel(data?.metodePembayaran);
+        }
+    };
+
+    const createReservationBtn = wizard.querySelector('[data-wizard-create-reservation]');
+    if (createReservationBtn) {
+        createReservationBtn.addEventListener('click', async () => {
+            if (!validatePaymentStep()) return;
+            if (!createReservationUrl || isCreatingReservation) return;
+
+            const selectedRadio = wizard.querySelector('input[name="wizard_table"]:checked');
+            const selectedThemeRadio = wizard.querySelector('input[name="wizard_theme"]:checked');
+            const selectedPaymentRadio = wizard.querySelector('input[name="wizard_payment_method"]:checked');
+
+            const payload = {
+                tanggal: dateInput?.value ?? '',
+                jam: timeInput?.value ?? '',
+                jmlTamu: Number(guestsInput?.value ?? 2),
+                idMeja: Number(selectedRadio?.value ?? 0),
+                idKategori: Number(selectedThemeRadio?.value ?? 0),
+                metodePembayaran: selectedPaymentRadio?.value ?? 'qris',
+            };
+
+            const originalText = createReservationBtn.textContent;
+            isCreatingReservation = true;
+            createReservationBtn.disabled = true;
+            createReservationBtn.textContent = 'Memproses reservasi...';
+            setError('');
+
+            try {
+                const res = await fetch(createReservationUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Accept: 'application/json',
+                        ...(csrfToken ? { 'X-CSRF-TOKEN': csrfToken } : {}),
+                    },
+                    body: JSON.stringify(payload),
+                });
+
+                const json = await res.json().catch(() => ({}));
+
+                if (!res.ok || !json?.data) {
+                    setError(json?.message || 'Gagal membuat reservasi. Silakan coba lagi.');
+                    return;
+                }
+
+                createdReservation = json.data;
+                renderQrPaymentScreen(createdReservation);
+                goToStep(5);
+            } catch {
+                setError('Gagal menghubungi server. Silakan coba lagi.');
+            } finally {
+                isCreatingReservation = false;
+                createReservationBtn.disabled = false;
+                createReservationBtn.textContent = originalText;
+            }
+        });
+    }
+
+    const confirmPaidBtn = wizard.querySelector('[data-wizard-confirm-paid]');
+    if (confirmPaidBtn) {
+        confirmPaidBtn.addEventListener('click', () => {
+            if (ticketList) {
+                ticketList.innerHTML = buildDetailsMarkup(collectEntries(createdReservation));
+            }
+            goToStep(6);
+            const code = createdReservation?.kodeBooking ?? createdReservation?.reservation?.kodeBooking ?? '';
+            showToast(code ? `Pembayaran DP dikonfirmasi. Receipt ${code} siap dicetak.` : 'Receipt reservasi siap dicetak.');
         });
     }
 }
