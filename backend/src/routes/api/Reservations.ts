@@ -44,63 +44,68 @@ export default {
 
         const data = skena.data;
 
-        // category
-        const category = await FinediningService.category.getById(data.idKategori);
-        if (!category) {
-            return res.status(404).json({ message: "Menu theme not found" });
+        try {
+            // category
+            const category = await FinediningService.category.getById(data.idKategori);
+            if (!category) {
+                return res.status(404).json({ message: "Menu theme not found" });
+            }
+
+            console.log(`[${tags.Debug}] Category:`, category);
+
+            // calculate stuff
+            const totalPaket = Number(category.harga_paket) * Number(data.jmlTamu);
+            const dpAmount = Math.round(totalPaket * 0.5); // 50% DP
+
+            // reservation creation
+            const bookingCode = await FinediningService.reservation.generateBookingCode();
+            const convertedTglJam = moment(`${data.tanggal} ${data.jam}`, "YYYY-MM-DD HH:mm").toDate();
+            const reservation = await FinediningService.reservation.create({
+                bookingId: bookingCode,
+                userId: session.user.id,
+                tableId: data.idMeja,
+                tglJam: convertedTglJam,
+                jmlTamu: data.jmlTamu,
+            });
+
+            console.log(`[${tags.Debug}] Reservation:`, reservation);
+
+            // order creation
+            const orderNo = await FinediningService.orders.generateOrderNo();
+            const order = await FinediningService.orders.createPreOrder({
+                orderNo,
+                reservationId: reservation.id_reservasi,
+                categoryId: data.idKategori,
+                jmlTamu: data.jmlTamu,
+            });
+
+            console.log(`[${tags.Debug}] Order:`, order);
+
+            // payment creation
+            let qrCodeUrl: string | null = null;
+            const paymentRes = await FinediningService.payments.charge({
+                paymentType: "qris",
+                orderNo: order.no_order,
+                grossAmount: dpAmount,
+            });
+            qrCodeUrl = paymentRes.qrCodeUrl;
+
+            console.log(`[${tags.Debug}] Payment:`, paymentRes);
+
+            return res.status(201).json({
+                message: "Reservation created",
+                data: {
+                    reservation,
+                    kodeBooking: bookingCode,
+                    totalPaket,
+                    dpAmount,
+                    metodePembayaran: data.metodePembayaran,
+                    qrCodeUrl,
+                },
+            });
+        } catch (e) {
+            console.error(`[${tags.Error}] Error processing reservation:`, e);
+            return res.status(500).json({ message: "An error occurred while processing the reservation." });
         }
-        
-        console.log(`[${tags.Debug}] Category:`, category);
-
-        // calculate stuff
-        const totalPaket = Number(category.harga_paket) * Number(data.jmlTamu);
-        const dpAmount = Math.round(totalPaket * 0.5); // 50% DP
-
-        // reservation creation
-        const bookingCode = await FinediningService.reservation.generateBookingCode();
-        const convertedTglJam = moment(`${data.tanggal} ${data.jam}`, "YYYY-MM-DD HH:mm").toDate();
-        const reservation = await FinediningService.reservation.create({
-            bookingId: bookingCode,
-            userId: session.user.id,
-            tableId: data.idMeja,
-            tglJam: convertedTglJam,
-            jmlTamu: data.jmlTamu,
-        });
-
-        console.log(`[${tags.Debug}] Reservation:`, reservation);
-
-        // order creation
-        const orderNo = await FinediningService.orders.generateOrderNo();
-        const order = await FinediningService.orders.createPreOrder({
-            orderNo,
-            reservationId: reservation.id_reservasi,
-            categoryId: data.idKategori,
-            jmlTamu: data.jmlTamu,
-        });
-
-        console.log(`[${tags.Debug}] Order:`, order);
-
-        // payment creation
-        let qrCodeUrl: string | null = null;
-        const paymentRes = await FinediningService.payments.charge({
-            paymentType: "qris",
-            orderNo: order.no_order,
-            grossAmount: dpAmount,
-        });
-        qrCodeUrl = paymentRes.qrCodeUrl;
-
-        console.log(`[${tags.Debug}] Payment:`, paymentRes);
-
-        return res.status(201).json({
-            message: "Reservation created",
-            data: {
-                reservation,
-                kodeBooking: bookingCode,
-                totalPaket,
-                dpAmount,
-                metodePembayaran: data.metodePembayaran,
-                qrCodeUrl,
-            },
-        });
     }
 } satisfies RouteLayout;

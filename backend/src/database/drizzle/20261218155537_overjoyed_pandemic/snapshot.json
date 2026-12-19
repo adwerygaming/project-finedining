@@ -1,9 +1,9 @@
 {
   "version": "6",
   "dialect": "mysql",
-  "id": "7ec242dc-92ea-4dcf-8ca6-5fe7fe91a330",
+  "id": "224b6116-21af-46ab-95ec-539278342b88",
   "prevIds": [
-    "0e861e2f-8e75-4793-9d1f-937034904954"
+    "7ec242dc-92ea-4dcf-8ca6-5fe7fe91a330"
   ],
   "ddl": [
     {
@@ -1070,6 +1070,20 @@
     },
     {
       "table": "orders",
+      "name": "status_order",
+      "type": "enum('draft','scheduled','cooking','served','completed','cancelled')",
+      "notNull": true,
+      "autoIncrement": false,
+      "default": "'draft'",
+      "onUpdateNow": false,
+      "onUpdateNowFsp": null,
+      "charSet": null,
+      "collation": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "orders",
       "name": "id_reservasi",
       "type": "int",
       "notNull": false,
@@ -1127,7 +1141,7 @@
     {
       "table": "payments",
       "name": "metode",
-      "type": "enum('cash','qris','card','transfer','e_wallet')",
+      "type": "enum('cash','qris','card')",
       "notNull": true,
       "autoIncrement": false,
       "default": null,
@@ -1143,6 +1157,20 @@
       "name": "jml_bayar",
       "type": "decimal(12,2)",
       "notNull": true,
+      "autoIncrement": false,
+      "default": null,
+      "onUpdateNow": false,
+      "onUpdateNowFsp": null,
+      "charSet": null,
+      "collation": null,
+      "generated": null,
+      "entityType": "columns"
+    },
+    {
+      "table": "payments",
+      "name": "timestamp_bayar",
+      "type": "timestamp",
+      "notNull": false,
       "autoIncrement": false,
       "default": null,
       "onUpdateNow": false,

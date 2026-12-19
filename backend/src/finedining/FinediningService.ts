@@ -143,12 +143,19 @@ const PaymentService = {
             }
         };
 
+        /**
+         * MIDTRANS_SERVER_NAME
+         * MIDTRANS_SERVER_KEY
+         * MIDTRANS_BASE_URL
+         */
+
         const res = await axios.post(`${process.env.MIDTRANS_BASE_URL}/v2/charge`, payload, {
             headers: {
                 "Content-Type": "application/json",
                 Accept: "application/json",
                 Authorization: `Basic ${auth}`,
-            }
+            },
+            validateStatus: () => true,
         });
 
         console.log(res.status, res.statusText);
