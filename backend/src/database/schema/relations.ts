@@ -1,27 +1,25 @@
 import {
-  accountSchema,
-  rolesSchema,
-  sessionSchema,
-  userSchema,
+    accountSchema,
+    sessionSchema,
+    userSchema,
 } from "@/database/schema/auth";
 import {
-  auditLogsSchema,
-  categoriesSchema,
-  ingredientsSchema,
-  menusSchema,
-  orderItemsSchema,
-  ordersSchema,
-  paymentsSchema,
-  recipesSchema,
-  reservationsSchema,
-  stockMovementsSchema,
-  tablesSchema,
+    auditLogsSchema,
+    categoriesSchema,
+    ingredientsSchema,
+    menusSchema,
+    orderItemsSchema,
+    ordersSchema,
+    paymentsSchema,
+    recipesSchema,
+    reservationsSchema,
+    stockMovementsSchema,
+    tablesSchema,
 } from "@/database/schema/fancy";
 import { defineRelations } from "drizzle-orm";
 
 export const relations = defineRelations(
   {
-    rolesSchema,
     userSchema,
     sessionSchema,
     accountSchema,
@@ -42,10 +40,6 @@ export const relations = defineRelations(
       users: r.many.userSchema(),
     },
     userSchema: {
-      role: r.one.rolesSchema({
-        from: r.userSchema.idRole,
-        to: r.rolesSchema.idRole,
-      }),
       sessions: r.many.sessionSchema(),
       accounts: r.many.accountSchema(),
       reservations: r.many.reservationsSchema(),

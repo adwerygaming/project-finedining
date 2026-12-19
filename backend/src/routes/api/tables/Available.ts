@@ -1,6 +1,7 @@
 import { FinediningService } from "@/finedining/FinediningService";
 import type { RouteLayout } from "@/types/Server.types";
 import tags from "@/utils/Tags";
+import moment from "moment";
 import { z } from "zod";
 
 const checkAvailibilityPayloadSchema = z.object({
@@ -27,10 +28,12 @@ export default {
 
         const data = skena.data;
         
+        const convetedDate = moment(data.date).toDate();
+        const convertedTime = moment(data.time, "HH:mm").toDate();
         const isTaken = await FinediningService.reservation.isTableTaken({
             tableId: data.tableId,
-            date: data.date,
-            time: data.time,
+            date: convetedDate,
+            time: convertedTime,
         });
 
         console.log([`[${tags.Debug}] Table ${data.tableId} is ${isTaken ? "taken" : "available"} at ${data.date} ${data.time}`]);

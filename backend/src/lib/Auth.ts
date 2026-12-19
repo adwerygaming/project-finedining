@@ -2,43 +2,24 @@ import { config } from "@/Config";
 import { db } from "@/database/Index";
 import * as schemas from "@/database/schema/auth";
 import * as schemaRelations from "@/database/schema/relations";
+import { mailTransporter } from "@/lib/Mail";
 import tags from "@/utils/Tags";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { jwt } from "better-auth/plugins";
-import nodemailer from "nodemailer";
+import { admin, jwt } from "better-auth/plugins";
+import { ac, adminRole, cashierRole, kitchenRole, userRole } from './Roles';
 
 const BETTER_AUTH_BASE_URL = process.env.BETTER_AUTH_BASE_URL;
 if (!BETTER_AUTH_BASE_URL) {
     throw new Error("BETTER_AUTH_BASE_URL is not defined in the environment variables.");
 }
 
-const ZOHO_SMTP_HOST = process.env.ZOHO_SMTP_HOST;
-if (!ZOHO_SMTP_HOST) {
-    throw new Error("ZOHO_SMTP_HOST is not defined in the environment variables.");
+const FRONTEND_URL = process.env.FRONTEND_URL;
+if (!FRONTEND_URL) {
+    throw new Error("FRONTEND_URL is not defined in the environment variables.");
 }
 
-const ZOHO_EMAIL = process.env.ZOHO_EMAIL;
-if (!ZOHO_EMAIL) {
-    throw new Error("ZOHO_EMAIL is not defined in the environment variables.");
-}
-
-const ZOHO_PASSWORD = process.env.ZOHO_PASSWORD;
-if (!ZOHO_PASSWORD) {
-    throw new Error("ZOHO_PASSWORD is not defined in the environment variables.");
-}
-
-const transporter = nodemailer.createTransport({
-  host: ZOHO_SMTP_HOST,
-  port: 465,
-  secure: true,
-  auth: {
-    user: ZOHO_EMAIL,
-    pass: ZOHO_PASSWORD,
-  },
-});
-
-const FRONTEND_URL = (process.env.FRONTEND_URL || "http://localhost:8000").replace(/\/+$/, "");
+// roles: customer, cashier, kitchen, admin
 
 export const auth = betterAuth({
     database: drizzleAdapter(db, {
@@ -54,13 +35,23 @@ export const auth = betterAuth({
     }),
     trustedOrigins: config.allowedOrigins,
     plugins: [
-        jwt()
+        jwt(),
+        admin({
+            defaultRole: "customer",
+            ac,
+            roles: {
+                userRole,
+                cashierRole,
+                kitchenRole,
+                adminRole
+            }
+        })
     ],
     emailAndPassword: {
         onExistingUserSignUp: async ({ user }) => {
             const forgotPasswordUrl = `${FRONTEND_URL}/forgot-password`;
-            await transporter.sendMail({
-                from: `"FancyDining" <${ZOHO_EMAIL}>`,
+            await mailTransporter.sendMail({
+                from: `"FancyDining" <${process.env.ZOHO_EMAIL}>`,
                 to: user.email,
                 subject: "FancyDining - Verify your email address",
                 html: `
@@ -78,8 +69,8 @@ export const auth = betterAuth({
         sendVerificationEmail: async ({ user, token }) => {
             console.log(`[${tags.Debug}] Sending verification email to ${user.email} with token: ${token}`);
             const verificationUrl = `${FRONTEND_URL}/verify-email?token=${encodeURIComponent(token)}`;
-            await transporter.sendMail({
-                from: `"FancyDining" <${ZOHO_EMAIL}>`,
+            await mailTransporter.sendMail({
+                from: `"FancyDining" <${process.env.ZOHO_EMAIL}>`,
                 to: user.email,
                 subject: "FancyDining - Verify your email address",
                 html: `

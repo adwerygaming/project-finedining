@@ -9,7 +9,7 @@
     "tsx": "^4.23.15"
   },
   "scripts": {
-    "ba-db-generate": "bun x auth@latest generate --config src/lib/Auth.ts",
+    "ba-generate": "bun x auth@latest generate --config src/lib/Auth.ts",
     "db-generate": "bun x drizzle-kit generate",
     "db-migrate": "bun x drizzle-kit migrate",
     "db-push": "bun x drizzle-kit push",

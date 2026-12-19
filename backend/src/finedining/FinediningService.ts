@@ -1,6 +1,7 @@
 import { db } from "@/database/Index";
-import type { User } from "@/database/schema/auth";
-import { categoriesSchema, ordersSchema, paymentsSchema, reservationsSchema, tablesSchema, type Categories, type Menus, type Orders, type PaymentMethods, type Payments, type Reservations, type TableStatuses, type TableZones, type Tables } from "@/database/schema/fancy";
+import { categoriesSchema, ordersSchema, paymentsSchema, reservationsSchema, tablesSchema } from "@/database/schema/fancy";
+import type { User } from "@/types/AuthSchema.types";
+import type { Categories, Menus, Orders, PaymentMethods, Payments, Reservations, TableStatuses, TableZones, Tables } from "@/types/FancySchema.types";
 import tags from "@/utils/Tags";
 import axios from "axios";
 import { asc, eq, sql } from "drizzle-orm/sql";
