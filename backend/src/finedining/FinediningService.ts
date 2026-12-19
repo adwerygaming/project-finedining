@@ -4,7 +4,7 @@ import type { User } from "@/types/AuthSchema.types";
 import type { Categories, Menus, Orders, PaymentMethods, Payments, Reservations, TableStatuses, TableZones, Tables } from "@/types/FancySchema.types";
 import tags from "@/utils/Tags";
 import axios from "axios";
-import { asc, eq, sql } from "drizzle-orm/sql";
+import { asc, desc, eq, sql } from "drizzle-orm/sql";
 import moment from "moment";
 
 interface TablesIsTakenProp {
@@ -221,7 +221,7 @@ const ReservationService = {
             .select()
             .from(reservationsSchema)
             .where(eq(reservationsSchema.user_id, userId))
-            .orderBy(asc(reservationsSchema.tgl_jam));
+            .orderBy(desc(reservationsSchema.tgl_jam));
 
         return data;
     },
