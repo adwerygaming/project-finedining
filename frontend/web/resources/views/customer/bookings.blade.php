@@ -10,8 +10,7 @@
                 Reservasi Saya
             </h1>
             <p class="mt-3 max-w-2xl text-base text-muted">
-                Pantau reservasi demo yang dibuat di peramban ini. Tidak diperlukan akun atau autentikasi
-                nyata.
+                Pantau seluruh riwayat dan status reservasi meja Anda.
             </p>
         </header>
 

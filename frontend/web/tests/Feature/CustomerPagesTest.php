@@ -414,4 +414,39 @@ class CustomerPagesTest extends TestCase
         $response->assertSee('data-tables-url="/customer/reserve/tables"', false);
         $response->assertSee('data-create-reservation-url="/customer/reserve"', false);
     }
+
+    public function test_bookings_page_renders_user_reservations_from_backend_api(): void
+    {
+        config(['services.backend.url' => 'http://backend.test']);
+
+        Http::fake([
+            'http://backend.test/api/auth/get-session' => Http::response([
+                'session' => ['id' => 'sess-1'],
+                'user' => ['id' => 'user-1', 'name' => 'Budi', 'email' => 'budi@example.com'],
+            ], 200),
+            'http://backend.test/api/reservations/me' => Http::response([
+                'data' => [
+                    [
+                        'id_reservasi' => 42,
+                        'kode_booking' => 'RSV-20260323-001',
+                        'tgl_jam' => '2026-12-25T12:00:00.000Z',
+                        'jml_tamu' => 4,
+                        'status' => 'confirmed',
+                        'user_id' => 'user-1',
+                        'id_meja' => 12,
+                    ],
+                ],
+            ], 200),
+        ]);
+
+        $response = $this->withSession([
+            'auth_cookie' => 'better-auth.session_token=abc123',
+            'auth_user' => ['id' => 'user-1', 'name' => 'Budi', 'email' => 'budi@example.com'],
+        ])->get('/customer/bookings');
+
+        $response->assertOk();
+        $response->assertSee('RSV-20260323-001');
+        $response->assertSee('Meja 12 · 4 tamu');
+        $response->assertSee('Dikonfirmasi');
+    }
 }

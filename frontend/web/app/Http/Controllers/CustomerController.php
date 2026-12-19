@@ -89,12 +89,73 @@ class CustomerController extends Controller
     public function dashboard(Request $request, ReservationService $reservationService): View
     {
         $settings = MockRestaurantData::settings();
-        $timeZone = $settings['timeZone'] ?? 'Asia/Jakarta';
-        $cancellationMinutes = (int) ($settings['cancellationMinutes'] ?? 120);
         $cookie = (string) $request->session()->get('auth_cookie', '');
 
-        $rawReservations = $reservationService->getUserReservations($cookie);
-        $bookings = array_map(function (array $row) use ($timeZone, $cancellationMinutes): array {
+        $bookings = $this->mapUserReservations(
+            $reservationService->getUserReservations($cookie),
+            $settings
+        );
+
+        $activeBookings = array_values(array_filter(
+            $bookings,
+            fn (array $b): bool => in_array($b['status'], ['Pending', 'Confirmed', 'Checked-In'], true)
+        ));
+
+        $menuThemes = $reservationService->getThemes($cookie);
+
+        return view('customer.dashboard', [
+            'settings' => $settings,
+            'user' => $request->session()->get('auth_user'),
+            'bookings' => $bookings,
+            'recentBookings' => array_slice($bookings, 0, 3),
+            'activeCount' => count($activeBookings),
+            'menuThemes' => $menuThemes,
+        ]);
+    }
+
+    public function reserve(Request $request, ReservationService $reservationService): View
+    {
+        $cookie = (string) $request->session()->get('auth_cookie', '');
+        $availableTables = $reservationService->getTables($cookie);
+        $menuThemes = $reservationService->getThemes($cookie);
+
+        return view('customer.reserve', [
+            'settings' => MockRestaurantData::settings(),
+            'user' => $request->session()->get('auth_user'),
+            'tables' => $availableTables,
+            'areaLabels' => MockRestaurantData::areaLabels(),
+            'bookingOptions' => MockRestaurantData::bookingOptions(),
+            'menuThemes' => $menuThemes,
+        ]);
+    }
+
+    public function bookings(Request $request, ReservationService $reservationService): View
+    {
+        $settings = MockRestaurantData::settings();
+        $cookie = (string) $request->session()->get('auth_cookie', '');
+
+        $bookings = $this->mapUserReservations(
+            $reservationService->getUserReservations($cookie),
+            $settings
+        );
+
+        return view('customer.bookings', [
+            'settings' => $settings,
+            'bookings' => $bookings,
+        ]);
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>  $rawReservations
+     * @param  array<string, mixed>  $settings
+     * @return array<int, array<string, mixed>>
+     */
+    private function mapUserReservations(array $rawReservations, array $settings): array
+    {
+        $timeZone = $settings['timeZone'] ?? 'Asia/Jakarta';
+        $cancellationMinutes = (int) ($settings['cancellationMinutes'] ?? 120);
+
+        return array_map(function (array $row) use ($timeZone, $cancellationMinutes): array {
             $rawStatus = strtolower((string) ($row['status'] ?? 'pending'));
             $status = match ($rawStatus) {
                 'pending' => 'Pending',
@@ -134,45 +195,5 @@ class CustomerController extends Controller
                 'deadlineLabel' => $deadlineLabel,
             ];
         }, $rawReservations);
-
-        $activeBookings = array_values(array_filter(
-            $bookings,
-            fn (array $b): bool => in_array($b['status'], ['Pending', 'Confirmed', 'Checked-In'], true)
-        ));
-
-        $menuThemes = $reservationService->getThemes($cookie);
-
-        return view('customer.dashboard', [
-            'settings' => $settings,
-            'user' => $request->session()->get('auth_user'),
-            'bookings' => $bookings,
-            'recentBookings' => array_slice($bookings, 0, 3),
-            'activeCount' => count($activeBookings),
-            'menuThemes' => $menuThemes,
-        ]);
-    }
-
-    public function reserve(Request $request, ReservationService $reservationService): View
-    {
-        $cookie = (string) $request->session()->get('auth_cookie', '');
-        $availableTables = $reservationService->getTables($cookie);
-        $menuThemes = $reservationService->getThemes($cookie);
-
-        return view('customer.reserve', [
-            'settings' => MockRestaurantData::settings(),
-            'user' => $request->session()->get('auth_user'),
-            'tables' => $availableTables,
-            'areaLabels' => MockRestaurantData::areaLabels(),
-            'bookingOptions' => MockRestaurantData::bookingOptions(),
-            'menuThemes' => $menuThemes,
-        ]);
-    }
-
-    public function bookings(): View
-    {
-        return view('customer.bookings', [
-            'settings' => MockRestaurantData::settings(),
-            'bookings' => MockRestaurantData::guestBookings(),
-        ]);
     }
 }
