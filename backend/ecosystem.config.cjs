@@ -1,0 +1,36 @@
+/**
+ * PM2 configuration file
+ * Use 'pm2 start ecosystem.config.cjs' to start the application
+ * FOR PRODUCTION USE
+ */
+
+/**
+ * npm path: /usr/bin/npm
+ * node path: /usr/bin/node
+ * bun path: /root/.bun/bin/bun
+ */
+
+/* eslint-disable no-undef */
+
+module.exports = {
+  apps: [{
+    name: "Finedining Server [Eco]",
+    cwd: "/root/project-finedining",
+    script: "/root/.bun/bin/bun",
+    args: "start",
+
+    exec_mode: "fork",
+    instances: 1,
+
+    watch: false,
+    autorestart: true,
+
+    min_uptime: "60s",
+    max_restarts: 10,
+    restart_delay: 60000,
+
+    merge_logs: true,
+    time: true,
+  }]
+};
+
