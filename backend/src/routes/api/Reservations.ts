@@ -93,15 +93,20 @@ export default {
             console.log(`[${tags.Debug}] Order:`, order);
 
             // payment creation
-            let qrCodeUrl: string | null = null;
-            const paymentRes = await FinediningService.payments.charge({
-                paymentType: "qris",
-                orderNo: order.no_order,
-                grossAmount: dpAmount,
-            });
-            qrCodeUrl = paymentRes.qrCodeUrl;
 
-            console.log(`[${tags.Debug}] Payment:`, paymentRes);
+            let qrCodeUrl: string | null = null;
+            try {                
+                const paymentRes = await FinediningService.payments.charge({
+                    paymentType: "qris",
+                    orderNo: order.no_order,
+                    grossAmount: dpAmount,
+                });
+                qrCodeUrl = paymentRes.qrCodeUrl;
+    
+                console.log(`[${tags.Debug}] Payment:`, paymentRes);
+            } catch (e) {
+                return res.status(500).json({ message: "Something went wrong while creating the payment", error: e });
+            }
 
             return res.status(201).json({
                 message: "Reservation created",
