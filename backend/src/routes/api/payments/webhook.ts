@@ -27,7 +27,7 @@ export default {
                 return res.status(403).json({ message: "Invalid signature" });
             }
 
-            const order = await FinediningService.orders.getByNoOrder(order_no);
+            const order = await FinediningService.orders.getByNoOrder(order_id);
             if (!order || !order.id_reservasi) {
                 return res.status(404).json({ message: "Order not found" });
             }
