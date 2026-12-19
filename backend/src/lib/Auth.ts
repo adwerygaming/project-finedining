@@ -7,7 +7,7 @@ import tags from "@/utils/Tags";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { admin, jwt } from "better-auth/plugins";
-import { ac, adminRole, cashierRole, kitchenRole, userRole } from './Roles';
+import { ac, adminRole, cashierRole, customerRole, kitchenRole } from './Roles';
 
 const BETTER_AUTH_BASE_URL = process.env.BETTER_AUTH_BASE_URL;
 if (!BETTER_AUTH_BASE_URL) {
@@ -40,10 +40,10 @@ export const auth = betterAuth({
             defaultRole: "customer",
             ac,
             roles: {
-                userRole,
-                cashierRole,
-                kitchenRole,
-                adminRole
+                customer: customerRole,
+                cashier: cashierRole,
+                kitchen: kitchenRole,
+                admin: adminRole
             }
         })
     ],

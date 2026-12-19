@@ -3,6 +3,10 @@ import type { RouteLayout } from "@/types/Server.types";
 import tags from "@/utils/Tags";
 import crypto from "crypto";
 
+if (!process.env.MIDTRANS_SERVER_KEY) {
+    throw new Error("MIDTRANS_SERVER_KEY is not defined in environment variables.");
+}
+
 export default {
     POST: async (req, res) => {
         console.log(`[${tags.Debug}] Webhook called from payment gateway.`);
@@ -10,7 +14,7 @@ export default {
         try {
             const { order_no, status_code, gross_amount, signature_key, transaction_status, fraud_status } = req.body;
 
-            const serverKey = process.env.MIDTRANS_SERVER_KEY!;
+            const serverKey = process.env.MIDTRANS_SERVER_KEY;
             const expectedSignature = crypto
                 .createHash("sha512")
                 .update(`${order_no}${status_code}${gross_amount}${serverKey}`)

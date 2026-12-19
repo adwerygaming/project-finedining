@@ -212,6 +212,16 @@ const ReservationService = {
         return created;
     },
 
+    async getUserReservations(userId: string): Promise<Reservations[]> {
+        const data = await db
+            .select()
+            .from(reservationsSchema)
+            .where(eq(reservationsSchema.user_id, userId))
+            .orderBy(asc(reservationsSchema.tgl_jam));
+
+        return data;
+    },
+
     async getByBookingId(bookingId: string): Promise<Reservations | null> {
         const [reservation] = await db
             .select()

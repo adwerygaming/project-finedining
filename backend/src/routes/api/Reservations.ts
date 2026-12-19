@@ -29,8 +29,19 @@ export default {
             headers: fromNodeHeaders(req.headers),
         });
 
-        if (!session || !session.user) {
+        if (!session) {
             return res.status(401).json({ message: "Unauthorized" });
+        }
+
+        const perms = await auth.api.userHasPermission({
+            headers: fromNodeHeaders(req.headers),
+            body: {
+                permissions: { reservation: ["create"] },
+            }
+        });
+
+        if (!perms.success) {
+            return res.status(403).json({ message: "Forbidden" });
         }
 
         const body = await req.body;
