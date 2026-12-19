@@ -85,7 +85,7 @@ export class RouteHandler {
 
     private async scanDirectory(dir: string, baseDir: string): Promise<void> {
         const entries = fs.readdirSync(dir);
-        console.log(`[${tags.RouteImporter}] Loading routes from directory: ${dir} (Found ${entries.length} files)`);
+        // console.log(`[${tags.RouteImporter}] Loading routes from directory: ${dir} (Found ${entries.length} files)`);
 
         for (const file of entries) {
             const fullPath = path.join(dir, file);
@@ -118,10 +118,11 @@ export class RouteHandler {
         const router = express.Router();
         const sortedPaths = Array.from(this.routes.keys()).sort(compareRoutePaths);
 
+        console.log("");
         for (const routePath of sortedPaths) {
             const route = this.routes.get(routePath);
             if (!route) continue;
-
+            
             for (const method of VALID_METHODS) {
                 const routeFn = route[method];
                 if (typeof routeFn !== 'function') continue;

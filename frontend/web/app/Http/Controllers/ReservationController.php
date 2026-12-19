@@ -53,8 +53,9 @@ class ReservationController extends Controller
         $date = $validated['date'];
         $time = $validated['time'];
         $tableId = $validated['table_id'];
+        $cookie = (string) $request->session()->get('auth_cookie', '');
 
-        $isAvailable = $this->reservationService->checkAvailability($date, $time, $tableId);
+        $isAvailable = $this->reservationService->checkAvailability($date, $time, $tableId, $cookie);
 
         return [
             'available' => $isAvailable,
@@ -62,9 +63,11 @@ class ReservationController extends Controller
         ];
     }
 
-    public function tables(): array {
+    public function tables(Request $request): array {
+        $cookie = (string) $request->session()->get('auth_cookie', '');
+
         return [
-            'data' => $this->reservationService->getTables(),
+            'data' => $this->reservationService->getTables($cookie),
         ];
     }
 

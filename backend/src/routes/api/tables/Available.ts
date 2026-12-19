@@ -49,7 +49,7 @@ export default {
         const perms = await auth.api.userHasPermission({
             headers: fromNodeHeaders(req.headers),
             body: {
-                permissions: { tables: ["create"] },
+                permissions: { tables: ["read"] },
             }
         });
 

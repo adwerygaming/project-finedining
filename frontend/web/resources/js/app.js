@@ -555,7 +555,10 @@ function initReservationWizard(showToast) {
 
     const goToStep = (stepIndex) => {
         setError('');
-        if (stepIndex === 2) filterTables();
+        if (stepIndex === 2) {
+            filterTables();
+            refetchTables();
+        }
         if (stepIndex === 4 && paymentSummaryList) {
             paymentSummaryList.innerHTML = buildDetailsMarkup(collectEntries());
         }

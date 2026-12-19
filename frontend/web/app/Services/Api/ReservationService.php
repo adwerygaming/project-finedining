@@ -13,11 +13,16 @@ class ReservationService {
         return $base . $path;
     }
 
-    public function checkAvailability(string $date, string $time, int $tableId): bool {
+    public function checkAvailability(string $date, string $time, int $tableId, string $cookie = ''): bool {
         try {
             $isoDate = Carbon::parse($date)->utc()->format('Y-m-d\TH:i:s\Z');
 
-            $res = Http::acceptJson()->post($this->backendUrl('/api/tables/available'), [
+            $request = Http::acceptJson();
+            if ($cookie !== '') {
+                $request = $request->withHeaders(['Cookie' => $cookie]);
+            }
+
+            $res = $request->post($this->backendUrl('/api/tables/available'), [
                 'date' => $isoDate,
                 'time' => $time,
                 'tableId' => $tableId,
@@ -33,9 +38,14 @@ class ReservationService {
         }
     }
 
-    public function getTables(): array {
+    public function getTables(string $cookie = ''): array {
         try {
-            $res = Http::acceptJson()->get($this->backendUrl('/api/tables/available'));
+            $request = Http::acceptJson();
+            if ($cookie !== '') {
+                $request = $request->withHeaders(['Cookie' => $cookie]);
+            }
+
+            $res = $request->get($this->backendUrl('/api/tables/available'));
 
             if ($res->failed()) {
                 return [];

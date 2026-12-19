@@ -8,17 +8,18 @@ import cors from "cors";
 import express from 'express';
 import path from "node:path";
 
-const SERVER_PORT = process.env.SERVER_PORT || 80;
+const SERVER_PORT = Number(process.env.SERVER_PORT || 80);
+const SERVER_HOST = process.env.SERVER_HOST || "localhost";
 
 const routeHandler = new RouteHandler();
 
-await app.listen(SERVER_PORT, (err) => {
+await app.listen(SERVER_PORT, SERVER_HOST, (err) => {
     if (err) {
         console.error(`[${tags.Error}] Failed to start server:`, err);
         process.exit(1);
     }
 
-    console.log(`[${tags.Server}] Server is running on port ${SERVER_PORT} (http://localhost:${SERVER_PORT})`);
+    console.log(`[${tags.Server}] Server is running on port ${SERVER_PORT} (http://${SERVER_HOST}:${SERVER_PORT})`);
 
     (async (): Promise<void> => {
         const routesDir = path.join(__dirname, "routes");

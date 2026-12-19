@@ -155,7 +155,7 @@ class CustomerController extends Controller
     public function reserve(Request $request, ReservationService $reservationService): View
     {
         $cookie = (string) $request->session()->get('auth_cookie', '');
-        $availableTables = $reservationService->getTables();
+        $availableTables = $reservationService->getTables($cookie);
         $menuThemes = $reservationService->getThemes($cookie);
 
         return view('customer.reserve', [
