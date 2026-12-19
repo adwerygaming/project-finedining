@@ -21,6 +21,7 @@ export default {
                 .digest("hex");
 
             if (signature_key !== expectedSignature) {
+                console.log(`[${tags.Error}] Invalid signature. Expected: ${expectedSignature}, Received: ${signature_key}`);
                 return res.status(403).json({ message: "Invalid signature" });
             }
 
