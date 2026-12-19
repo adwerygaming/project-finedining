@@ -8,12 +8,20 @@ import cors from "cors";
 import express from 'express';
 import path from "node:path";
 
-const SERVER_PORT = Number(process.env.SERVER_PORT || 80);
-const SERVER_HOST = process.env.SERVER_HOST || "localhost";
+const SERVER_PORT = process.env.SERVER_PORT;
+const SERVER_HOST = process.env.SERVER_HOST;
+
+if (!SERVER_PORT) {
+    throw new Error("SERVER_PORT is not defined in the environment variables.");
+}
+
+if (!SERVER_HOST) {
+    throw new Error("SERVER_HOST is not defined in the environment variables.");
+}
 
 const routeHandler = new RouteHandler();
 
-await app.listen(SERVER_PORT, SERVER_HOST, (err) => {
+await app.listen(Number(SERVER_PORT), SERVER_HOST, (err) => {
     if (err) {
         console.error(`[${tags.Error}] Failed to start server:`, err);
         process.exit(1);
