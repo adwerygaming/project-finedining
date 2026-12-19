@@ -15,7 +15,7 @@
 module.exports = {
   apps: [{
     name: "Finedining Server [Eco]",
-    cwd: "/root/project-finedining",
+    cwd: "/root/project-finedining/backend",
     script: "/root/.bun/bin/bun",
     args: "start",
 
