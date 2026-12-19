@@ -49,9 +49,36 @@ class ReservationService {
         }
     }
 
-    public function getThemes(): array {
+    public function getThemes(string $cookie = ''): array {
         try {
-            $res = Http::acceptJson()->get($this->backendUrl('/api/menus/themes'));
+            $request = Http::acceptJson();
+            if ($cookie !== '') {
+                $request = $request->withHeaders(['Cookie' => $cookie]);
+            }
+
+            $res = $request->get($this->backendUrl('/api/menus/themes'));
+
+            if ($res->failed()) {
+                return [];
+            }
+
+            $data = $res->json('data', []);
+
+            return is_array($data) ? $data : [];
+        } catch (\Throwable) {
+            return [];
+        }
+    }
+
+    public function getUserReservations(string $cookie): array {
+        if ($cookie === '') {
+            return [];
+        }
+
+        try {
+            $res = Http::acceptJson()
+                ->withHeaders(['Cookie' => $cookie])
+                ->get($this->backendUrl('/api/reservations/me'));
 
             if ($res->failed()) {
                 return [];

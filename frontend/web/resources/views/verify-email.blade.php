@@ -5,9 +5,6 @@
 @section('content')
     <section class="mx-auto w-full max-w-md px-4 py-10 sm:px-8 sm:py-14">
         <header class="mb-6 text-center">
-            <p class="font-extrabold tracking-widest text-primary uppercase">
-                Portal Pelanggan
-            </p>
             <h1 class="mt-2 text-heading font-extrabold tracking-tight">
                 Verify Your Email
             </h1>

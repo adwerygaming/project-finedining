@@ -50,7 +50,7 @@
         </div>
         <p class="mt-2 text-muted">{{ $item['description'] }}</p>
         <a
-            href="{{ route('menu.show', ['id' => $item['id']]) }}"
+            href="{{ route('tema.show', ['id' => $item['id']]) }}"
             class="mt-2 inline-flex min-h-11 items-center font-bold text-primary hover:underline"
         >
             Lihat Hidangan

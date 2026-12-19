@@ -3,7 +3,7 @@
     $activeKey = match (true) {
         request()->routeIs('home') => '',
         request()->routeIs('about') => 'about',
-        request()->routeIs('menu', 'menu.show', 'promotions') => 'menu',
+        request()->routeIs('tema', 'tema.show', 'promotions') => 'tema',
         request()->routeIs('gallery') => 'gallery',
         request()->routeIs('contact') => 'contact',
         request()->routeIs('faq') => 'faq',
@@ -13,7 +13,7 @@
     $navLinks = [
         [route('home'), 'Beranda', ''],
         [route('about'), 'Tentang Kami', 'about'],
-        [route('menu'), 'Menu', 'menu'],
+        [route('tema'), 'Tema', 'tema'],
         [route('gallery'), 'Galeri', 'gallery'],
         [route('contact'), 'Kontak', 'contact'],
         [route('faq'), 'Pertanyaan Umum', 'faq'],

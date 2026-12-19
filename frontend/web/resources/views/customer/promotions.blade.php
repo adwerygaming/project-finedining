@@ -28,13 +28,13 @@
                 </span>
                 <h3 class="font-extrabold">Belum ada promo</h3>
                 <p class="text-muted">
-                    Lihat menu lengkap untuk mengetahui hidangan yang tersedia.
+                    Lihat tema lengkap untuk mengetahui hidangan yang tersedia.
                 </p>
                 <a
-                    href="{{ route('menu') }}"
+                    href="{{ route('tema') }}"
                     class="btn btn-outline btn-primary min-h-11 rounded-md bg-base-100 px-5 py-2 text-sm font-bold"
                 >
-                    Lihat Menu
+                    Lihat Tema
                 </a>
             </div>
         @endif

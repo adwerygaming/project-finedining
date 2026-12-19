@@ -101,15 +101,15 @@ function initHeaderNavigation() {
     }
 }
 
-function initMenuFilter() {
-    const page = document.querySelector('[data-menu-page]');
+function initTemaFilter() {
+    const page = document.querySelector('[data-tema-page]');
     if (!page) return;
 
-    const categoryButtons = page.querySelectorAll('[data-menu-category]');
-    const searchInput = document.getElementById('menu-search');
+    const categoryButtons = page.querySelectorAll('[data-tema-category]');
+    const searchInput = document.getElementById('tema-search');
     const cards = page.querySelectorAll('[data-dish-card]');
-    const emptyState = document.getElementById('menu-empty');
-    const grid = document.getElementById('menu-grid');
+    const emptyState = document.getElementById('tema-empty');
+    const grid = document.getElementById('tema-grid');
 
     let selectedCategory = '';
 
@@ -134,7 +134,7 @@ function initMenuFilter() {
 
     categoryButtons.forEach((btn) => {
         btn.addEventListener('click', () => {
-            selectedCategory = btn.dataset.menuCategory ?? '';
+            selectedCategory = btn.dataset.temaCategory ?? '';
             categoryButtons.forEach((other) => {
                 const isSelected = other === btn;
                 other.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
@@ -520,17 +520,17 @@ function initReservationWizard(showToast) {
                 ],
             },
             {
-                title: 'Tema & Rangkaian Menu',
+                title: 'Tema & Rangkaian Hidangan',
                 columns: 2,
                 cards: [
                     {
-                        label: 'Tema Makanan',
+                        label: 'Tema',
                         value: `${themeName} (${formatRupiah(pricePerGuest)} / tamu)`,
                         full: true,
                         icon: summaryIcons.utensils,
                     },
                     {
-                        label: 'Rangkaian Menu',
+                        label: 'Rangkaian Hidangan',
                         value: itemsMarkup,
                         full: true,
                         isHtml: themeItems.length > 0,
@@ -1003,7 +1003,7 @@ function initBookingCancel(showToast) {
 document.addEventListener('DOMContentLoaded', () => {
     const showToast = initToast();
     initHeaderNavigation();
-    initMenuFilter();
+    initTemaFilter();
     initReservationWizard(showToast);
     initBookingCancel(showToast);
 });

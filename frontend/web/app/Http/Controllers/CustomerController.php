@@ -4,23 +4,20 @@ namespace App\Http\Controllers;
 
 use App\Services\Api\ReservationService;
 use App\Support\MockRestaurantData;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class CustomerController extends Controller
 {
-    public function home(): View
+    public function home(Request $request, ReservationService $reservationService): View
     {
-        $items = MockRestaurantData::menuItems();
-        $featured = array_slice(
-            array_values(array_filter($items, fn (array $item): bool => $item['available'])),
-            0,
-            3
-        );
+        $cookie = (string) $request->session()->get('auth_cookie', '');
+        $menuThemes = array_slice($reservationService->getThemes($cookie), 0, 2);
 
         return view('customer.home', [
             'settings' => MockRestaurantData::settings(),
-            'featured' => $featured,
+            'menuThemes' => $menuThemes,
             'gallery' => MockRestaurantData::gallery(),
         ]);
     }
@@ -33,39 +30,36 @@ class CustomerController extends Controller
         ]);
     }
 
-    public function menu(): View
+    public function tema(Request $request, ReservationService $reservationService): View
     {
-        return view('customer.menu', [
+        $cookie = (string) $request->session()->get('auth_cookie', '');
+        $menuThemes = $reservationService->getThemes($cookie);
+
+        return view('customer.tema', [
             'settings' => MockRestaurantData::settings(),
-            'categories' => MockRestaurantData::menuCategories(),
-            'items' => MockRestaurantData::menuItems(),
+            'menuThemes' => $menuThemes,
         ]);
     }
 
-    public function menuDetail(string $id): View
+    public function temaDetail(Request $request, ReservationService $reservationService, string $id): View
     {
-        $items = MockRestaurantData::menuItems();
-        $categories = collect(MockRestaurantData::menuCategories())->keyBy('id');
-        $item = collect($items)->firstWhere('id', $id);
-        $categoryName = $item ? ($categories->get($item['categoryId'])['name'] ?? 'Menu') : 'Menu';
+        $cookie = (string) $request->session()->get('auth_cookie', '');
+        $menuThemes = $reservationService->getThemes($cookie);
+        $theme = collect($menuThemes)->first(
+            fn (array $t): bool => (string) ($t['id_kategori'] ?? '') === $id
+        );
 
-        return view('customer.menu-detail', [
+        return view('customer.tema-detail', [
             'settings' => MockRestaurantData::settings(),
-            'item' => $item,
-            'categoryName' => $categoryName,
+            'theme' => $theme,
         ]);
     }
 
     public function promotions(): View
     {
-        $items = array_values(array_filter(
-            MockRestaurantData::menuItems(),
-            fn (array $item): bool => $item['available'] && $item['promotionalPrice'] !== null
-        ));
-
         return view('customer.promotions', [
             'settings' => MockRestaurantData::settings(),
-            'items' => $items,
+            'items' => [],
         ]);
     }
 
@@ -92,33 +86,77 @@ class CustomerController extends Controller
         ]);
     }
 
-    public function dashboard(Request $request): View
+    public function dashboard(Request $request, ReservationService $reservationService): View
     {
-        $bookings = MockRestaurantData::guestBookings();
+        $settings = MockRestaurantData::settings();
+        $timeZone = $settings['timeZone'] ?? 'Asia/Jakarta';
+        $cancellationMinutes = (int) ($settings['cancellationMinutes'] ?? 120);
+        $cookie = (string) $request->session()->get('auth_cookie', '');
+
+        $rawReservations = $reservationService->getUserReservations($cookie);
+        $bookings = array_map(function (array $row) use ($timeZone, $cancellationMinutes): array {
+            $rawStatus = strtolower((string) ($row['status'] ?? 'pending'));
+            $status = match ($rawStatus) {
+                'pending' => 'Pending',
+                'confirmed' => 'Confirmed',
+                'seated' => 'Checked-In',
+                'completed' => 'Completed',
+                'cancelled' => 'Cancelled',
+                'no_show' => 'No-Show',
+                default => ucfirst($rawStatus),
+            };
+
+            $dateLabel = '-';
+            $deadlineLabel = '-';
+            $canCancel = false;
+
+            if (!empty($row['tgl_jam'])) {
+                try {
+                    $startAt = Carbon::parse($row['tgl_jam'])->setTimezone($timeZone)->locale('id');
+                    $dateLabel = ucfirst($startAt->translatedFormat('l, j F Y')) . ' · ' . $startAt->format('H:i');
+
+                    $deadlineAt = $startAt->copy()->subMinutes($cancellationMinutes);
+                    $deadlineLabel = ucfirst($deadlineAt->translatedFormat('j M Y')) . ' pukul ' . $deadlineAt->format('H:i');
+                    $canCancel = in_array($status, ['Pending', 'Confirmed'], true)
+                        && Carbon::now($timeZone)->lt($deadlineAt);
+                } catch (\Throwable) {
+                    $dateLabel = (string) $row['tgl_jam'];
+                }
+            }
+
+            return [
+                'id' => (string) ($row['kode_booking'] ?? $row['id_reservasi'] ?? ''),
+                'dateLabel' => $dateLabel,
+                'tableId' => $row['id_meja'] ?? '-',
+                'guests' => (int) ($row['jml_tamu'] ?? 0),
+                'status' => $status,
+                'canCancel' => $canCancel,
+                'deadlineLabel' => $deadlineLabel,
+            ];
+        }, $rawReservations);
+
         $activeBookings = array_values(array_filter(
             $bookings,
             fn (array $b): bool => in_array($b['status'], ['Pending', 'Confirmed', 'Checked-In'], true)
         ));
-        $recommendedMenu = array_slice(
-            array_values(array_filter(MockRestaurantData::menuItems(), fn (array $item): bool => $item['available'])),
-            0,
-            3
-        );
+
+        $menuThemes = $reservationService->getThemes($cookie);
 
         return view('customer.dashboard', [
-            'settings' => MockRestaurantData::settings(),
+            'settings' => $settings,
             'user' => $request->session()->get('auth_user'),
             'bookings' => $bookings,
             'recentBookings' => array_slice($bookings, 0, 3),
             'activeCount' => count($activeBookings),
-            'recommendedMenu' => $recommendedMenu,
+            'menuThemes' => $menuThemes,
         ]);
     }
 
     public function reserve(Request $request, ReservationService $reservationService): View
     {
+        $cookie = (string) $request->session()->get('auth_cookie', '');
         $availableTables = $reservationService->getTables();
-        $menuThemes = $reservationService->getThemes();
+        $menuThemes = $reservationService->getThemes($cookie);
 
         return view('customer.reserve', [
             'settings' => MockRestaurantData::settings(),

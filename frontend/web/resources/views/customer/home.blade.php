@@ -34,10 +34,10 @@
                     Reservasi Meja →
                 </a>
                 <a
-                    href="{{ route('menu') }}"
+                    href="{{ route('tema') }}"
                     class="btn btn-outline btn-primary min-h-11 rounded-md bg-base-100 px-5 py-2 text-sm font-bold"
                 >
-                    Jelajahi Menu
+                    Jelajahi Tema
                 </a>
             </div>
         </div>
@@ -67,17 +67,17 @@
                 <h2 class="text-heading font-extrabold tracking-tight">Hidangan Andalan</h2>
             </div>
             <a
-                href="{{ route('menu') }}"
+                href="{{ route('tema') }}"
                 class="btn btn-outline btn-primary min-h-11 rounded-md bg-base-100 px-5 py-2 text-sm font-bold"
             >
-                Lihat Semua Menu
+                Lihat Semua Tema
             </a>
         </div>
 
-        @if (count($featured))
-            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                @foreach ($featured as $item)
-                    <x-dish-card :item="$item" />
+        @if (count($menuThemes) > 0)
+            <div class="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3">
+                @foreach ($menuThemes as $theme)
+                    <x-theme-card :theme="$theme" />
                 @endforeach
             </div>
         @else
@@ -88,8 +88,8 @@
                 >
                     –
                 </span>
-                <h3 class="font-extrabold">Menu segera hadir</h3>
-                <p class="text-muted">Saat ini belum ada hidangan yang tersedia.</p>
+                <h3 class="font-extrabold">Tema segera hadir</h3>
+                <p class="text-muted">Saat ini belum ada tema hidangan yang tersedia.</p>
             </div>
         @endif
     </section>

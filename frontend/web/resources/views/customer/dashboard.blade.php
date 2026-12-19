@@ -33,8 +33,8 @@
                         Kelola reservasi meja Anda, pantau status konfirmasi, dan lihat rekomendasi hidangan
                         dari {{ $settings['restaurantName'] }}.
                     </p>
-                    @if (!empty($user))
-                        <div class="mt-3 flex flex-wrap items-center gap-2">
+                    <div class="mt-3 flex flex-wrap items-center gap-2">
+                        @if (!empty($user))
                             @if (!empty($user['emailVerified']))
                                 <span class="badge badge-sm badge-success bg-green-100 font-bold text-success">
                                     Email Verified
@@ -44,8 +44,12 @@
                                     Pending Verification
                                 </span>
                             @endif
-                        </div>
-                    @endif
+                        @endif
+                        <span class="badge badge-sm gap-1.5 bg-base-200 px-2.5 py-1 font-bold text-base-content">
+                            <x-lucide-clock class="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                            <span>Jam Layanan {{ $settings['opensAt'] }}–{{ $settings['closesAt'] }}</span>
+                        </span>
+                    </div>
                 </div>
                 <div class="flex flex-wrap gap-3">
                     <a
@@ -73,38 +77,23 @@
             </div>
         </header>
 
-        <section aria-label="Ringkasan pelanggan" class="mb-8 grid gap-4 sm:grid-cols-3">
-            <div class="card rounded-lg border border-base-300 bg-base-100 p-5">
-                <p class="text-sm font-bold text-muted">Reservasi Aktif</p>
-                <p class="mt-2 text-heading font-extrabold text-primary">{{ $activeCount }}</p>
-                <p class="mt-1 text-sm text-muted">Menunggu, dikonfirmasi, atau check-in</p>
-            </div>
-            <div class="card rounded-lg border border-base-300 bg-base-100 p-5">
-                <p class="text-sm font-bold text-muted">Total Riwayat Reservasi</p>
-                <p class="mt-2 text-heading font-extrabold text-primary">{{ count($bookings) }}</p>
-                <p class="mt-1 text-sm text-muted">Tersimpan di peramban ini</p>
-            </div>
-            <div class="card rounded-lg border border-base-300 bg-base-100 p-5">
-                <p class="text-sm font-bold text-muted">Jam Layanan Hari Ini</p>
-                <p class="mt-2 text-heading font-extrabold text-primary">
-                    {{ $settings['opensAt'] }}–{{ $settings['closesAt'] }}
-                </p>
-                <p class="mt-1 text-sm text-muted">Dalam Ruangan · Luar Ruangan · VIP</p>
-            </div>
-        </section>
-
         <section aria-labelledby="customer-reservations-heading" class="mb-10">
             <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
                 <div>
                     <p class="mb-1 font-extrabold tracking-widest text-primary uppercase">
                         Status Pemesanan
                     </p>
-                    <h2
-                        id="customer-reservations-heading"
-                        class="text-section font-extrabold tracking-tight"
-                    >
-                        Reservasi Saya
-                    </h2>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <h2
+                            id="customer-reservations-heading"
+                            class="text-section font-extrabold tracking-tight"
+                        >
+                            Reservasi Saya
+                        </h2>
+                        <span class="badge badge-md bg-accent px-3 py-2 font-extrabold text-primary">
+                            {{ $activeCount }} Aktif
+                        </span>
+                    </div>
                 </div>
                 @if (count($bookings) > 0)
                     <a
@@ -196,20 +185,20 @@
                         id="customer-recommendations-heading"
                         class="text-section font-extrabold tracking-tight"
                     >
-                        Rekomendasi Menu untuk Anda
+                        Rekomendasi Tema untuk Anda
                     </h2>
                 </div>
                 <a
-                    href="{{ route('menu') }}"
+                    href="{{ route('tema') }}"
                     class="btn btn-outline btn-primary min-h-11 rounded-md bg-base-100 px-5 py-2 text-sm font-bold"
                 >
-                    Jelajahi Semua Menu
+                    Jelajahi Semua Tema
                 </a>
             </div>
-            @if (count($recommendedMenu))
-                <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                    @foreach ($recommendedMenu as $item)
-                        <x-dish-card :item="$item" />
+            @if (count($menuThemes) > 0)
+                <div class="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3">
+                    @foreach ($menuThemes as $theme)
+                        <x-theme-card :theme="$theme" />
                     @endforeach
                 </div>
             @else
@@ -220,8 +209,8 @@
                     >
                         –
                     </span>
-                    <h3 class="font-extrabold">Menu segera hadir</h3>
-                    <p class="text-muted">Saat ini belum ada hidangan yang tersedia.</p>
+                    <h3 class="font-extrabold">Tema segera hadir</h3>
+                    <p class="text-muted">Saat ini belum ada tema hidangan yang tersedia.</p>
                 </div>
             @endif
         </section>

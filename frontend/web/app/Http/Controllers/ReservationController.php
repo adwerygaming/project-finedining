@@ -68,9 +68,11 @@ class ReservationController extends Controller
         ];
     }
 
-    public function themes(): array {
+    public function themes(Request $request): array {
+        $cookie = (string) $request->session()->get('auth_cookie', '');
+
         return [
-            'data' => $this->reservationService->getThemes(),
+            'data' => $this->reservationService->getThemes($cookie),
         ];
     }
 }

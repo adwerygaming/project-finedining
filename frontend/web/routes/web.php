@@ -11,8 +11,8 @@ use Illuminate\Support\Facades\Route;
 // Public & Customer Pages (Ruang Rasa)
 Route::get('/', [CustomerController::class, 'home'])->name('home');
 Route::get('/about', [CustomerController::class, 'about'])->name('about');
-Route::get('/menu', [CustomerController::class, 'menu'])->name('menu');
-Route::get('/menu/{id}', [CustomerController::class, 'menuDetail'])->name('menu.show');
+Route::get('/tema', [CustomerController::class, 'tema'])->name('tema');
+Route::get('/tema/{id}', [CustomerController::class, 'temaDetail'])->name('tema.show');
 Route::get('/promotions', [CustomerController::class, 'promotions'])->name('promotions');
 Route::get('/gallery', [CustomerController::class, 'gallery'])->name('gallery');
 Route::get('/contact', [CustomerController::class, 'contact'])->name('contact');

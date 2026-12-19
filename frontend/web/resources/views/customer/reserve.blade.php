@@ -8,7 +8,7 @@
             'Customer',
             'Reservasi',
             'Meja',
-            'Menu',
+            'Tema',
             'Pilih Pembayaran',
             'Bayar',
             'Hasil (Receipt)',
@@ -338,14 +338,14 @@
                     data-wizard-next="3"
                     class="btn btn-primary min-h-11 rounded-md px-5 py-2 text-sm font-bold"
                 >
-                    Pilih Tema Menu →
+                    Pilih Tema →
                 </button>
             </div>
         </div>
 
-        {{-- Step 4: Menu (Pemilihan Tema Makanan) --}}
+        {{-- Step 4: Tema (Pemilihan Tema) --}}
         <div data-wizard-panel="3" class="card hidden min-w-0 rounded-lg border border-base-300 bg-base-100 p-5 sm:p-6">
-            <h2 class="text-section font-extrabold">Pemilihan Tema Makanan</h2>
+            <h2 class="text-section font-extrabold">Pemilihan Tema</h2>
             <p class="mt-2 text-muted">
                 Pilih satu tema sajian. Setiap tema sudah mencakup rangkaian hidangan pembuka, utama, minuman, dan pencuci mulut per tamu.
             </p>
@@ -416,7 +416,7 @@
                     </label>
                 @empty
                     <div class="rounded-lg border border-dashed border-control bg-base-200 p-5 text-center text-sm text-muted">
-                        Tema menu belum tersedia saat ini. Silakan coba beberapa saat lagi.
+                        Tema belum tersedia saat ini. Silakan coba beberapa saat lagi.
                     </div>
                 @endforelse
             </div>

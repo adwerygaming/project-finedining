@@ -44,7 +44,7 @@ class RegisterController extends Controller
 
         return redirect()
             ->route('verification.notice')
-            ->with('status', 'Account created! Please check your email for the verification link.');
+            ->with('status', 'Please check your email for the verification link.');
     }
 
     public function notice(Request $request): View
@@ -54,11 +54,12 @@ class RegisterController extends Controller
         ]);
     }
 
-    public function verify(Request $request): View|RedirectResponse
+    public function verify(Request $request): View
     {
         $token = (string) $request->query('token', '');
         if ($token === '') {
-            return view('verify-email', [
+            return view('verify-email-status', [
+                'verified' => false,
                 'email' => $request->session()->get('pending_verification_email'),
                 'verificationError' => 'Verification token is missing.',
             ]);
@@ -66,7 +67,8 @@ class RegisterController extends Controller
 
         $result = $this->authService->verifyEmail($token);
         if (! $result['ok']) {
-            return view('verify-email', [
+            return view('verify-email-status', [
+                'verified' => false,
                 'email' => $request->session()->get('pending_verification_email'),
                 'verificationError' => $result['message'],
             ]);
@@ -79,7 +81,11 @@ class RegisterController extends Controller
             'auth_cookie' => $result['cookie'],
         ]);
 
-        return redirect()->route('customer.dashboard');
+        return view('verify-email-status', [
+            'verified' => true,
+            'email' => $result['user']['email'] ?? null,
+            'user' => $result['user'],
+        ]);
     }
 
     public function resend(Request $request): RedirectResponse

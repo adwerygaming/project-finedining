@@ -75,7 +75,7 @@ class RegisterFlowTest extends TestCase
         });
     }
 
-    public function test_verify_email_authenticates_user_and_redirects_to_dashboard(): void
+    public function test_verify_email_authenticates_user_and_shows_success_status_page(): void
     {
         Http::fake([
             'http://localhost:3000/api/auth/verify-email*' => Http::response([
@@ -93,9 +93,37 @@ class RegisterFlowTest extends TestCase
 
         $response = $this->get('/verify-email?token=valid-token-123');
 
-        $response->assertRedirect(route('customer.dashboard'));
+        $response->assertOk();
+        $response->assertSee('Email Verified!');
+        $response->assertSee('jane@example.com');
+        $response->assertSee('Go to Dashboard');
+        $response->assertSee(route('customer.dashboard'), false);
         $response->assertSessionHas('auth_cookie', 'better-auth.session_token=signed-session-token');
         $response->assertSessionHas('auth_user.email', 'jane@example.com');
+    }
+
+    public function test_verify_email_shows_failed_status_page_when_token_is_invalid_or_missing(): void
+    {
+        $missingResponse = $this->get('/verify-email');
+        $missingResponse->assertOk();
+        $missingResponse->assertSee('Verification Failed');
+        $missingResponse->assertSee('Verification token is missing.');
+
+        Http::fake([
+            'http://localhost:3000/api/auth/verify-email*' => Http::response([
+                'message' => 'Invalid or expired token.',
+            ], 400),
+        ]);
+
+        $invalidResponse = $this->withSession([
+            'pending_verification_email' => 'jane@example.com',
+        ])->get('/verify-email?token=expired-token');
+
+        $invalidResponse->assertOk();
+        $invalidResponse->assertSee('Verification Failed');
+        $invalidResponse->assertSee('Invalid or expired token.');
+        $invalidResponse->assertSee('Resend Verification Email');
+        $invalidResponse->assertSessionMissing('auth_cookie');
     }
 
     public function test_dashboard_redirects_unauthenticated_users_to_login(): void

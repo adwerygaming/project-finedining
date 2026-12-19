@@ -12,8 +12,8 @@ class CustomerPagesTest extends TestCase
         $routes = [
             '/',
             '/about',
-            '/menu',
-            '/menu/M01',
+            '/tema',
+            '/tema/M01',
             '/promotions',
             '/gallery',
             '/contact',
@@ -37,22 +37,48 @@ class CustomerPagesTest extends TestCase
         $response->assertSee('Reservasi Meja');
     }
 
-    public function test_home_page_contains_hero_and_featured_dishes(): void
+    public function test_home_page_contains_hero_and_featured_themes(): void
     {
+        config(['services.backend.url' => 'http://backend.test']);
+
+        Http::fake([
+            'http://backend.test/api/menus/themes' => Http::response([
+                'data' => [
+                    [
+                        'id_kategori' => 1,
+                        'nama_kategori' => 'Fine Dining Nusantara',
+                        'deskripsi' => 'Sajian modern cita rasa Nusantara.',
+                        'harga_paket' => '450000.00',
+                        'menus' => [
+                            [
+                                'id_menu' => 10,
+                                'nama_menu' => 'Sate Lilit Tuna',
+                                'course' => 'pembuka',
+                                'tersedia' => true,
+                                'id_kategori' => 1,
+                            ],
+                        ],
+                    ],
+                ],
+            ], 200),
+        ]);
+
         $response = $this->get('/');
 
         $response->assertOk();
         $response->assertSee('id="home-hero"', false);
         $response->assertSee('Hidangan istimewa.');
-        $response->assertSee('Nasi Rendang Sapi');
+        $response->assertSee('Fine Dining Nusantara');
+        $response->assertSee('Rp450.000 / tamu');
+        $response->assertSee('Sate Lilit Tuna');
     }
 
-    public function test_menu_detail_handles_unknown_dish(): void
+    public function test_tema_detail_handles_unknown_theme(): void
     {
-        $response = $this->get('/menu/UNKNOWN');
+        $response = $this->get('/tema/UNKNOWN');
 
         $response->assertOk();
-        $response->assertSee('Hidangan tidak ditemukan');
+        $response->assertSee('Tema tidak ditemukan');
     }
 
     public function test_reserve_page_renders_new_six_step_flow_and_autofills_user(): void
@@ -270,5 +296,98 @@ class CustomerPagesTest extends TestCase
                 && $request['idKategori'] === 2
                 && $request['metodePembayaran'] === 'qris';
         });
+    }
+
+    public function test_dashboard_renders_user_reservations_and_menu_themes_from_backend_api(): void
+    {
+        config(['services.backend.url' => 'http://backend.test']);
+
+        Http::fake([
+            'http://backend.test/api/auth/get-session' => Http::response([
+                'session' => ['id' => 'sess-1'],
+                'user' => ['id' => 'user-1', 'name' => 'Budi', 'email' => 'budi@example.com', 'emailVerified' => true],
+            ], 200),
+            'http://backend.test/api/reservations/me' => Http::response([
+                'data' => [
+                    [
+                        'id_reservasi' => 42,
+                        'kode_booking' => 'RSV-20260323-001',
+                        'tgl_jam' => '2026-12-25T12:00:00.000Z',
+                        'jml_tamu' => 4,
+                        'status' => 'confirmed',
+                        'user_id' => 'user-1',
+                        'id_meja' => 12,
+                    ],
+                ],
+            ], 200),
+            'http://backend.test/api/menus/themes' => Http::response([
+                'data' => [
+                    [
+                        'id_kategori' => 1,
+                        'nama_kategori' => 'Fine Dining Nusantara',
+                        'deskripsi' => 'Sajian modern cita rasa Nusantara.',
+                        'harga_paket' => '450000.00',
+                        'menus' => [
+                            [
+                                'id_menu' => 10,
+                                'nama_menu' => 'Sate Lilit Tuna',
+                                'course' => 'pembuka',
+                                'tersedia' => true,
+                                'id_kategori' => 1,
+                            ],
+                        ],
+                    ],
+                ],
+            ], 200),
+        ]);
+
+        $response = $this->withSession([
+            'auth_cookie' => 'better-auth.session_token=abc123',
+            'auth_user' => ['id' => 'user-1', 'name' => 'Budi', 'email' => 'budi@example.com', 'emailVerified' => true],
+        ])->get('/customer');
+
+        $response->assertOk();
+        $response->assertSee('Jam Layanan 11:00–22:00');
+        $response->assertSee('1 Aktif');
+        $response->assertSee('RSV-20260323-001');
+        $response->assertSee('Meja 12 · 4 tamu');
+        $response->assertSee('Dikonfirmasi');
+        $response->assertSee('Fine Dining Nusantara');
+        $response->assertSee('Rp450.000 / tamu');
+        $response->assertSee('Sate Lilit Tuna');
+        $response->assertDontSee('Total Riwayat Reservasi');
+
+        Http::assertSent(function ($request) {
+            return $request->url() === 'http://backend.test/api/reservations/me'
+                && $request->hasHeader('Cookie', 'better-auth.session_token=abc123');
+        });
+        Http::assertSent(function ($request) {
+            return $request->url() === 'http://backend.test/api/menus/themes'
+                && $request->hasHeader('Cookie', 'better-auth.session_token=abc123');
+        });
+    }
+
+    public function test_dashboard_renders_empty_states_when_backend_returns_empty_lists(): void
+    {
+        config(['services.backend.url' => 'http://backend.test']);
+
+        Http::fake([
+            'http://backend.test/api/auth/get-session' => Http::response([
+                'session' => ['id' => 'sess-1'],
+                'user' => ['id' => 'user-1', 'name' => 'Budi', 'email' => 'budi@example.com'],
+            ], 200),
+            'http://backend.test/api/reservations/me' => Http::response(['data' => []], 200),
+            'http://backend.test/api/menus/themes' => Http::response(['data' => []], 200),
+        ]);
+
+        $response = $this->withSession([
+            'auth_cookie' => 'better-auth.session_token=abc123',
+            'auth_user' => ['id' => 'user-1', 'name' => 'Budi', 'email' => 'budi@example.com'],
+        ])->get('/customer');
+
+        $response->assertOk();
+        $response->assertSee('0 Aktif');
+        $response->assertSee('Belum ada reservasi tersimpan');
+        $response->assertSee('Tema segera hadir');
     }
 }
