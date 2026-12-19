@@ -221,7 +221,7 @@ const ReservationService = {
             .select()
             .from(reservationsSchema)
             .where(eq(reservationsSchema.user_id, userId))
-            .orderBy(desc(reservationsSchema.tgl_jam));
+            .orderBy(desc(reservationsSchema.kode_booking));
 
         return data;
     },
