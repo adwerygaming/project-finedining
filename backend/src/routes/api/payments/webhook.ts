@@ -3,8 +3,9 @@ import type { RouteLayout } from "@/types/Server.types";
 import tags from "@/utils/Tags";
 import crypto from "crypto";
 
-if (!process.env.MIDTRANS_SERVER_KEY) {
-    throw new Error("MIDTRANS_SERVER_KEY is not defined in environment variables.");
+const midtransSignatureKey = process.env.MIDTRANS_SIGNATURE_KEY || process.env.MIDTRANS_SIGNATURE_SECRET_KEY;
+if (!midtransSignatureKey) {
+    throw new Error("MIDTRANS_SIGNATURE_KEY is not defined in environment variables.");
 }
 
 export default {
@@ -16,10 +17,9 @@ export default {
 
             console.log(req.body);
 
-            const serverKey = process.env.MIDTRANS_SERVER_KEY;
             const expectedSignature = crypto
                 .createHash("sha512")
-                .update(`${order_id}${status_code}${gross_amount}${serverKey}`)
+                .update(`${order_id}${status_code}${gross_amount}${midtransSignatureKey}`)
                 .digest("hex");
 
             if (signature_key !== expectedSignature) {
