@@ -12,15 +12,14 @@ export default {
         console.log(`[${tags.Debug}] Webhook called from payment gateway.`);
 
         try {
-            const { order_no, status_code, gross_amount, signature_key, transaction_status, fraud_status } = req.body;
+            const { order_id, status_code, gross_amount, signature_key, transaction_status, fraud_status } = req.body;
 
             console.log(req.body);
 
             const serverKey = process.env.MIDTRANS_SERVER_KEY;
-            console.log(`[${tags.Debug}] Server Key: ${serverKey}`);
             const expectedSignature = crypto
                 .createHash("sha512")
-                .update(`${order_no}${status_code}${gross_amount}${serverKey}`)
+                .update(`${order_id}${status_code}${gross_amount}${serverKey}`)
                 .digest("hex");
 
             if (signature_key !== expectedSignature) {
