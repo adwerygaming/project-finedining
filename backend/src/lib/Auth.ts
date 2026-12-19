@@ -1,6 +1,7 @@
 import { config } from "@/Config";
 import { db } from "@/database/Index";
 import * as schemas from "@/database/schema/auth";
+import * as schemaRelations from "@/database/schema/relations";
 import tags from "@/utils/Tags";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
@@ -48,8 +49,8 @@ export const auth = betterAuth({
             account: schemas.accountSchema,
             verification: schemas.verificationSchema,
             jwks: schemas.jwksSchema,
+            ...schemaRelations
         },
-        
     }),
     trustedOrigins: config.allowedOrigins,
     plugins: [
