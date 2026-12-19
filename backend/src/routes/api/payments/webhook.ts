@@ -17,6 +17,7 @@ export default {
             console.log(req.body);
 
             const serverKey = process.env.MIDTRANS_SERVER_KEY;
+            console.log(`[${tags.Debug}] Server Key: ${serverKey}`);
             const expectedSignature = crypto
                 .createHash("sha512")
                 .update(`${order_no}${status_code}${gross_amount}${serverKey}`)
