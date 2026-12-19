@@ -189,23 +189,25 @@ END$$
 
 DELIMITER ;
 
+DROP FUNCTION IF EXISTS fn_next_no_order;
+
 DELIMITER $$
 
 CREATE FUNCTION fn_next_no_order()
 RETURNS VARCHAR(100)
-DETERMINISTIC
+NOT DETERMINISTIC
 READS SQL DATA
 BEGIN
     DECLARE v_next_id INT;
-    DECLARE v_date_part VARCHAR(8);
+    DECLARE v_ts_part VARCHAR(14);
 
     SELECT IFNULL(MAX(id_order), 0) + 1
     INTO v_next_id
     FROM orders;
 
-    SET v_date_part = DATE_FORMAT(CURDATE(), '%Y%m%d');
+    SET v_ts_part = DATE_FORMAT(NOW(), '%Y%m%d%H%i%s');
 
-    RETURN CONCAT('ORD-', v_date_part, '-', LPAD(v_next_id, 4, '0'));
+    RETURN CONCAT('ORD-', v_ts_part, '-', LPAD(v_next_id, 4, '0'));
 END$$
 
 DELIMITER ;
