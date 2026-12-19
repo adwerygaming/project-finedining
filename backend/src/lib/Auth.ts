@@ -14,7 +14,7 @@ if (!BETTER_AUTH_BASE_URL) {
     throw new Error("BETTER_AUTH_BASE_URL is not defined in the environment variables.");
 }
 
-const FRONTEND_URL = process.env.FRONTEND_URL;
+const FRONTEND_URL = process.env.FRONTEND_URL?.replace(/\/+$/, "");
 if (!FRONTEND_URL) {
     throw new Error("FRONTEND_URL is not defined in the environment variables.");
 }
