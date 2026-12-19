@@ -390,4 +390,28 @@ class CustomerPagesTest extends TestCase
         $response->assertSee('Belum ada reservasi tersimpan');
         $response->assertSee('Tema segera hadir');
     }
+
+    public function test_reserve_page_renders_relative_fetch_urls(): void
+    {
+        config(['services.backend.url' => 'http://backend.test']);
+
+        Http::fake([
+            'http://backend.test/api/auth/get-session' => Http::response([
+                'session' => ['id' => 'sess-1'],
+                'user' => ['id' => 'user-1', 'name' => 'Budi', 'email' => 'budi@example.com'],
+            ], 200),
+            'http://backend.test/api/tables/available' => Http::response(['data' => []], 200),
+            'http://backend.test/api/menus/themes' => Http::response(['data' => []], 200),
+        ]);
+
+        $response = $this->withSession([
+            'auth_cookie' => 'better-auth.session_token=abc123',
+            'auth_user' => ['id' => 'user-1', 'name' => 'Budi', 'email' => 'budi@example.com'],
+        ])->get('/customer/reserve');
+
+        $response->assertOk();
+        $response->assertSee('data-check-availability-url="/customer/reserve/check-availability"', false);
+        $response->assertSee('data-tables-url="/customer/reserve/tables"', false);
+        $response->assertSee('data-create-reservation-url="/customer/reserve"', false);
+    }
 }

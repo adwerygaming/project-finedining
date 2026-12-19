@@ -162,6 +162,10 @@ const PaymentService = {
         console.log(res.status, res.statusText);
         console.log(res.data);
 
+        if (res.status !== 201) {
+            throw new Error(`Failed to charge payment with Midtrans. Status: ${res.status}, Message: ${res.data?.message || res.statusText}`);
+        }
+
         const chargeData = res.data;
 
         const qrUrl = chargeData.actions?.find(

@@ -25,9 +25,9 @@
         class="mx-auto w-full max-w-4xl px-4 py-9 sm:px-8 sm:py-12"
         data-reserve-wizard
         data-duration="{{ $settings['durationMinutes'] }}"
-        data-check-availability-url="{{ route('customer.reserve.check-availability') }}"
-        data-tables-url="{{ route('customer.reserve.tables') }}"
-        data-create-reservation-url="{{ route('customer.reserve.store') }}"
+        data-check-availability-url="{{ route('customer.reserve.check-availability', [], false) }}"
+        data-tables-url="{{ route('customer.reserve.tables', [], false) }}"
+        data-create-reservation-url="{{ route('customer.reserve.store', [], false) }}"
         data-area-labels='@json($areaLabels)'
     >
         <header class="mb-7 print:hidden">
