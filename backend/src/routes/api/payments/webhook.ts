@@ -14,6 +14,8 @@ export default {
         try {
             const { order_no, status_code, gross_amount, signature_key, transaction_status, fraud_status } = req.body;
 
+            console.log(req.body);
+
             const serverKey = process.env.MIDTRANS_SERVER_KEY;
             const expectedSignature = crypto
                 .createHash("sha512")
