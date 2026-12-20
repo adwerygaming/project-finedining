@@ -122,26 +122,72 @@
         </main>
 
         <footer class="border-t border-base-300 bg-base-100 print:hidden">
-            <div class="footer mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-5 sm:px-8">
+            <div class="mx-auto grid max-w-6xl gap-8 px-4 py-8 sm:grid-cols-3 sm:px-8">
                 <div>
-                    <p class="font-extrabold text-primary">{{ $restaurantName }}</p>
-                    <p class="mt-1 text-muted">
-                        Prototipe akademik · Bukan reservasi atau pembayaran sungguhan
-                    </p>
+                    <a
+                        href="{{ route('home') }}"
+                        class="inline-flex items-center gap-2.5 font-extrabold text-primary"
+                    >
+                        <svg
+                            aria-hidden="true"
+                            viewBox="0 0 36 36"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.3"
+                            class="size-8 shrink-0 rounded-full bg-primary text-white"
+                        >
+                            <circle cx="18" cy="18" r="12" />
+                            <path d="M13 22c1-9 8-11 11-10 0 7-3 10-11 10Zm0 0 7-6" />
+                        </svg>
+                        <span class="text-subheading tracking-tight">{{ $restaurantName }}</span>
+                    </a>
+                    <a
+                        href="mailto:fancydining@devanaditiya.my.id"
+                        class="mt-3 inline-flex items-center gap-2 text-sm text-muted hover:text-primary hover:underline"
+                    >
+                        <x-lucide-mail class="h-4 w-4 shrink-0" aria-hidden="true" />
+                        <span>fancydining@devanaditiya.my.id</span>
+                    </a>
                 </div>
-                <nav class="flex flex-wrap gap-x-4">
-                    <a
-                        class="inline-flex min-h-11 items-center text-muted hover:underline"
-                        href="{{ route('customer.bookings') }}"
-                    >
-                        Reservasi Saya
-                    </a>
-                    <a
-                        class="inline-flex min-h-11 items-center text-muted hover:underline"
-                        href="{{ route('login.form') }}"
-                    >
-                        Masuk Pelanggan
-                    </a>
+
+                <nav aria-label="Halaman publik">
+                    <p class="text-xs font-extrabold tracking-widest text-primary uppercase">
+                        Halaman
+                    </p>
+                    <ul class="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+                        @foreach ($navLinks as [$href, $label])
+                            <li>
+                                <a class="text-muted hover:text-primary hover:underline" href="{{ $href }}">
+                                    {{ $label }}
+                                </a>
+                            </li>
+                        @endforeach
+                    </ul>
+                </nav>
+
+                <nav aria-label="Sosial media">
+                    <p class="text-xs font-extrabold tracking-widest text-primary uppercase">
+                        Sosial Media
+                    </p>
+                    <ul class="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm">
+                        @foreach ([
+                            ['Facebook', 'https://facebook.com'],
+                            ['Instagram', 'https://instagram.com'],
+                            ['YouTube', 'https://youtube.com'],
+                            ['TikTok', 'https://tiktok.com'],
+                        ] as [$socialLabel, $socialUrl])
+                            <li>
+                                <a
+                                    href="{{ $socialUrl }}"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="text-muted hover:text-primary hover:underline"
+                                >
+                                    {{ $socialLabel }}
+                                </a>
+                            </li>
+                        @endforeach
+                    </ul>
                 </nav>
             </div>
         </footer>
