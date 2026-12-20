@@ -2,7 +2,8 @@ import { config } from "@/Config";
 import { db } from "@/database/Index";
 import * as schemas from "@/database/schema/auth";
 import * as schemaRelations from "@/database/schema/relations";
-import { mailTransporter } from "@/lib/Mail";
+import { buildExistingUserEmail, buildVerificationEmail } from "@/lib/EmailTemplates";
+import { sendMailSafe } from "@/lib/Mail";
 import tags from "@/utils/Tags";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
@@ -50,14 +51,14 @@ export const auth = betterAuth({
     emailAndPassword: {
         onExistingUserSignUp: async ({ user }) => {
             const forgotPasswordUrl = `${FRONTEND_URL}/forgot-password`;
-            await mailTransporter.sendMail({
-                from: `"FancyDining" <${process.env.ZOHO_EMAIL}>`,
+            await sendMailSafe({
                 to: user.email,
-                subject: "FancyDining - Verify your email address",
-                html: `
-          <p>Hi ${user.name},</p>
-          <p>Someone tried to register with your email. If this was you, sign in or <a href="${forgotPasswordUrl}">reset your password</a> instead.</p>
-        `,
+                subject: "Ruang Rasa - Email Sudah Terdaftar",
+                html: buildExistingUserEmail({
+                    name: user.name,
+                    forgotPasswordUrl,
+                }),
+                context: "AuthExistingSignUp",
             });
         },
         enabled: true,
@@ -69,15 +70,14 @@ export const auth = betterAuth({
         sendVerificationEmail: async ({ user, token }) => {
             console.log(`[${tags.Debug}] Sending verification email to ${user.email} with token: ${token}`);
             const verificationUrl = `${FRONTEND_URL}/verify-email?token=${encodeURIComponent(token)}`;
-            await mailTransporter.sendMail({
-                from: `"FancyDining" <${process.env.ZOHO_EMAIL}>`,
+            await sendMailSafe({
                 to: user.email,
-                subject: "FancyDining - Verify your email address",
-                html: `
-          <p>Hi ${user.name},</p>
-          <p>Click the link below to verify your email address:</p>
-          <a href="${verificationUrl}">Verify Email</a>
-        `,
+                subject: "Ruang Rasa - Verifikasi Alamat Email Anda",
+                html: buildVerificationEmail({
+                    name: user.name,
+                    verificationUrl,
+                }),
+                context: "AuthVerification",
             });
         },
     },

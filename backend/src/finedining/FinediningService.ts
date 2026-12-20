@@ -240,6 +240,19 @@ const ReservationService = {
         return reservation;
     },
 
+    async getWithDetailsById(reservationId: number) {
+        return db.query.reservationsSchema.findFirst({
+            where: {
+                id_reservasi: reservationId,
+            },
+            with: {
+                user: true,
+                table: true,
+                preOrder: true,
+            },
+        });
+    },
+
     async updateById(reservationId: number, { ...data }: Partial<Reservations>): Promise<Reservations | null> {
         const updatedReservation = await db.transaction(async (tx) => {
             await tx
@@ -302,6 +315,16 @@ const ReservationService = {
 };
 
 const TablesService = {
+    async getById(tableId: number): Promise<Tables | null> {
+        const [table] = await db
+            .select()
+            .from(tablesSchema)
+            .where(eq(tablesSchema.id_meja, tableId))
+            .limit(1);
+
+        return table || null;
+    },
+
     async getAvailable(): Promise<Tables[]> {
         const availableTables = await db
             .select()

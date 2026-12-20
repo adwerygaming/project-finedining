@@ -19,6 +19,7 @@ const RawTags = {
   AssignmentPoller: { colors: ['#5EEAD4', '#2DD4BF'] },
   Notion: { colors: ['#F9A8D4', '#F472B6'] },
   Database: { colors: ['#FDE68A', '#FBBF24'] },
+  Payment: { colors: ['#34D399', '#059669'] },
   Redis: { colors: ['#c81f1f', '#8f0618'] },
   Discord: { colors: ['#647eff', '#3398DB'] },
   Error: { colors: ['#C0382B', '#E84B3C'] },

@@ -1,6 +1,8 @@
 import { categoriesSchema, paymentsSchema, reservationsSchema } from "@/database/schema/fancy";
 import { FinediningService } from "@/finedining/FinediningService";
 import { auth } from "@/lib/Auth";
+import { buildReservationCreatedEmail } from "@/lib/EmailTemplates";
+import { sendMailSafe } from "@/lib/Mail";
 import type { RouteLayout } from "@/types/Server.types";
 import tags from "@/utils/Tags";
 import { fromNodeHeaders } from "better-auth/node";
@@ -106,6 +108,32 @@ export default {
                 console.log(`[${tags.Debug}] Payment:`, paymentRes);
             } catch (e) {
                 return res.status(500).json({ message: "Something went wrong while creating the payment", error: e });
+            }
+
+            if (session.user.email) {
+                const table = await FinediningService.tables.getById(data.idMeja).catch(() => null);
+                const tableLabel = table
+                    ? `${table.no_meja} (${table.zona.toUpperCase()})`
+                    : `Meja #${data.idMeja}`;
+
+                await sendMailSafe({
+                    to: session.user.email,
+                    subject: `Ruang Rasa - Konfirmasi Reservasi ${bookingCode}`,
+                    html: buildReservationCreatedEmail({
+                        name: session.user.name || "Tamu",
+                        kodeBooking: bookingCode,
+                        noOrder: order.no_order,
+                        tglJam: convertedTglJam,
+                        jmlTamu: data.jmlTamu,
+                        tableLabel,
+                        themeName: category.nama_kategori,
+                        totalPaket,
+                        dpAmount,
+                        metodePembayaran: data.metodePembayaran,
+                        qrCodeUrl,
+                    }),
+                    context: "ReservationCreated",
+                });
             }
 
             return res.status(201).json({
