@@ -122,28 +122,30 @@
         </main>
 
         <footer class="border-t border-base-300 bg-base-100 print:hidden">
-            <div class="mx-auto grid max-w-6xl gap-8 px-4 py-8 sm:grid-cols-3 sm:px-8">
-                <div>
+            <div class="mx-auto grid max-w-6xl items-start gap-8 px-4 py-10 sm:grid-cols-3 sm:px-8">
+                <div class="flex flex-col items-start gap-3">
                     <a
                         href="{{ route('home') }}"
                         class="inline-flex items-center gap-2.5 font-extrabold text-primary"
                     >
                         <svg
                             aria-hidden="true"
+                            width="36"
+                            height="36"
                             viewBox="0 0 36 36"
                             fill="none"
                             stroke="currentColor"
                             stroke-width="1.3"
-                            class="size-8 shrink-0 rounded-full bg-primary text-white"
+                            class="size-9 shrink-0 rounded-full bg-primary text-white"
                         >
                             <circle cx="18" cy="18" r="12" />
                             <path d="M13 22c1-9 8-11 11-10 0 7-3 10-11 10Zm0 0 7-6" />
                         </svg>
-                        <span class="text-subheading tracking-tight">{{ $restaurantName }}</span>
+                        <span class="text-base tracking-tight whitespace-nowrap">{{ $restaurantName }}</span>
                     </a>
                     <a
                         href="mailto:fancydining@devanaditiya.my.id"
-                        class="mt-3 inline-flex items-center gap-2 text-sm text-muted hover:text-primary hover:underline"
+                        class="inline-flex items-center gap-2 text-sm text-muted hover:text-primary hover:underline"
                     >
                         <x-lucide-mail class="h-4 w-4 shrink-0" aria-hidden="true" />
                         <span>fancydining@devanaditiya.my.id</span>
@@ -154,7 +156,7 @@
                     <p class="text-xs font-extrabold tracking-widest text-primary uppercase">
                         Halaman
                     </p>
-                    <ul class="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+                    <ul class="mt-3 grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
                         @foreach ($navLinks as [$href, $label])
                             <li>
                                 <a class="text-muted hover:text-primary hover:underline" href="{{ $href }}">
@@ -169,7 +171,7 @@
                     <p class="text-xs font-extrabold tracking-widest text-primary uppercase">
                         Sosial Media
                     </p>
-                    <ul class="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm">
+                    <ul class="mt-3 grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
                         @foreach ([
                             ['Facebook', 'https://facebook.com'],
                             ['Instagram', 'https://instagram.com'],
