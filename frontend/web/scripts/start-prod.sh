@@ -14,11 +14,11 @@ COMPOSER_ALLOW_SUPERUSER=1 /usr/bin/composer install --no-interaction --prefer-d
 
 if [ ! -d node_modules ] || [ ! -f node_modules/.package-lock.json ] || [ package-lock.json -nt node_modules/.package-lock.json ]; then
   echo "[start-prod] Syncing npm dependencies..."
-  /usr/bin/npm ci
+  npm ci
 fi
 
 echo "[start-prod] Building production Vite assets..."
-/usr/bin/npm run build
+npm run build
 
 echo "[start-prod] Refreshing Laravel caches (views, config, routes, events)..."
 /usr/bin/php artisan optimize:clear
