@@ -77,7 +77,7 @@ export default {
             time: convertedTime,
         });
 
-        console.log([`[${tags.Debug}] Table ${data.tableId} is ${isTaken ? "taken" : "available"} at ${data.date} ${data.time}`]);
+        console.log(`[${tags.Debug}] Table ${data.tableId} is ${isTaken ? "taken" : "available"} at ${data.date} ${data.time}`);
 
         return res.json({ isTaken });
     }
