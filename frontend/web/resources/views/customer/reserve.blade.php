@@ -9,7 +9,7 @@
             'Jadwal',
             'Meja',
             'Tema',
-            'Metode Pembayaran',
+            'Pembayaran',
             'Konfirmasi',
             'Deposit',
             'Data Reservasi',
