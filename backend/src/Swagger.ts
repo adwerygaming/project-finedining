@@ -224,6 +224,7 @@ function getServerEntries(): Array<{ url: string; description: string }> {
 
     const host = process.env.SERVER_HOST;
     const port = process.env.SERVER_PORT;
+    
     if (host && port) {
         const localUrl = `http://${host}:${port}`;
         if (!servers.some((s) => s.url === localUrl)) {
