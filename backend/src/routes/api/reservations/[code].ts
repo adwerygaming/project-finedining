@@ -1,10 +1,58 @@
+import { reservationsSchema } from '@/database/schema/fancy';
 import { FinediningService } from '@/finedining/FinediningService';
 import { auth } from '@/lib/Auth';
 import type { RouteLayout } from "@/types/Server.types";
 import { fromNodeHeaders } from 'better-auth/node';
+import { createSelectSchema } from 'drizzle-orm/arktype';
 import type { Response } from 'express';
+import { z } from 'zod';
 
 export default {
+    openapi: {
+        GET: {
+            summary: "Get reservation by booking code",
+            description: "Returns the reservation details for the given booking code.",
+            auth: "session",
+            params: {
+                code: {
+                    description: "The booking code of the reservation.",
+                    example: "BK-20261231-0001"
+                }
+            },
+            responses: {
+                200: {
+                    description: "Reservation details",
+                    schema: z.object({
+                        data: z.array(createSelectSchema(reservationsSchema))
+                    })
+                },
+                400: {
+                    description: "Missing booking code",
+                    schema: z.object({
+                        message: z.string(),
+                    }),
+                },
+                401: {
+                    description: "Unauthorized",
+                    schema: z.object({
+                        message: z.string(),
+                    }),
+                },
+                403: {
+                    description: "Forbidden",
+                    schema: z.object({
+                        message: z.string(),
+                    }),
+                },
+                404: {
+                    description: "Reservation not found",
+                    schema: z.object({
+                        message: z.string(),
+                    }),
+                },
+            }
+        }
+    },
     GET: async (req, res): Promise<Response> => {
         const session = await auth.api.getSession({
             headers: fromNodeHeaders(req.headers),

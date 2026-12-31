@@ -1,3 +1,4 @@
+import { reservationsSchema } from "@/database/schema/fancy";
 import { FinediningService } from "@/finedining/FinediningService";
 import { auth } from "@/lib/Auth";
 import { buildReservationCancelledEmail } from "@/lib/EmailTemplates";
@@ -5,12 +6,72 @@ import { sendMailSafe } from "@/lib/Mail";
 import type { RouteLayout } from "@/types/Server.types";
 import tags from "@/utils/Tags";
 import { fromNodeHeaders } from "better-auth/node";
+import { createSelectSchema } from "drizzle-orm/arktype";
 import type { Response } from "express";
 import moment from "moment";
+import { z } from "zod";
 
 const CANCELLATION_DEADLINE_MINUTES = 180;
 
 export default {
+    openapi: {
+        POST: {
+            summary: "Cancel a reservation",
+            description: "Cancels a reservation with the given booking code.",
+            auth: "session",
+            params: {
+                code: {
+                    description: "The booking code of the reservation to cancel.",
+                    example: "BK-20261231-0001"
+                }
+            },
+            responses: {
+                200: {
+                    description: "Reservation cancelled successfully",
+                    schema: z.object({
+                        message: "Reservation cancelled",
+                        data: createSelectSchema(reservationsSchema)
+                    })
+                },
+                400: {
+                    description: "Missing booking code",
+                    schema: z.object({
+                        message: z.string(),
+                    }),
+                },
+                401: {
+                    description: "Unauthorized",
+                    schema: z.object({
+                        message: z.string(),
+                    }),
+                },
+                403: {
+                    description: "Forbidden",
+                    schema: z.object({
+                        message: z.string(),
+                    }),
+                },
+                404: {
+                    description: "Reservation not found",
+                    schema: z.object({
+                        message: z.string(),
+                    }),
+                },
+                409: {
+                    description: "Conflict - Reservation cannot be cancelled",
+                    schema: z.object({
+                        message: z.string(),
+                    }),
+                },
+                422: {
+                    description: "Unprocessable Entity - Cancellation deadline has passed",
+                    schema: z.object({
+                        message: z.string(),
+                    }),
+                },
+            }
+        }
+    },
     POST: async (req, res): Promise<Response> => {
         const session = await auth.api.getSession({
             headers: fromNodeHeaders(req.headers),
@@ -81,8 +142,8 @@ export default {
                 sourceApp: role === "customer" ? "web" : "admin",
             });
 
-            const guestEmail = reservation.user?.email ?? session.user.email ?? "";
-            const guestName = reservation.user?.name ?? session.user.name ?? "Tamu";
+            const guestEmail = reservation.user?.email ?? "";
+            const guestName = reservation.user?.name ?? "Tamu";
             if (guestEmail) {
                 const tableLabel = reservation.table
                     ? `${reservation.table.no_meja} (${reservation.table.zona.toUpperCase()})`

@@ -1,8 +1,10 @@
+import { tablesSchema } from "@/database/schema/fancy";
 import { FinediningService } from "@/finedining/FinediningService";
 import { auth } from "@/lib/Auth";
 import type { RouteLayout } from "@/types/Server.types";
 import tags from "@/utils/Tags";
 import { fromNodeHeaders } from "better-auth/node";
+import { createSelectSchema } from "drizzle-orm/zod";
 import type { Response } from "express";
 import moment from "moment";
 import { z } from "zod";
@@ -14,6 +16,66 @@ const checkAvailibilityPayloadSchema = z.object({
 });
 
 export default {
+    openapi: {
+        GET: {
+            summary: "Get available tables",
+            description: "Returns a list of available tables for the current date and time.",
+            auth: "session",
+            responses: {
+                200: {
+                    description: "List of available tables",
+                    schema: z.object({
+                        data: z.array(createSelectSchema(tablesSchema))
+                    }),
+                },
+                401: {
+                    description: "Unauthorized",
+                    schema: z.object({
+                        message: z.string(),
+                    }),
+                },
+                403: {
+                    description: "Forbidden",
+                    schema: z.object({
+                        message: z.string(),
+                    }),
+                },
+            },
+        },
+        POST: {
+            summary: "Check table availability",
+            description: "Checks if a specific table is available at a given date and time.",
+            auth: "session",
+            requestBody: checkAvailibilityPayloadSchema,
+            responses: {
+                200: {
+                    description: "Availability status of the table",
+                    schema: z.object({
+                        isTaken: z.boolean(),
+                    }),
+                },
+                400: {
+                    description: "Invalid payload",
+                    schema: z.object({
+                        message: z.string(),
+                        errors: z.record(z.string(), z.unknown()),
+                    }),
+                },
+                401: {
+                    description: "Unauthorized",
+                    schema: z.object({
+                        message: z.string(),
+                    }),
+                },
+                403: {
+                    description: "Forbidden",
+                    schema: z.object({
+                        message: z.string(),
+                    }),
+                },
+            },
+        }
+    },
     GET: async (req, res): Promise<Response> => {
         const session = await auth.api.getSession({
             headers: fromNodeHeaders(req.headers),

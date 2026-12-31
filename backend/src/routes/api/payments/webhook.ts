@@ -5,6 +5,7 @@ import type { RouteLayout } from "@/types/Server.types";
 import tags from "@/utils/Tags";
 import crypto from "crypto";
 import type { Response } from "express";
+import { z } from "zod";
 
 const midtransSignatureKey = process.env.MIDTRANS_SIGNATURE_KEY || process.env.MIDTRANS_SIGNATURE_SECRET_KEY;
 if (!midtransSignatureKey) {
@@ -12,6 +13,49 @@ if (!midtransSignatureKey) {
 }
 
 export default {
+    openapi: {
+        POST: {
+            summary: "Handle payment webhook",
+            description: "Handles payment notifications from Midtrans and updates the reservation and payment status accordingly.",
+            auth: "none",
+            requestBody: z.object({
+                order_id: z.string(),
+                status_code: z.string(),
+                gross_amount: z.string(),
+                signature_key: z.string(),
+                transaction_status: z.string(),
+                fraud_status: z.string().optional(),
+                payment_type: z.string().optional(),
+                transaction_id: z.string().optional(),
+            }),
+            responses: {
+                200: {
+                    description: "Webhook processed successfully",
+                    schema: z.object({
+                        message: z.string(),
+                    }),
+                },
+                403: {
+                    description: "Invalid signature",
+                    schema: z.object({
+                        message: z.string(),
+                    }),
+                },
+                404: {
+                    description: "Order not found",
+                    schema: z.object({
+                        message: z.string(),
+                    }),
+                },
+                500: {
+                    description: "Internal server error",
+                    schema: z.object({
+                        message: z.string(),
+                    }),
+                },
+            },
+        }
+    },
     POST: async (req, res): Promise<Response> => {
         try {
             const {

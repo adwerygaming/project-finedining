@@ -28,6 +28,56 @@ const reservationSchema = z.object({
 });
 
 export default {
+    openapi: {
+        POST: {
+            summary: "Create a new reservation",
+            description: "Creates a new reservation with the provided details.",
+            auth: "session",
+            requestBody: reservationSchema,
+            responses: {
+                201: {
+                    description: "Reservation created successfully",
+                    schema: z.object({
+                        message: z.string(),
+                        data: z.object({
+                            reservation: convertedReservationSchema,
+                            kodeBooking: convertedReservationSchema.shape.kode_booking,
+                            totalPaket: convertedReservationSchema.shape.jml_tamu,
+                            dpAmount: convertedPaymentSchema.shape.jml_bayar,
+                            metodePembayaran: convertedPaymentSchema.shape.metode,
+                            qrCodeUrl: convertedPaymentSchema.shape.qr_code_url,
+                        })
+                    })
+                },
+                401: {
+                    description: "Unauthorized",
+                    schema: z.object({
+                        message: z.string(),
+                    }),
+                },
+                403: {
+                    description: "Forbidden",
+                    schema: z.object({
+                        message: z.string(),
+                    }),
+                },
+                400: {
+                    description: "Validation failed",
+                    schema: z.object({
+                        message: z.string(),
+                        errors: z.record(z.string(), z.unknown()),
+                    }),
+                },
+                500: {
+                    description: "Internal server error",
+                    schema: z.object({
+                        message: z.string(),
+                        error: z.unknown(),
+                    }),
+                },
+            },
+        },
+    },
     POST: async (req, res): Promise<Response> => {
         const session = await auth.api.getSession({
             headers: fromNodeHeaders(req.headers),
@@ -127,7 +177,7 @@ export default {
                     totalPrice: `${dpAmount}`,
                     paymentType: "dp",
                     qrCodeUrl,
-                })
+                });
             } catch (e) {
                 console.log(`[${tags.Error}] Error creating payment record:`, e);
                 return res.status(500).json({ message: "Something went wrong while creating the payment", error: e });
