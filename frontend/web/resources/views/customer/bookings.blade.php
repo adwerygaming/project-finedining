@@ -16,14 +16,7 @@
 
         @if (count($bookings) === 0)
             <div class="alert grid justify-items-center gap-2 rounded-lg border border-dashed border-control bg-base-100 px-5 py-7 text-center">
-                <span
-                    aria-hidden="true"
-                    class="grid size-9 place-items-center rounded-full bg-base-200 text-lg font-bold text-primary"
-                >
-                    –
-                </span>
-                <h3 class="font-extrabold">Belum ada reservasi tersimpan</h3>
-                <p class="text-muted">Ajukan reservasi untuk memantau statusnya di sini.</p>
+                <h3 class="font-extrabold">Belum ada reservasi</h3>
                 <a
                     href="{{ route('customer.reserve') }}"
                     class="btn btn-primary min-h-11 rounded-md px-5 py-2 text-sm font-bold"
