@@ -393,10 +393,10 @@ const ReservationService = {
                     .set({ status: "cancelled" })
                     .where(eq(ordersSchema.id_order, preOrderId));
 
-                // Mark only unpaid pending DP records as refunded; paid DP stays paid (non-refundable).
+                // Mark only unpaid pending DP records as refunded and clear QR; paid DP stays paid (non-refundable).
                 await tx
                     .update(paymentsSchema)
-                    .set({ status_bayar: "refunded" })
+                    .set({ status_bayar: "refunded", qr_code_url: null })
                     .where(
                         and(
                             eq(paymentsSchema.id_order, preOrderId),

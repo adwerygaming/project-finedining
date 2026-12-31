@@ -332,6 +332,12 @@ class CustomerController extends Controller
             default => ['-', 'badge-neutral bg-stone-100 text-muted'],
         };
 
+        $rawQrCodeUrl = $dpPayment['qr_code_url'] ?? null;
+        $trimmedQrCodeUrl = is_string($rawQrCodeUrl) ? trim($rawQrCodeUrl) : '';
+        $qrCodeUrl = $trimmedQrCodeUrl !== '' && preg_match('#^https?://#i', $trimmedQrCodeUrl) === 1
+            ? $trimmedQrCodeUrl
+            : null;
+
         return [
             'id' => (string) ($row['kode_booking'] ?? $row['id_reservasi'] ?? ''),
             'dateLabel' => $dateLabel,
@@ -355,6 +361,7 @@ class CustomerController extends Controller
             'paymentMethodLabel' => $paymentMethodLabel,
             'paymentStatusLabel' => $paymentStatusLabel,
             'paymentStatusTone' => $paymentStatusTone,
+            'qrCodeUrl' => $qrCodeUrl,
         ];
     }
 }

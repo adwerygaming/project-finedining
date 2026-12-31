@@ -250,6 +250,35 @@
                                 </dd>
                             </div>
                         </dl>
+                        @if (!empty($booking['qrCodeUrl']))
+                            <div
+                                class="flex flex-col items-center justify-center rounded-lg border border-base-300 bg-base-200 p-5 text-center"
+                                data-booking-qr
+                            >
+                                <p class="flex items-center gap-1.5 text-xs font-extrabold tracking-widest text-primary uppercase">
+                                    <x-lucide-qr-code class="h-4 w-4 shrink-0" aria-hidden="true" />
+                                    <span>Kode QR Pembayaran Uang Muka</span>
+                                </p>
+                                <img
+                                    src="{{ $booking['qrCodeUrl'] }}"
+                                    alt="Kode QR Pembayaran Uang Muka {{ $booking['id'] }}"
+                                    loading="lazy"
+                                    class="mt-3 h-56 w-56 rounded-md border border-base-300 bg-white object-contain p-2"
+                                />
+                                <p class="mt-3 max-w-md text-xs text-muted">
+                                    Pindai kode QR di atas melalui aplikasi dompet digital atau perbankan seluler Anda untuk menyelesaikan pembayaran uang muka.
+                                </p>
+                                <a
+                                    href="{{ $booking['qrCodeUrl'] }}"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="btn btn-outline btn-primary mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-md bg-base-100 px-4 py-2 text-xs font-bold print:hidden"
+                                >
+                                    <span>Buka Tautan QR</span>
+                                    <x-lucide-external-link class="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                                </a>
+                            </div>
+                        @endif
                     </section>
                 </div>
 

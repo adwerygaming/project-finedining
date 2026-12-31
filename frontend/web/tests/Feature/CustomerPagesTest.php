@@ -449,4 +449,99 @@ class CustomerPagesTest extends TestCase
         $response->assertSee('Meja 12 · 4 tamu');
         $response->assertSee('Dikonfirmasi');
     }
+
+    public function test_booking_detail_shows_qr_code_when_qr_code_url_is_not_null(): void
+    {
+        config(['services.backend.url' => 'http://backend.test']);
+        $qrUrl = 'https://api.sandbox.midtrans.com/v2/qris/test-123/qr-code';
+
+        Http::fake([
+            'http://backend.test/api/auth/get-session' => Http::response([
+                'session' => ['id' => 'sess-1'],
+                'user' => ['id' => 'user-1', 'name' => 'Budi', 'email' => 'budi@example.com'],
+            ], 200),
+            'http://backend.test/api/reservations/BK-20261219-0001' => Http::response([
+                'data' => [
+                    'id_reservasi' => 42,
+                    'kode_booking' => 'BK-20261219-0001',
+                    'tgl_jam' => '2026-12-25T12:00:00.000Z',
+                    'jml_tamu' => 4,
+                    'status' => 'pending',
+                    'user_id' => 'user-1',
+                    'id_meja' => 12,
+                    'preOrder' => [
+                        'no_order' => 'ODR-20261219-0001',
+                        'total_harga' => '1800000.00',
+                        'payments' => [
+                            [
+                                'jenis_bayar' => 'dp',
+                                'metode' => 'qris',
+                                'status_bayar' => 'pending',
+                                'jml_bayar' => '900000.00',
+                                'qr_code_url' => $qrUrl,
+                            ],
+                        ],
+                        'orderItems' => [],
+                    ],
+                ],
+            ], 200),
+        ]);
+
+        $response = $this->withSession([
+            'auth_cookie' => 'better-auth.session_token=abc123',
+            'auth_user' => ['id' => 'user-1', 'name' => 'Budi', 'email' => 'budi@example.com'],
+        ])->get('/customer/bookings/BK-20261219-0001');
+
+        $response->assertOk();
+        $response->assertSee('data-booking-qr', false);
+        $response->assertSee('Kode QR Pembayaran Uang Muka');
+        $response->assertSee('src="' . $qrUrl . '"', false);
+        $response->assertSee('href="' . $qrUrl . '"', false);
+    }
+
+    public function test_booking_detail_hides_qr_code_when_qr_code_url_is_null(): void
+    {
+        config(['services.backend.url' => 'http://backend.test']);
+
+        Http::fake([
+            'http://backend.test/api/auth/get-session' => Http::response([
+                'session' => ['id' => 'sess-1'],
+                'user' => ['id' => 'user-1', 'name' => 'Budi', 'email' => 'budi@example.com'],
+            ], 200),
+            'http://backend.test/api/reservations/BK-20261219-0002' => Http::response([
+                'data' => [
+                    'id_reservasi' => 43,
+                    'kode_booking' => 'BK-20261219-0002',
+                    'tgl_jam' => '2026-12-25T12:00:00.000Z',
+                    'jml_tamu' => 2,
+                    'status' => 'confirmed',
+                    'user_id' => 'user-1',
+                    'id_meja' => 12,
+                    'preOrder' => [
+                        'no_order' => 'ODR-20261219-0002',
+                        'total_harga' => '900000.00',
+                        'payments' => [
+                            [
+                                'jenis_bayar' => 'dp',
+                                'metode' => 'qris',
+                                'status_bayar' => 'paid',
+                                'jml_bayar' => '450000.00',
+                                'qr_code_url' => null,
+                            ],
+                        ],
+                        'orderItems' => [],
+                    ],
+                ],
+            ], 200),
+        ]);
+
+        $response = $this->withSession([
+            'auth_cookie' => 'better-auth.session_token=abc123',
+            'auth_user' => ['id' => 'user-1', 'name' => 'Budi', 'email' => 'budi@example.com'],
+        ])->get('/customer/bookings/BK-20261219-0002');
+
+        $response->assertOk();
+        $response->assertDontSee('data-booking-qr', false);
+        $response->assertDontSee('Kode QR Pembayaran Uang Muka');
+    }
 }

@@ -1081,6 +1081,7 @@ function initBookingCancel(showToast) {
                 if (statusText) {
                     statusText.textContent = 'Dibatalkan';
                 }
+                card.querySelector('[data-booking-qr]')?.remove();
                 const footer = card.querySelector('[data-booking-footer]');
                 if (footer) {
                     footer.remove();
