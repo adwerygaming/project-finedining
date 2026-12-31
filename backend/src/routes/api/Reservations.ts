@@ -1,3 +1,4 @@
+import { config } from "@/Config";
 import { categoriesSchema, paymentsSchema, reservationsSchema } from "@/database/schema/fancy";
 import { FinediningService } from "@/finedining/FinediningService";
 import { auth } from "@/lib/Auth";
@@ -59,6 +60,12 @@ export default {
         const data = skena.data;
 
         try {
+            // validate reservation time
+            const parsedTime = moment(`${data.jam}`, "HH:mm");
+            if (parsedTime.isBefore(config.openingHour) || parsedTime.isAfter(config.closingHour)) {
+                return res.status(400).json({ message: `Reservation time must be between ${config.openingHour.format("HH:mm")} and ${config.closingHour.format("HH:mm")}` });
+            }
+
             // category
             const category = await FinediningService.category.getById(data.idKategori);
             if (!category) {
