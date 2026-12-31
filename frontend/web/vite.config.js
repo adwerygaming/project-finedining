@@ -12,6 +12,6 @@ export default defineConfig({
     ],
     server: {
         host: true,
-        hmr: { host: "10.230.0.73" },
+        hmr: { host: "https://fancydining.masdepan.my.id" },
     },
 });
