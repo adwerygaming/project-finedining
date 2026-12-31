@@ -7,7 +7,7 @@ import { sendMailSafe } from "@/lib/Mail";
 import tags from "@/utils/Tags";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { admin, jwt } from "better-auth/plugins";
+import { admin, jwt, openAPI } from "better-auth/plugins";
 import { ac, adminRole, cashierRole, customerRole, kitchenRole } from './Roles';
 
 const BETTER_AUTH_BASE_URL = process.env.BETTER_AUTH_BASE_URL;
@@ -37,6 +37,9 @@ export const auth = betterAuth({
     trustedOrigins: config.allowedOrigins,
     plugins: [
         jwt(),
+        openAPI({
+            disableDefaultReference: true,
+        }),
         admin({
             defaultRole: "customer",
             ac,

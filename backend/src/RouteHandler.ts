@@ -165,6 +165,10 @@ export class RouteHandler {
         this.router = router;
     }
 
+    public getRoutes(): ReadonlyMap<string, RouteLayout> {
+        return this.routes;
+    }
+
     /**
      * Mounts the internal Express router onto the Express application.
      * This method can be called if using direct Express registration instead of `handleRoute`.

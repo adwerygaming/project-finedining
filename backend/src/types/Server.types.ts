@@ -3,13 +3,26 @@ import { z } from 'zod';
 
 export type RouteMethod = 'GET' | 'POST' | 'PUT' | 'DELETE';
 
+export interface MethodOpenApi {
+  summary?: string;
+  description?: string;
+  tags?: string[];
+  /** 'session' adds cookieAuth + bearerAuth security; 'none' marks the endpoint public */
+  auth?: 'session' | 'none';
+  requestBody?: z.ZodType;
+  query?: z.ZodType;
+  params?: Record<string, { description?: string; example?: string }>;
+  responses?: Record<number, { description: string; schema?: z.ZodType }>;
+}
+
 export interface RouteLayout {
   requiresAuth?: boolean;
+  openapi?: Partial<Record<RouteMethod, MethodOpenApi>>;
   GET?: (req: Request, res: Response) => Promise<Response>;
   POST?: (req: Request, res: Response) => Promise<Response>;
   PUT?: (req: Request, res: Response) => Promise<Response>;
   DELETE?: (req: Request, res: Response) => Promise<Response>;
-};
+}
 
 export const ErrorCode = z.enum([
   "UNAUTHORIZED",
