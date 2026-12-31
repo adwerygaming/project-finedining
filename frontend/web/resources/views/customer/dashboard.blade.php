@@ -133,7 +133,7 @@
                                     {{ $booking['canCancel'] ? 'Batalkan sebelum ' . $booking['deadlineLabel'] . '.' : 'Batas waktu pembatalan telah lewat.' }}
                                 </p>
                                 @if ($booking['canCancel'])
-                                    <div class="mt-3 flex flex-wrap gap-2 print:hidden" data-booking-actions>
+                                    {{-- <div class="mt-3 flex flex-wrap gap-2 print:hidden" data-booking-actions>
                                         <button
                                             type="button"
                                             data-cancel-start="{{ $booking['id'] }}"
@@ -157,7 +157,7 @@
                                                 Pertahankan Reservasi
                                             </button>
                                         </div>
-                                    </div>
+                                    </div> --}}
                                 @endif
                             @endif
                         </div>
