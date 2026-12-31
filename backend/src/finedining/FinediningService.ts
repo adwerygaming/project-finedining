@@ -216,10 +216,11 @@ const PaymentService = {
 
     async updateByOrderId(orderId: number, data: Partial<Payments>): Promise<Payments | null> {
         const updatedPayment = await db.transaction(async (tx) => {
-            if (data.status_bayar === "paid") {
+            if (data.status_bayar === "paid" || data.status_bayar === "failed" || data.status_bayar === "refunded") {
+                // clear qr in status paid 
                 data.qr_code_url = null;
             }
-            
+
             await tx
                 .update(paymentsSchema)
                 .set({ ...data })
