@@ -1,6 +1,9 @@
 /**
  * PM2 configuration file
- * Use 'pm2 start ecosystem.config.cjs' to start the application
+ * First start / after config changes:
+ *   pm2 delete ecosystem.config.cjs ; pm2 start ecosystem.config.cjs && pm2 save
+ * Routine code deploy restart (rebuilds Vite assets & Laravel caches):
+ *   pm2 restart "Finedining Web [Eco]"
  * FOR PRODUCTION USE
  */
 
@@ -41,8 +44,8 @@ module.exports = {
     {
       name: "Finedining Web [Eco]",
       cwd: "/root/project-finedining/frontend/web",
-      script: "/usr/bin/composer",
-      args: "run prod",
+      script: "/bin/bash",
+      args: "scripts/start-prod.sh",
       interpreter: "none",
 
       exec_mode: "fork",
@@ -50,6 +53,8 @@ module.exports = {
 
       watch: false,
       autorestart: true,
+      treekill: true,
+      kill_timeout: 5000,
 
       min_uptime: "60s",
       max_restarts: 10,
@@ -60,8 +65,8 @@ module.exports = {
         APP_DEBUG: "false",
         APP_LOCALE: "id",
         APP_URL: "https://fancydining.masdepan.my.id",
+        WEB_PORT: "8000",
         PHP_CLI_SERVER_WORKERS: "4",
-        COMPOSER_ALLOW_SUPERUSER: "1",
       },
 
       merge_logs: true,
