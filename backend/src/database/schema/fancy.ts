@@ -90,7 +90,7 @@ export const paymentsSchema = mysqlTable("payments", {
   id_bayar: int("id_bayar").autoincrement().primaryKey(),
   status_bayar: paymentStatusesEnum.notNull().default("pending"),
   jenis_bayar: paymentTypesEnum.notNull().default("dp"),
-  qr_code_url: text("qr_code_url").notNull(),
+  qr_code_url: text("qr_code_url"),
   metode: paymentMethodsEnum.notNull(),
   jml_bayar: decimal("jml_bayar", { precision: 12, scale: 2 }).notNull(),
   timestamp_bayar: timestamp("timestamp_bayar"),
