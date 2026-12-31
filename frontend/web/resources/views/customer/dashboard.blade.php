@@ -129,9 +129,9 @@
                             <p class="mt-1 break-all text-muted">{{ $booking['id'] }}</p>
 
                             @if (in_array($booking['status'], ['Pending', 'Confirmed'], true))
-                                <p class="mt-3 text-muted" data-booking-deadline>
+                                {{-- <p class="mt-3 text-muted" data-booking-deadline>
                                     {{ $booking['canCancel'] ? 'Batalkan sebelum ' . $booking['deadlineLabel'] . '.' : 'Batas waktu pembatalan telah lewat.' }}
-                                </p>
+                                </p> --}}
                                 @if ($booking['canCancel'])
                                     {{-- <div class="mt-3 flex flex-wrap gap-2 print:hidden" data-booking-actions>
                                         <button
