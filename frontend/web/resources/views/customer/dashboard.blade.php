@@ -90,9 +90,6 @@
                         >
                             Reservasi Saya
                         </h2>
-                        <span class="badge badge-md bg-accent px-3 py-2 font-extrabold text-primary">
-                            {{ $activeCount }} Aktif
-                        </span>
                     </div>
                 </div>
                 @if (count($bookings) > 0)
