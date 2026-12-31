@@ -14,7 +14,7 @@
             'Deposit',
             'Data Reservasi',
         ];
-        $timeSlots = ['11:00', '11:30', '12:00', '12:30', '13:00', '13:30', '17:00', '17:30', '18:00', '18:30', '19:00', '19:30', '20:00'];
+        $timeSlots = $timeSlots ?? \App\Support\MockRestaurantData::timeSlots();
         $paymentMethods = [
             [
                 'id' => 'qris',
@@ -51,6 +51,9 @@
         data-check-availability-url="{{ route('customer.reserve.check-availability', [], false) }}"
         data-tables-url="{{ route('customer.reserve.tables', [], false) }}"
         data-create-reservation-url="{{ route('customer.reserve.store', [], false) }}"
+        data-booking-detail-url-template="{{ route('customer.bookings.show', ['code' => '__CODE__'], false) }}"
+        data-opens-at="{{ $settings['opensAt'] }}"
+        data-closes-at="{{ $settings['closesAt'] }}"
         data-area-labels='@json($areaLabels)'
     >
         <header class="mb-7 print:hidden">
@@ -157,7 +160,7 @@
         <div data-wizard-panel="1" class="card hidden min-w-0 rounded-lg border border-base-300 bg-base-100 p-5 sm:p-6">
             <h2 class="text-section font-extrabold">Jadwal Kedatangan</h2>
             <p class="mt-2 text-muted">
-                Jam layanan {{ $settings['opensAt'] }}–{{ $settings['closesAt'] }} WIB ({{ $settings['timeZone'] }}).
+                Jam Layanan: {{ $settings['opensAt'] }}–{{ $settings['closesAt'] }} WIB.
             </p>
             <div class="mt-5 grid gap-4 sm:grid-cols-2">
                 <div class="grid min-w-0 gap-1.5">
@@ -178,7 +181,7 @@
 
                 <div class="grid min-w-0 gap-1.5">
                     <label class="font-bold" for="wizard-time">
-                        Jam <span class="text-error" aria-hidden="true">*</span>
+                        Jam (WIB) <span class="text-error" aria-hidden="true">*</span>
                     </label>
                     <select
                         id="wizard-time"
@@ -187,7 +190,7 @@
                         required
                     >
                         @foreach ($timeSlots as $slot)
-                            <option value="{{ $slot }}" @selected($slot === '19:00')>{{ $slot }}</option>
+                            <option value="{{ $slot }}" @selected($slot === '19:00')>{{ $slot }} WIB</option>
                         @endforeach
                     </select>
                     <p id="error-wizard-time" data-field-error="wizard-time" class="hidden text-xs font-semibold text-error"></p>
@@ -634,10 +637,17 @@
                     Cetak Bukti Reservasi
                 </button>
                 <a
+                    id="wizard-detail-link"
                     href="{{ route('customer.bookings') }}"
                     class="btn btn-primary min-h-11 rounded-md px-5 py-2 text-sm font-bold"
                 >
-                    Lihat Reservasi Saya →
+                    Lihat Detail Reservasi →
+                </a>
+                <a
+                    href="{{ route('customer.bookings') }}"
+                    class="btn btn-outline btn-primary min-h-11 rounded-md bg-base-100 px-5 py-2 text-sm font-bold"
+                >
+                    Semua Reservasi
                 </a>
             </div>
         </div>

@@ -30,8 +30,16 @@ export default {
             return res.status(400).json({ message: "Missing booking code" });
         }
 
-        const miayam = await FinediningService.reservation.getByBookingId(code);
+        const reservation = await FinediningService.reservation.getByBookingId(code);
+        if (!reservation) {
+            return res.status(404).json({ message: "Reservation not found" });
+        }
 
-        return res.json({ data: miayam });
+        const role = session.user.role ?? "customer";
+        if (role === "customer" && reservation.user_id !== session.user.id) {
+            return res.status(403).json({ message: "Forbidden" });
+        }
+
+        return res.json({ data: reservation });
     }
 } satisfies RouteLayout;

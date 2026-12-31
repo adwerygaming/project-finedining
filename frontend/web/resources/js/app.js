@@ -196,6 +196,10 @@ function initReservationWizard(showToast) {
     const checkAvailabilityUrl = wizard.dataset.checkAvailabilityUrl ?? '';
     const tablesUrl = wizard.dataset.tablesUrl ?? '';
     const createReservationUrl = wizard.dataset.createReservationUrl ?? '';
+    const bookingDetailUrlTemplate = wizard.dataset.bookingDetailUrlTemplate ?? '';
+    const opensAt = wizard.dataset.opensAt || '11:00';
+    const closesAt = wizard.dataset.closesAt || '22:00';
+    const detailLinkEl = document.getElementById('wizard-detail-link');
     const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? '';
     let areaLabels = {};
     try {
@@ -288,6 +292,8 @@ function initReservationWizard(showToast) {
 
         if (!timeVal) {
             valid = setFieldError(timeInput, 'wizard-time', 'Jam kedatangan wajib dipilih.') && valid;
+        } else if (timeVal < opensAt || timeVal > closesAt) {
+            valid = setFieldError(timeInput, 'wizard-time', `Jam kedatangan harus berada dalam Jam Layanan ${opensAt}–${closesAt} WIB.`) && valid;
         } else {
             setFieldError(timeInput, 'wizard-time', '');
         }
@@ -501,7 +507,7 @@ function initReservationWizard(showToast) {
         const code = serverData?.kodeBooking ?? serverData?.reservation?.kode_booking ?? null;
         const reservationStatus = serverData?.reservation?.status ?? null;
         const formattedDate = formatIndonesianDate(dateInput?.value ?? '');
-        const scheduleText = timeInput?.value ? `${formattedDate} pukul ${timeInput.value}` : formattedDate;
+        const scheduleText = timeInput?.value ? `${formattedDate} pukul ${timeInput.value} WIB` : formattedDate;
 
         const itemsMarkup = themeItems.length
             ? `<ul class="space-y-1">${themeItems
@@ -977,14 +983,31 @@ function initReservationWizard(showToast) {
         });
     }
 
+    const buildBarcodeCardMarkup = (code, barcodeSvg) => {
+        const svg = String(barcodeSvg ?? '').trim();
+        if (!svg) return '';
+        return `
+            <div class="flex flex-col items-center rounded-lg border border-base-300 bg-white px-5 py-5 text-center">
+                <p class="text-xs font-extrabold tracking-widest text-primary uppercase">Barcode Kode Reservasi</p>
+                <div class="mt-3 w-full max-w-md overflow-x-auto rounded bg-white px-6 py-3 [&_svg]:mx-auto [&_svg]:block [&_svg]:h-auto [&_svg]:max-w-full" role="img" aria-label="Barcode kode reservasi ${escapeHtml(code)}">${svg}</div>
+                <p class="mt-2 font-mono text-base font-extrabold tracking-[0.2em] text-base-content">${escapeHtml(code)}</p>
+                <p class="mt-1.5 max-w-md text-xs text-muted">Tunjukkan barcode ini kepada tim penyambutan kami saat kedatangan untuk pemindaian cepat.</p>
+            </div>`;
+    };
+
     const confirmPaidBtn = wizard.querySelector('[data-wizard-confirm-paid]');
     if (confirmPaidBtn) {
         confirmPaidBtn.addEventListener('click', () => {
+            const code = createdReservation?.kodeBooking ?? createdReservation?.reservation?.kode_booking ?? '';
             if (ticketList) {
-                ticketList.innerHTML = buildDetailsMarkup(collectEntries(createdReservation));
+                ticketList.innerHTML =
+                    buildBarcodeCardMarkup(code, createdReservation?.barcodeSvg) +
+                    buildDetailsMarkup(collectEntries(createdReservation));
+            }
+            if (detailLinkEl && code && bookingDetailUrlTemplate) {
+                detailLinkEl.href = bookingDetailUrlTemplate.replace('__CODE__', encodeURIComponent(code));
             }
             goToStep(WIZARD_STEP.RECEIPT);
-            const code = createdReservation?.kodeBooking ?? createdReservation?.reservation?.kode_booking ?? '';
             showToast(code ? `Pembayaran uang muka dikonfirmasi. Bukti reservasi ${code} siap dicetak.` : 'Bukti reservasi Anda siap dicetak.');
         });
     }

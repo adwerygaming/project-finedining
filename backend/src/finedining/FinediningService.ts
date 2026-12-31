@@ -52,10 +52,29 @@ interface CreatePaymentProp {
     qrCodeUrl: Payments["qr_code_url"];
 }
 
+interface OrderItemWithMenuAndCategory {
+    id_order: number;
+    id_menu: number;
+    qty: number;
+    subtotal: string;
+    menu: (Menus & { category: Categories | null }) | null;
+}
+
+interface PreOrderWithDetails extends Orders {
+    payments: Payments[];
+    orderItems: OrderItemWithMenuAndCategory[];
+}
+
 interface GetReservationDetailsByIdResult extends Reservations {
     user: User | null;
     table: Tables | null;
     preOrder: Orders | null;
+}
+
+interface GetReservationWithFullDetailsResult extends Reservations {
+    user?: User | null;
+    table: Tables | null;
+    preOrder: PreOrderWithDetails | null;
 }
 
 interface CreatePreOrderProp {
@@ -225,28 +244,62 @@ const ReservationService = {
         return created;
     },
 
-    async getUserReservations(userId: string): Promise<Reservations[]> {
-        const data = await db
-            .select()
-            .from(reservationsSchema)
-            .where(eq(reservationsSchema.user_id, userId))
-            .orderBy(desc(reservationsSchema.kode_booking));
+    async getUserReservations(userId: string): Promise<GetReservationWithFullDetailsResult[]> {
+        const data = await db.query.reservationsSchema.findMany({
+            where: {
+                user_id: userId,
+            },
+            orderBy: {
+                kode_booking: "desc",
+            },
+            with: {
+                table: true,
+                preOrder: {
+                    with: {
+                        payments: true,
+                        orderItems: {
+                            with: {
+                                menu: {
+                                    with: {
+                                        category: true,
+                                    },
+                                },
+                            },
+                        },
+                    },
+                },
+            },
+        });
 
         return data;
     },
 
-    async getByBookingId(bookingId: string): Promise<Reservations | null> {
-        const [reservation] = await db
-            .select()
-            .from(reservationsSchema)
-            .where(eq(reservationsSchema.kode_booking, bookingId))
-            .limit(1);
+    async getByBookingId(bookingId: string): Promise<GetReservationWithFullDetailsResult | null> {
+        const reservation = await db.query.reservationsSchema.findFirst({
+            where: {
+                kode_booking: bookingId,
+            },
+            with: {
+                user: true,
+                table: true,
+                preOrder: {
+                    with: {
+                        payments: true,
+                        orderItems: {
+                            with: {
+                                menu: {
+                                    with: {
+                                        category: true,
+                                    },
+                                },
+                            },
+                        },
+                    },
+                },
+            },
+        });
 
-        if (!reservation) {
-            return null;
-        }
-
-        return reservation;
+        return reservation || null;
     },
 
     async getWithDetailsById(reservationId: number): Promise<GetReservationDetailsByIdResult | null> {

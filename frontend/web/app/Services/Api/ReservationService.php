@@ -102,6 +102,28 @@ class ReservationService {
         }
     }
 
+    public function getReservationByCode(string $cookie, string $code): ?array {
+        if ($cookie === '' || trim($code) === '') {
+            return null;
+        }
+
+        try {
+            $res = Http::acceptJson()
+                ->withHeaders(['Cookie' => $cookie])
+                ->get($this->backendUrl('/api/reservations/' . rawurlencode($code)));
+
+            if ($res->failed()) {
+                return null;
+            }
+
+            $data = $res->json('data');
+
+            return is_array($data) ? $data : null;
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
     /**
      * Create a reservation and charge DP via backend POST /api/reservations.
      *

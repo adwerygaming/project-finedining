@@ -31,6 +31,29 @@ class MockRestaurantData
     }
 
     /**
+     * Generate continuous booking time slots covering operational hours (opensAt..closesAt).
+     *
+     * @return array<int, string>
+     */
+    public static function timeSlots(int $intervalMinutes = 30): array
+    {
+        $settings = self::settings();
+        [$openHour, $openMin] = array_map('intval', explode(':', $settings['opensAt']));
+        [$closeHour, $closeMin] = array_map('intval', explode(':', $settings['closesAt']));
+
+        $current = ($openHour * 60) + $openMin;
+        $end = ($closeHour * 60) + $closeMin;
+        $slots = [];
+
+        while ($current <= $end) {
+            $slots[] = sprintf('%02d:%02d', intdiv($current, 60), $current % 60);
+            $current += $intervalMinutes;
+        }
+
+        return $slots;
+    }
+
+    /**
      * @return array<int, array{id: string, area: string, capacity: int, maintenance: bool}>
      */
     public static function tables(): array
