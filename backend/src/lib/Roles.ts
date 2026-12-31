@@ -1,7 +1,7 @@
 import { createAccessControl } from "better-auth/plugins";
 
 const statement = {
-    reservation: ["read", "create", "update", "delete"],
+    reservation: ["read", "create", "update", "delete", "cancel"],
     order: ["read", "create", "update", "delete"],
     payment: ["read", "create", "update", "delete"],
     menu: ["read", "create", "update", "delete"],
@@ -16,7 +16,7 @@ const statement = {
 export const ac = createAccessControl(statement);
 
 export const customerRole = ac.newRole({
-    reservation: ["read", "create"],
+    reservation: ["read", "create", "cancel"],
     order: ["read", "create"],
     payment: ["read", "create"],
     tables: ["read"],
@@ -26,7 +26,7 @@ export const customerRole = ac.newRole({
 });
 
 export const cashierRole = ac.newRole({
-    reservation: ["read", "create", "update"],
+    reservation: ["read", "create", "update", "cancel"],
     tables: ["read"],
     order: ["read", "create", "update"],
     payment: ["read", "create", "update"]

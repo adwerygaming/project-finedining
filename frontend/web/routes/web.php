@@ -32,6 +32,7 @@ Route::prefix('customer')
         ->name('reserve.tables');
     Route::get('/bookings', [CustomerController::class, 'bookings'])->name('bookings');
     Route::get('/bookings/{code}', [CustomerController::class, 'bookingDetail'])->name('bookings.show');
+    Route::post('/bookings/{code}/cancel', [ReservationController::class, 'cancel'])->name('bookings.cancel');
 });
 
 // Existing Auth Routes (Untouched)

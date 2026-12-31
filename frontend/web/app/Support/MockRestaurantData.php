@@ -130,7 +130,7 @@ class MockRestaurantData
             ],
             [
                 'question' => 'Kapan batas waktu pembatalan reservasi?',
-                'answer' => "Pembatalan dapat dilakukan hingga {$settings['cancellationMinutes']} menit sebelum jadwal kedatangan. {$settings['cancellationPolicy']}",
+                'answer' => "Pembatalan dapat dilakukan hingga {$settings['cancellationMinutes']} menit sebelum jadwal kedatangan. {$settings['cancellationPolicy']} Uang muka (DP) yang telah dibayarkan tidak dapat dikembalikan.",
             ],
             [
                 'question' => 'Bagaimana ketentuan uang muka (DP) dan permintaan khusus?',

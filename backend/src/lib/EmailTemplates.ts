@@ -313,3 +313,37 @@ export function buildPaymentSuccessEmail(params: {
         `,
     });
 }
+
+export function buildReservationCancelledEmail(params: {
+    name: string;
+    kodeBooking: string;
+    tglJam: Date | string;
+    jmlTamu: number;
+    tableLabel: string;
+    dpPaid: boolean;
+}): string {
+    const tableHtml = renderSummaryRows([
+        ["Kode Reservasi", params.kodeBooking, true],
+        ["Status Reservasi", "Dibatalkan", true],
+        ["Jadwal Semula", formatSchedule(params.tglJam)],
+        ["Jumlah Tamu", `${params.jmlTamu} orang`],
+        ["Meja", params.tableLabel],
+    ]);
+
+    const dpPolicyNote = params.dpPaid
+        ? `<p style="margin:14px 0 0 0;font-family:${FONT_STACK};font-size:13px;line-height:1.6;color:${COLORS.muted};">
+            Sesuai kebijakan reservasi Restoran Ruang Rasa, uang muka (DP) yang telah dibayarkan tidak dapat dikembalikan secara otomatis.
+           </p>`
+        : `<p style="margin:14px 0 0 0;font-family:${FONT_STACK};font-size:13px;line-height:1.6;color:${COLORS.muted};">
+            Tagihan uang muka yang belum dibayarkan telah dibatalkan secara otomatis.
+           </p>`;
+
+    return renderEmailLayout({
+        preheader: `Reservasi ${params.kodeBooking} telah dibatalkan.`,
+        eyebrow: "Pembatalan Reservasi",
+        title: "Reservasi Anda Telah Dibatalkan",
+        greeting: `Halo, ${params.name},`,
+        intro: "Permintaan pembatalan reservasi Anda di Restoran Ruang Rasa telah kami proses. Berikut ringkasan reservasi yang dibatalkan:",
+        bodyHtml: `${tableHtml}${dpPolicyNote}`,
+    });
+}

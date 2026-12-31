@@ -85,7 +85,7 @@
                             </div>
                             <div class="min-w-0 rounded-md bg-base-200 p-3">
                                 <dt class="text-xs font-bold text-muted">Status Reservasi</dt>
-                                <dd class="mt-1 font-semibold break-words">
+                                <dd class="mt-1 font-semibold break-words" data-booking-status-text>
                                     {{ \App\Support\MockRestaurantData::statusLabel($booking['status']) }}
                                 </dd>
                             </div>
@@ -254,7 +254,7 @@
                 </div>
 
                 @if (in_array($booking['status'], ['Pending', 'Confirmed'], true))
-                    <div class="mt-6 border-t border-base-300 pt-5 print:hidden">
+                    <div class="mt-6 border-t border-base-300 pt-5 print:hidden" data-booking-footer>
                         <p class="text-sm text-muted" data-booking-deadline>
                             {{ $booking['canCancel'] ? 'Batalkan sebelum ' . $booking['deadlineLabel'] . '.' : 'Batas waktu pembatalan telah lewat.' }}
                         </p>
@@ -267,21 +267,27 @@
                                 >
                                     Batalkan Reservasi
                                 </button>
-                                <div class="hidden flex-wrap gap-2" data-cancel-confirm="{{ $booking['id'] }}">
-                                    <button
-                                        type="button"
-                                        data-cancel-submit="{{ $booking['id'] }}"
-                                        class="btn btn-primary min-h-11 rounded-md px-4 py-2 text-sm font-bold"
-                                    >
-                                        Konfirmasi Pembatalan
-                                    </button>
-                                    <button
-                                        type="button"
-                                        data-cancel-abort="{{ $booking['id'] }}"
-                                        class="btn btn-outline btn-primary min-h-11 rounded-md bg-base-100 px-4 py-2 text-sm font-bold"
-                                    >
-                                        Pertahankan Reservasi
-                                    </button>
+                                <div class="hidden flex-col gap-2" data-cancel-confirm="{{ $booking['id'] }}">
+                                    <p class="text-xs font-medium text-muted">
+                                        Uang muka (DP) yang telah dibayarkan tidak dapat dikembalikan.
+                                    </p>
+                                    <div class="flex flex-wrap gap-2">
+                                        <button
+                                            type="button"
+                                            data-cancel-submit="{{ $booking['id'] }}"
+                                            data-cancel-url="{{ route('customer.bookings.cancel', ['code' => $booking['id']], false) }}"
+                                            class="btn btn-primary min-h-11 rounded-md px-4 py-2 text-sm font-bold"
+                                        >
+                                            Konfirmasi Pembatalan
+                                        </button>
+                                        <button
+                                            type="button"
+                                            data-cancel-abort="{{ $booking['id'] }}"
+                                            class="btn btn-outline btn-primary min-h-11 rounded-md bg-base-100 px-4 py-2 text-sm font-bold"
+                                        >
+                                            Pertahankan Reservasi
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
                         @endif

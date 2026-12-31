@@ -118,4 +118,20 @@ class ReservationController extends Controller
             'data' => $this->reservationService->getThemes($cookie),
         ];
     }
+
+    public function cancel(Request $request, string $code): JsonResponse {
+        $cookie = (string) $request->session()->get('auth_cookie', '');
+        $result = $this->reservationService->cancelReservation($cookie, $code);
+
+        if (! $result['ok']) {
+            return response()->json([
+                'message' => $result['message'],
+            ], $result['status'] >= 400 ? $result['status'] : 422);
+        }
+
+        return response()->json([
+            'message' => $result['message'],
+            'data' => $result['data'],
+        ], 200);
+    }
 }

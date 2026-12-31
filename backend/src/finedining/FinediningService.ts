@@ -1,10 +1,10 @@
 import { db } from "@/database/Index";
-import { categoriesSchema, ordersSchema, paymentsSchema, reservationsSchema, tablesSchema } from "@/database/schema/fancy";
+import { auditLogsSchema, categoriesSchema, ordersSchema, paymentsSchema, reservationsSchema, tablesSchema } from "@/database/schema/fancy";
 import type { User } from "@/types/AuthSchema.types";
-import type { Categories, Menus, Orders, PaymentMethods, Payments, Reservations, TableStatuses, TableZones, Tables } from "@/types/FancySchema.types";
+import type { AuditLogSources, Categories, Menus, Orders, PaymentMethods, Payments, Reservations, TableStatuses, TableZones, Tables } from "@/types/FancySchema.types";
 import tags from "@/utils/Tags";
 import axios from "axios";
-import { asc, desc, eq, sql } from "drizzle-orm/sql";
+import { and, asc, eq, sql } from "drizzle-orm/sql";
 import moment from "moment";
 
 interface TablesIsTakenProp {
@@ -82,6 +82,14 @@ interface CreatePreOrderProp {
     reservationId: Reservations["id_reservasi"];
     categoryId: Categories["id_kategori"];
     jmlTamu: Reservations["jml_tamu"];
+}
+
+interface CancelByBookingIdProp {
+    reservationId: Reservations["id_reservasi"];
+    bookingId: Reservations["kode_booking"];
+    preOrderId?: Orders["id_order"] | null;
+    actorUserId: User["id"];
+    sourceApp?: AuditLogSources;
 }
 
 const CategoryService = {
@@ -222,6 +230,38 @@ const PaymentService = {
         });
 
         return updatedPayment || null;
+    },
+
+    async cancelMidtransTransaction(orderNo: string): Promise<boolean> {
+        if (!process.env.MIDTRANS_BASE_URL || !process.env.MIDTRANS_SERVER_KEY) {
+            return false;
+        }
+
+        try {
+            const auth = Buffer.from(`${process.env.MIDTRANS_SERVER_KEY}:`).toString("base64");
+            const res = await axios.post(
+                `${process.env.MIDTRANS_BASE_URL}/v2/${encodeURIComponent(orderNo)}/cancel`,
+                {},
+                {
+                    headers: {
+                        "Content-Type": "application/json",
+                        Accept: "application/json",
+                        Authorization: `Basic ${auth}`,
+                    },
+                    validateStatus: () => true,
+                }
+            );
+
+            const ok = res.status >= 200 && res.status < 300;
+            if (!ok) {
+                console.warn(`[${tags.Payment}] Midtrans cancel returned ${res.status} for order=${orderNo}: ${res.data?.status_message ?? res.statusText}`);
+            }
+
+            return ok;
+        } catch (err) {
+            console.warn(`[${tags.Payment}] Best-effort Midtrans cancel failed for order=${orderNo}:`, err);
+            return false;
+        }
     }
 };
 
@@ -333,6 +373,47 @@ const ReservationService = {
         });
 
         return updatedReservation || null;
+    },
+
+    async cancelByBookingId({ reservationId, bookingId, preOrderId, actorUserId, sourceApp = "web" }: CancelByBookingIdProp): Promise<Reservations | null> {
+        return await db.transaction(async (tx) => {
+            await tx
+                .update(reservationsSchema)
+                .set({ status: "cancelled" })
+                .where(eq(reservationsSchema.id_reservasi, reservationId));
+
+            if (preOrderId) {
+                await tx
+                    .update(ordersSchema)
+                    .set({ status: "cancelled" })
+                    .where(eq(ordersSchema.id_order, preOrderId));
+
+                // Mark only unpaid pending DP records as refunded; paid DP stays paid (non-refundable).
+                await tx
+                    .update(paymentsSchema)
+                    .set({ status_bayar: "refunded" })
+                    .where(
+                        and(
+                            eq(paymentsSchema.id_order, preOrderId),
+                            eq(paymentsSchema.status_bayar, "pending")
+                        )
+                    );
+            }
+
+            await tx.insert(auditLogsSchema).values({
+                sumber_app: sourceApp,
+                aksi: `Cancel reservation ${bookingId}`,
+                user_id: actorUserId,
+            });
+
+            const [updated] = await tx
+                .select()
+                .from(reservationsSchema)
+                .where(eq(reservationsSchema.id_reservasi, reservationId))
+                .limit(1);
+
+            return updated || null;
+        });
     },
 
     async isTableTaken({ tableId, date, time }: TablesIsTakenProp): Promise<boolean> {

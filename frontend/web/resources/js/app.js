@@ -1014,6 +1014,8 @@ function initReservationWizard(showToast) {
 }
 
 function initBookingCancel(showToast) {
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? '';
+
     document.querySelectorAll('[data-cancel-start]').forEach((btn) => {
         btn.addEventListener('click', () => {
             const id = btn.dataset.cancelStart;
@@ -1040,19 +1042,59 @@ function initBookingCancel(showToast) {
     });
 
     document.querySelectorAll('[data-cancel-submit]').forEach((btn) => {
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', async () => {
             const id = btn.dataset.cancelSubmit;
+            const cancelUrl = btn.dataset.cancelUrl;
             const card = document.querySelector(`[data-booking-card="${id}"]`);
-            if (!card) return;
+            if (!card || !cancelUrl || btn.disabled) return;
 
-            const badgeWrap = card.querySelector('[data-booking-badge]');
-            if (badgeWrap) {
-                badgeWrap.innerHTML =
-                    '<span class="badge badge-sm gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold badge-error bg-red-100 text-error"><span aria-hidden="true" class="size-1.5 shrink-0 rounded-full bg-current"></span>Dibatalkan</span>';
+            const abortBtn = card.querySelector(`[data-cancel-abort="${id}"]`);
+            const originalText = btn.textContent;
+            btn.disabled = true;
+            if (abortBtn) abortBtn.disabled = true;
+            btn.textContent = 'Membatalkan...';
+
+            try {
+                const res = await fetch(cancelUrl, {
+                    method: 'POST',
+                    headers: {
+                        Accept: 'application/json',
+                        ...(csrfToken ? { 'X-CSRF-TOKEN': csrfToken } : {}),
+                    },
+                });
+
+                const json = await res.json().catch(() => ({}));
+                if (!res.ok) {
+                    showToast(json?.message || 'Gagal membatalkan reservasi. Silakan coba kembali.');
+                    btn.disabled = false;
+                    if (abortBtn) abortBtn.disabled = false;
+                    btn.textContent = originalText;
+                    return;
+                }
+
+                const badgeWrap = card.querySelector('[data-booking-badge]');
+                if (badgeWrap) {
+                    badgeWrap.innerHTML =
+                        '<span class="badge badge-sm gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold badge-error bg-red-100 text-error"><span aria-hidden="true" class="size-1.5 shrink-0 rounded-full bg-current"></span>Dibatalkan</span>';
+                }
+                const statusText = card.querySelector('[data-booking-status-text]');
+                if (statusText) {
+                    statusText.textContent = 'Dibatalkan';
+                }
+                const footer = card.querySelector('[data-booking-footer]');
+                if (footer) {
+                    footer.remove();
+                } else {
+                    card.querySelector('[data-booking-deadline]')?.remove();
+                    card.querySelector('[data-booking-actions]')?.remove();
+                }
+                showToast(json?.message || `Reservasi ${id} telah dibatalkan.`);
+            } catch {
+                showToast('Gagal menghubungi server. Silakan coba kembali.');
+                btn.disabled = false;
+                if (abortBtn) abortBtn.disabled = false;
+                btn.textContent = originalText;
             }
-            card.querySelector('[data-booking-deadline]')?.remove();
-            card.querySelector('[data-booking-actions]')?.remove();
-            showToast(`Reservasi ${id} telah dibatalkan.`);
         });
     });
 }

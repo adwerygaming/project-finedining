@@ -166,4 +166,66 @@ class ReservationService {
             ];
         }
     }
+
+    /**
+     * Cancel an existing reservation via backend POST /api/reservations/{code}/cancel.
+     *
+     * @return array{ok: bool, status: int, data: ?array, message: string}
+     */
+    public function cancelReservation(string $cookie, string $code): array {
+        if ($cookie === '' || trim($code) === '') {
+            return [
+                'ok' => false,
+                'status' => 400,
+                'data' => null,
+                'message' => 'Kode reservasi tidak valid.',
+            ];
+        }
+
+        try {
+            $res = Http::acceptJson()
+                ->withHeaders(['Cookie' => $cookie])
+                ->post($this->backendUrl('/api/reservations/' . rawurlencode($code) . '/cancel'), []);
+
+            $json = $res->json();
+            $rawMessage = is_array($json) && isset($json['message']) ? (string) $json['message'] : '';
+
+            if ($res->failed()) {
+                return [
+                    'ok' => false,
+                    'status' => $res->status(),
+                    'data' => null,
+                    'message' => $this->localizeCancelError($res->status(), $rawMessage),
+                ];
+            }
+
+            return [
+                'ok' => true,
+                'status' => $res->status(),
+                'data' => is_array($json['data'] ?? null) ? $json['data'] : [],
+                'message' => 'Reservasi Anda berhasil dibatalkan.',
+            ];
+        } catch (\Throwable) {
+            return [
+                'ok' => false,
+                'status' => 502,
+                'data' => null,
+                'message' => 'Gagal menghubungi layanan reservasi.',
+            ];
+        }
+    }
+
+    private function localizeCancelError(int $status, string $message): string {
+        $normalized = strtolower(trim($message));
+
+        return match (true) {
+            str_contains($normalized, 'deadline') => 'Batas waktu pembatalan telah lewat (minimal 3 jam sebelum jadwal kedatangan).',
+            str_contains($normalized, 'already cancelled') => 'Reservasi ini sudah dibatalkan sebelumnya.',
+            str_contains($normalized, 'cannot be cancelled') => 'Reservasi ini tidak dapat dibatalkan pada status saat ini.',
+            $status === 404 => 'Reservasi tidak ditemukan.',
+            $status === 403 => 'Anda tidak memiliki izin untuk membatalkan reservasi ini.',
+            $status === 401 => 'Sesi Anda telah berakhir. Silakan masuk kembali.',
+            default => $message !== '' ? $message : 'Gagal membatalkan reservasi. Silakan coba kembali.',
+        };
+    }
 }

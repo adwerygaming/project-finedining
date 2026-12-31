@@ -56,21 +56,27 @@
                     >
                         Batalkan Reservasi
                     </button>
-                    <div class="hidden flex-wrap gap-2" data-cancel-confirm="{{ $booking['id'] }}">
-                        <button
-                            type="button"
-                            data-cancel-submit="{{ $booking['id'] }}"
-                            class="btn btn-primary min-h-10 rounded-md px-4 py-1.5 text-xs font-bold"
-                        >
-                            Konfirmasi Pembatalan
-                        </button>
-                        <button
-                            type="button"
-                            data-cancel-abort="{{ $booking['id'] }}"
-                            class="btn btn-outline btn-primary min-h-10 rounded-md bg-base-100 px-4 py-1.5 text-xs font-bold"
-                        >
-                            Pertahankan Reservasi
-                        </button>
+                    <div class="hidden flex-col gap-2" data-cancel-confirm="{{ $booking['id'] }}">
+                        <p class="text-xs font-medium text-muted">
+                            Uang muka (DP) yang telah dibayarkan tidak dapat dikembalikan.
+                        </p>
+                        <div class="flex flex-wrap gap-2">
+                            <button
+                                type="button"
+                                data-cancel-submit="{{ $booking['id'] }}"
+                                data-cancel-url="{{ route('customer.bookings.cancel', ['code' => $booking['id']], false) }}"
+                                class="btn btn-primary min-h-10 rounded-md px-4 py-1.5 text-xs font-bold"
+                            >
+                                Konfirmasi Pembatalan
+                            </button>
+                            <button
+                                type="button"
+                                data-cancel-abort="{{ $booking['id'] }}"
+                                class="btn btn-outline btn-primary min-h-10 rounded-md bg-base-100 px-4 py-1.5 text-xs font-bold"
+                            >
+                                Pertahankan Reservasi
+                            </button>
+                        </div>
                     </div>
                 </div>
             @endif
