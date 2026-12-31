@@ -3,6 +3,7 @@ import { auth } from "@/lib/Auth";
 import type { RouteLayout } from "@/types/Server.types";
 import tags from "@/utils/Tags";
 import { fromNodeHeaders } from "better-auth/node";
+import type { Response } from "express";
 import moment from "moment";
 import { z } from "zod";
 
@@ -13,7 +14,7 @@ const checkAvailibilityPayloadSchema = z.object({
 });
 
 export default {
-    GET: async (req, res) => {
+    GET: async (req, res): Promise<Response> => {
         const session = await auth.api.getSession({
             headers: fromNodeHeaders(req.headers),
         });
@@ -37,7 +38,7 @@ export default {
         return res.json({ data: tables });
     },
 
-    POST: async (req, res) => {
+    POST: async (req, res): Promise<Response> => {
         const session = await auth.api.getSession({
             headers: fromNodeHeaders(req.headers),
         });

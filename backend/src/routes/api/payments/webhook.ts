@@ -4,6 +4,7 @@ import { sendMailSafe } from "@/lib/Mail";
 import type { RouteLayout } from "@/types/Server.types";
 import tags from "@/utils/Tags";
 import crypto from "crypto";
+import type { Response } from "express";
 
 const midtransSignatureKey = process.env.MIDTRANS_SIGNATURE_KEY || process.env.MIDTRANS_SIGNATURE_SECRET_KEY;
 if (!midtransSignatureKey) {
@@ -11,7 +12,7 @@ if (!midtransSignatureKey) {
 }
 
 export default {
-    POST: async (req, res) => {
+    POST: async (req, res): Promise<Response> => {
         try {
             const {
                 order_id,
