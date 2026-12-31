@@ -1,13 +1,8 @@
-import { auth } from "@/lib/Auth";
 import type { RouteLayout } from "@/types/Server.types";
-import { fromNodeHeaders } from "better-auth/node";
+import type { Response } from "express";
 
 export default {
-    GET: async (req, res) => {
-        const asd = await auth.api.getSession({
-            headers: fromNodeHeaders(req.headers),
-        });
-
+    GET: async (req, res): Promise<Response> => {
         return res.json({ message: "you are " });
     }
 } satisfies RouteLayout;

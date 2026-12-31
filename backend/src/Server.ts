@@ -2,11 +2,13 @@ import { app } from "@/Client.js";
 import { config } from "@/Config";
 import { auth } from "@/lib/Auth";
 import { RouteHandler } from "@/RouteHandler.js";
+import { swaggerSpec } from "@/Swagger";
 import tags from "@/utils/Tags";
 import { toNodeHandler } from "better-auth/node";
 import cors from "cors";
 import express from 'express';
 import path from "node:path";
+import swaggerUi from 'swagger-ui-express';
 
 const SERVER_PORT = process.env.SERVER_PORT;
 const SERVER_HOST = process.env.SERVER_HOST;
@@ -37,6 +39,8 @@ await app.listen(Number(SERVER_PORT), SERVER_HOST, (err) => {
 });
 
 app.set("trust proxy", true);
+
+app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 app.use(
   cors({
