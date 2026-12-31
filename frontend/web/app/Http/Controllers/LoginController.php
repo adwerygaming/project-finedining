@@ -26,6 +26,11 @@ class LoginController extends Controller
         $validated = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],
+        ], [
+            'email.required' => 'Alamat surel wajib diisi.',
+            'email.email' => 'Format alamat surel tidak valid.',
+            'password.required' => 'Kata sandi wajib diisi.',
+            'password.string' => 'Kata sandi tidak valid.',
         ]);
 
         $result = $this->authService->login(

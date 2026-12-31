@@ -26,6 +26,15 @@ class RegisterController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
+        ], [
+            'name.required' => 'Nama lengkap wajib diisi.',
+            'name.max' => 'Nama lengkap maksimal 255 karakter.',
+            'email.required' => 'Alamat surel wajib diisi.',
+            'email.email' => 'Format alamat surel tidak valid.',
+            'email.max' => 'Alamat surel maksimal 255 karakter.',
+            'password.required' => 'Kata sandi wajib diisi.',
+            'password.min' => 'Kata sandi minimal terdiri dari 8 karakter.',
+            'password.confirmed' => 'Konfirmasi kata sandi tidak sesuai.',
         ]);
 
         $result = $this->authService->register(
@@ -44,7 +53,7 @@ class RegisterController extends Controller
 
         return redirect()
             ->route('verification.notice')
-            ->with('status', 'Please check your email for the verification link.');
+            ->with('status', 'Silakan periksa kotak masuk surel Anda untuk tautan verifikasi.');
     }
 
     public function notice(Request $request): View
@@ -61,7 +70,7 @@ class RegisterController extends Controller
             return view('verify-email-status', [
                 'verified' => false,
                 'email' => $request->session()->get('pending_verification_email'),
-                'verificationError' => 'Verification token is missing.',
+                'verificationError' => 'Tautan verifikasi tidak lengkap atau token tidak ditemukan.',
             ]);
         }
 
@@ -94,7 +103,7 @@ class RegisterController extends Controller
         if (! is_string($email) || $email === '' || ! filter_var($email, FILTER_VALIDATE_EMAIL)) {
             return redirect()
                 ->route('register')
-                ->withErrors(['register' => 'No pending registration email found. Please register again.']);
+                ->withErrors(['register' => 'Tidak ditemukan alamat surel pendaftaran yang menunggu verifikasi. Silakan daftar kembali.']);
         }
 
         $result = $this->authService->resendVerificationEmail($email);
@@ -102,6 +111,6 @@ class RegisterController extends Controller
             return back()->withErrors(['resend' => $result['message']]);
         }
 
-        return back()->with('status', 'A new verification email has been sent to ' . $email . '.');
+        return back()->with('status', 'Tautan verifikasi baru telah dikirimkan ke ' . $email . '.');
     }
 }

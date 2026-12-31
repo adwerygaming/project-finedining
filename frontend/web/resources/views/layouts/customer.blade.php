@@ -18,8 +18,8 @@
         [route('contact'), 'Kontak', 'contact'],
         [route('faq'), 'Pertanyaan Umum', 'faq'],
     ];
-    $restaurantName = $settings['restaurantName'] ?? 'Ruang Rasa Restaurant';
-    $brandShort = preg_replace('/ Restaurant$/', '', $restaurantName);
+    $restaurantName = $settings['restaurantName'] ?? 'Restoran Ruang Rasa';
+    $brandShort = preg_replace('/^Restoran\s+/', '', $restaurantName);
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -27,8 +27,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="csrf-token" content="{{ csrf_token() }}" />
-    <title>@yield('title', $restaurantName . ' | Reservasi dan Pengelolaan Restoran')</title>
-    <meta name="description" content="Jelajahi hidangan Nusantara, ajukan reservasi meja, dan kelola pemesanan Anda di Ruang Rasa Restaurant." />
+    <title>@yield('title', $restaurantName . ' | Pengalaman Bersantap & Reservasi Eksklusif')</title>
+    <meta name="description" content="Nikmati kurasi hidangan Nusantara yang elegan, lakukan reservasi meja, dan kelola kunjungan Anda di Restoran Ruang Rasa." />
     <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}" />
     @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
         @vite(['resources/css/app.css', 'resources/js/app.js'])

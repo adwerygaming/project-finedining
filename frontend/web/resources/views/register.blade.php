@@ -1,6 +1,6 @@
 @extends('layouts.auth')
 
-@section('title', 'Register | ' . ($settings['restaurantName'] ?? 'Ruang Rasa Restaurant'))
+@section('title', 'Daftar | ' . ($settings['restaurantName'] ?? 'Restoran Ruang Rasa'))
 
 @section('content')
     <section class="mx-auto w-full max-w-md px-4 py-10 sm:px-8 sm:py-14">
@@ -18,10 +18,10 @@
                 Portal Pelanggan
             </p>
             <h1 class="mt-2 text-heading font-extrabold tracking-tight">
-                Register
+                Daftar Akun
             </h1>
             <p class="mt-2 text-muted">
-                Buat akun untuk memesan meja dan memantau status reservasi.
+                Buat akun untuk memesan meja pilihan dan memantau status reservasi Anda.
             </p>
         </header>
 
@@ -39,65 +39,65 @@
             <form id="register-form" action="{{ route('register.submit') }}" method="POST" class="grid gap-4">
                 @csrf
                 <div class="grid min-w-0 gap-1.5">
-                    <label class="font-bold" for="name">Name</label>
+                    <label class="font-bold" for="name">Nama Lengkap</label>
                     <input
                         id="name"
                         name="name"
                         type="text"
                         class="input min-h-11 w-full rounded-md border border-control bg-base-100 px-3 py-2 text-sm"
-                        placeholder="Your full name"
+                        placeholder="Masukkan nama lengkap Anda"
                         value="{{ old('name') }}"
                         required
                     />
                 </div>
 
                 <div class="grid min-w-0 gap-1.5">
-                    <label class="font-bold" for="email">Email</label>
+                    <label class="font-bold" for="email">Alamat Surel</label>
                     <input
                         id="email"
                         name="email"
                         type="email"
                         class="input min-h-11 w-full rounded-md border border-control bg-base-100 px-3 py-2 text-sm"
-                        placeholder="you@example.com"
+                        placeholder="nama@domain.com"
                         value="{{ old('email') }}"
                         required
                     />
                 </div>
 
                 <div class="grid min-w-0 gap-1.5">
-                    <label class="font-bold" for="password">Password</label>
+                    <label class="font-bold" for="password">Kata Sandi</label>
                     <input
                         id="password"
                         name="password"
                         type="password"
                         class="input min-h-11 w-full rounded-md border border-control bg-base-100 px-3 py-2 text-sm"
-                        placeholder="Enter your password"
+                        placeholder="Minimal 8 karakter"
                         minlength="8"
                         required
                     />
                 </div>
 
                 <div class="grid min-w-0 gap-1.5">
-                    <label class="font-bold" for="password_confirmation">Confirm Password</label>
+                    <label class="font-bold" for="password_confirmation">Konfirmasi Kata Sandi</label>
                     <input
                         id="password_confirmation"
                         name="password_confirmation"
                         type="password"
                         class="input min-h-11 w-full rounded-md border border-control bg-base-100 px-3 py-2 text-sm"
-                        placeholder="Confirm your password"
+                        placeholder="Ulangi kata sandi Anda"
                         minlength="8"
                         required
                     />
                 </div>
 
                 <button type="submit" class="btn btn-primary mt-2 min-h-11 w-full rounded-md px-5 py-2 text-sm font-bold">
-                    Register
+                    Daftar
                 </button>
             </form>
 
             <p class="mt-5 border-t border-base-300 pt-4 text-center text-sm text-muted">
-                Already have an account?
-                <a href="{{ url('/login') }}" class="font-bold text-primary hover:underline">Login</a>
+                Sudah memiliki akun?
+                <a href="{{ url('/login') }}" class="font-bold text-primary hover:underline">Masuk</a>
             </p>
         </div>
     </section>

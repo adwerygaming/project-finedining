@@ -65,7 +65,7 @@
                 href="{{ route('tema.show', ['id' => $themeId]) }}"
                 class="btn btn-ghost min-h-10 rounded-md px-3 py-2 text-xs font-bold text-primary"
             >
-                Detail Tema ↗
+                Rincian Tema ↗
             </a>
         @endif
     </div>

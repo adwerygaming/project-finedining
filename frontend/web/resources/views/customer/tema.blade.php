@@ -1,16 +1,17 @@
 @extends('layouts.customer')
 
-@section('title', 'Jelajahi Tema | ' . $settings['restaurantName'])
+@section('title', 'Koleksi Tema Sajian | ' . $settings['restaurantName'])
 
 @section('content')
     <section class="mx-auto w-full max-w-6xl px-4 py-9 sm:px-8 sm:py-12" data-tema-page>
         <header class="mb-7">
-            <p class="font-extrabold tracking-widest text-primary uppercase">Dari dapur kami</p>
+            <p class="font-extrabold tracking-widest text-primary uppercase">Kurasi Dapur Kami</p>
             <h1 class="mt-2 text-heading font-extrabold tracking-tight sm:text-display">
-                Jelajahi Tema
+                Koleksi Tema Sajian
             </h1>
             <p class="mt-3 max-w-2xl text-base text-muted">
-                Pilih tema sajian lengkap dengan hidangan pembuka, utama, minuman, dan pencuci mulut.
+                Temukan rangkaian kurasi menu lengkap—mulai dari hidangan pembuka, sajian utama,
+                minuman pilihan, hingga pencuci mulut yang diracik secara harmonis.
             </p>
         </header>
 
@@ -29,12 +30,12 @@
                     @endforeach
                 </div>
                 <div class="grid min-w-0 gap-1.5">
-                    <label class="font-bold" for="tema-search">Cari Tema</label>
+                    <label class="font-bold" for="tema-search">Cari Tema Sajian</label>
                     <input
                         id="tema-search"
                         class="input min-h-11 w-full rounded-md border border-control bg-base-100 px-3 py-2 text-sm"
                         type="search"
-                        placeholder="Cari nama tema atau hidangan"
+                        placeholder="Cari nama tema atau sajian pilihan"
                     />
                 </div>
             </div>
@@ -52,8 +53,8 @@
                 >
                     –
                 </span>
-                <h3 class="font-extrabold">Tema segera hadir</h3>
-                <p class="text-muted">Saat ini belum ada tema hidangan yang tersedia.</p>
+                <h3 class="font-extrabold">Kurasi Tema Segera Hadir</h3>
+                <p class="text-muted">Rangkaian tema sajian terbaru kami sedang dipersiapkan oleh tim kuliner.</p>
             </div>
         @endif
     </section>

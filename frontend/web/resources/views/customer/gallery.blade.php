@@ -5,12 +5,13 @@
 @section('content')
     <section class="mx-auto w-full max-w-6xl px-4 py-9 sm:px-8 sm:py-12">
         <header class="mb-7">
-            <p class="font-extrabold tracking-widest text-primary uppercase">Lihat Lebih Dekat</p>
+            <p class="font-extrabold tracking-widest text-primary uppercase">Sekilas Atmosfer</p>
             <h1 class="mt-2 text-heading font-extrabold tracking-tight sm:text-display">
                 Galeri
             </h1>
             <p class="mt-3 max-w-2xl text-base text-muted">
-                Intip hidangan dan suasana ruang makan kami. Foto hanya ilustrasi.
+                Saksikan harmoni arsitektur ruang bersantap dan keelokan presentasi hidangan khas
+                dapur {{ $settings['restaurantName'] }}.
             </p>
         </header>
         <div class="grid gap-4 sm:grid-cols-2">

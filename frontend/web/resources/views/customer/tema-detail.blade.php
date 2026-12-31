@@ -1,6 +1,6 @@
 @extends('layouts.customer')
 
-@section('title', ($theme['nama_kategori'] ?? 'Tema tidak ditemukan') . ' | ' . $settings['restaurantName'])
+@section('title', ($theme['nama_kategori'] ?? 'Tema Sajian Tidak Ditemukan') . ' | ' . $settings['restaurantName'])
 
 @section('content')
     <section class="mx-auto w-full max-w-6xl px-4 py-9 sm:px-8 sm:py-12">
@@ -9,13 +9,13 @@
                 href="{{ route('tema') }}"
                 class="btn btn-outline btn-primary min-h-11 rounded-md bg-base-100 px-5 py-2 text-sm font-bold"
             >
-                ← Kembali ke Tema
+                ← Kembali ke Koleksi Tema
             </a>
         </nav>
 
         @if ($theme)
             @php
-                $themeName = $theme['nama_kategori'] ?? 'Tema';
+                $themeName = $theme['nama_kategori'] ?? 'Tema Sajian';
                 $themeDesc = $theme['deskripsi'] ?? '';
                 $themePrice = (int) round((float) ($theme['harga_paket'] ?? 0));
                 $themeMenus = $theme['menus'] ?? [];
@@ -24,7 +24,7 @@
                 <div class="flex flex-wrap items-start justify-between gap-4">
                     <div>
                         <p class="font-extrabold tracking-widest text-primary uppercase">
-                            Tema Sajian
+                            Kurasi Tema Sajian
                         </p>
                         <h1 class="mt-2 text-heading font-extrabold tracking-tight sm:text-display">
                             {{ $themeName }}
@@ -82,8 +82,8 @@
                     >
                         –
                     </span>
-                    <h3 class="font-extrabold">Tema tidak ditemukan</h3>
-                    <p class="text-muted">Tema ini mungkin sudah tidak tersedia.</p>
+                    <h3 class="font-extrabold">Tema Sajian Tidak Ditemukan</h3>
+                    <p class="text-muted">Tema sajian yang Anda cari saat ini belum tersedia.</p>
                 </div>
             </div>
         @endif

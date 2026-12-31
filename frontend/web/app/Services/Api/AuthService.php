@@ -23,11 +23,11 @@ class AuthService {
                 'status' => $res->status(),
                 'user' => null,
                 'cookie' => null,
-                'message' => $this->extractErrorMessage($res, 'Invalid credentials.'),
+                'message' => $this->extractErrorMessage($res, 'Alamat surel atau kata sandi yang Anda masukkan tidak sesuai.'),
             ];
         }
 
-        return $this->extractAuthenticatedSession($res, 'Login succeeded, but no active session was returned.');
+        return $this->extractAuthenticatedSession($res, 'Proses masuk berhasil, namun sesi aktif tidak ditemukan. Silakan coba kembali.');
     }
 
     /**
@@ -46,7 +46,7 @@ class AuthService {
             'ok' => $res->successful(),
             'status' => $res->status(),
             'data' => $res->json() ?? [],
-            'message' => $this->extractErrorMessage($res, 'Registration failed. Please try again.'),
+            'message' => $this->extractErrorMessage($res, 'Pendaftaran belum dapat diproses. Silakan coba kembali.'),
         ];
     }
 
@@ -67,11 +67,11 @@ class AuthService {
                 'ok' => false,
                 'user' => null,
                 'cookie' => null,
-                'message' => $this->extractErrorMessage($res, 'Invalid or expired verification link.'),
+                'message' => $this->extractErrorMessage($res, 'Tautan verifikasi tidak valid atau telah kedaluwarsa.'),
             ];
         }
 
-        $result = $this->extractAuthenticatedSession($res, 'Email verified, but no active session was returned. Please sign in.');
+        $result = $this->extractAuthenticatedSession($res, 'Alamat surel Anda telah terverifikasi, namun sesi belum aktif. Silakan masuk kembali.');
 
         return [
             'ok' => $result['ok'],
@@ -95,7 +95,7 @@ class AuthService {
             'ok' => $res->successful(),
             'message' => $res->successful()
                 ? null
-                : $this->extractErrorMessage($res, 'Could not resend verification email.'),
+                : $this->extractErrorMessage($res, 'Tautan verifikasi belum dapat dikirim ulang saat ini.'),
         ];
     }
 
@@ -177,10 +177,27 @@ class AuthService {
 
         $data = $res->json();
         if (is_array($data) && ! empty($data['message'])) {
-            return (string) $data['message'];
+            return $this->localizeBackendMessage((string) $data['message']);
         }
 
         return $fallback;
+    }
+
+    public function localizeBackendMessage(string $message): string {
+        $normalized = strtolower(trim($message));
+
+        return match (true) {
+            str_contains($normalized, 'invalid email or password'),
+            str_contains($normalized, 'invalid credentials') => 'Alamat surel atau kata sandi yang Anda masukkan tidak sesuai.',
+            str_contains($normalized, 'email not verified') => 'Alamat surel Anda belum diverifikasi. Silakan periksa kotak masuk Anda.',
+            str_contains($normalized, 'user already exists') => 'Alamat surel ini sudah terdaftar. Silakan masuk atau gunakan alamat surel lain.',
+            str_contains($normalized, 'password is too short') => 'Kata sandi terlalu pendek. Gunakan minimal 8 karakter.',
+            str_contains($normalized, 'invalid token'),
+            str_contains($normalized, 'token expired'),
+            str_contains($normalized, 'expired') => 'Tautan verifikasi tidak valid atau telah kedaluwarsa.',
+            str_contains($normalized, 'too many requests') => 'Terlalu banyak percobaan. Silakan tunggu beberapa saat sebelum mencoba kembali.',
+            default => $message,
+        };
     }
 
     private function extractCookieHeader(Response $res): ?string {

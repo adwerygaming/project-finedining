@@ -5,19 +5,19 @@
 @section('content')
     @php
         $wizardSteps = [
-            'Customer',
-            'Reservasi',
+            'Data Tamu',
+            'Jadwal',
             'Meja',
-            'Tema',
-            'Pilih Pembayaran',
-            'Bayar',
-            'Hasil (Receipt)',
+            'Tema Sajian',
+            'Pembayaran',
+            'Pelunasan DP',
+            'Bukti Reservasi',
         ];
         $timeSlots = ['11:00', '11:30', '12:00', '12:30', '13:00', '13:30', '17:00', '17:30', '18:00', '18:30', '19:00', '19:30', '20:00'];
         $paymentMethods = [
-            ['id' => 'qris', 'label' => 'QRIS', 'desc' => 'Scan QR instan dari aplikasi e-wallet atau mobile banking.'],
-            ['id' => 'transfer', 'label' => 'Transfer Bank (VA)', 'desc' => 'Pembayaran via Virtual Account BCA, Mandiri, BNI, atau BRI.'],
-            ['id' => 'card', 'label' => 'Kartu Kredit / Debit', 'desc' => 'Visa, Mastercard, atau kartu debit berlogo GPN/Visa.'],
+            ['id' => 'qris', 'label' => 'QRIS', 'desc' => 'Pindai kode QR secara instan melalui dompet digital atau perbankan seluler Anda.'],
+            ['id' => 'transfer', 'label' => 'Transfer Bank (VA)', 'desc' => 'Pembayaran melalui rekening virtual (Virtual Account) BCA, Mandiri, BNI, atau BRI.'],
+            ['id' => 'card', 'label' => 'Kartu Kredit / Debit', 'desc' => 'Menerima kartu kredit dan debit berlogo Visa, Mastercard, atau GPN.'],
         ];
     @endphp
 
@@ -32,14 +32,14 @@
     >
         <header class="mb-7 print:hidden">
             <p class="font-extrabold tracking-widest text-primary uppercase">
-                Pemesanan meja · DP 50%
+                Reservasi Eksklusif · Uang Muka 50%
             </p>
             <h1 class="mt-2 text-heading font-extrabold tracking-tight sm:text-display">
                 Reservasi Meja
             </h1>
             <p class="mt-3 max-w-2xl text-base text-muted">
-                Lengkapi data pelanggan, jadwal kedatangan, pilihan meja, tema menu, dan pembayaran DP 50% untuk
-                durasi {{ $settings['durationMinutes'] }} menit di {{ $settings['restaurantName'] }}.
+                Lengkapi data tamu, jadwal kedatangan, pilihan meja, kurasi tema sajian, serta
+                pembayaran uang muka 50% untuk sesi bersantap {{ $settings['durationMinutes'] }} menit di {{ $settings['restaurantName'] }}.
             </p>
         </header>
 
@@ -65,11 +65,11 @@
             class="mb-4 hidden empty:hidden rounded-md bg-red-100 p-3 text-sm font-semibold text-error"
         ></p>
 
-        {{-- Step 1: Customer (Nama, Email, No HP) --}}
+        {{-- Step 1: Customer details (Name, Email, Phone) --}}
         <div data-wizard-panel="0" class="card min-w-0 rounded-lg border border-base-300 bg-base-100 p-5 sm:p-6">
-            <h2 class="text-section font-extrabold">Data Customer</h2>
+            <h2 class="text-section font-extrabold">Data Tamu</h2>
             <p class="mt-2 text-muted">
-                Masukkan identitas pemesan untuk keperluan konfirmasi dan receipt reservasi.
+                Lengkapi identitas pemesan untuk keperluan konfirmasi dan penerbitan bukti reservasi.
             </p>
             <div class="mt-5 grid gap-4 sm:grid-cols-2">
                 <div class="grid min-w-0 gap-1.5 sm:col-span-2">
@@ -90,13 +90,13 @@
 
                 <div class="grid min-w-0 gap-1.5">
                     <label class="font-bold" for="wizard-email">
-                        Email <span class="text-error" aria-hidden="true">*</span>
+                        Alamat Surel <span class="text-error" aria-hidden="true">*</span>
                     </label>
                     <input
                         id="wizard-email"
                         type="email"
                         value="{{ $user['email'] ?? '' }}"
-                        placeholder="nama@contoh.com"
+                        placeholder="nama@domain.com"
                         class="input min-h-11 w-full rounded-md border border-control bg-base-100 px-3 py-2 text-sm"
                         aria-describedby="error-wizard-email"
                         required
@@ -106,7 +106,7 @@
 
                 <div class="grid min-w-0 gap-1.5">
                     <label class="font-bold" for="wizard-phone">
-                        No HP <span class="text-error" aria-hidden="true">*</span>
+                        Nomor Telepon <span class="text-error" aria-hidden="true">*</span>
                     </label>
                     <input
                         id="wizard-phone"
@@ -125,16 +125,16 @@
                     data-wizard-next="1"
                     class="btn btn-primary min-h-11 rounded-md px-5 py-2 text-sm font-bold"
                 >
-                    Lanjutkan ke Reservasi →
+                    Lanjutkan ke Jadwal →
                 </button>
             </div>
         </div>
 
-        {{-- Step 2: Reservasi (Tgl, Jam) --}}
+        {{-- Step 2: Reservation schedule (Date, Time) --}}
         <div data-wizard-panel="1" class="card hidden min-w-0 rounded-lg border border-base-300 bg-base-100 p-5 sm:p-6">
-            <h2 class="text-section font-extrabold">Detail Reservasi</h2>
+            <h2 class="text-section font-extrabold">Jadwal Kedatangan</h2>
             <p class="mt-2 text-muted">
-                Jam operasional {{ $settings['opensAt'] }}–{{ $settings['closesAt'] }} ({{ $settings['timeZone'] }}).
+                Jam layanan {{ $settings['opensAt'] }}–{{ $settings['closesAt'] }} WIB ({{ $settings['timeZone'] }}).
             </p>
             <div class="mt-5 grid gap-4 sm:grid-cols-2">
                 <div class="grid min-w-0 gap-1.5">
@@ -188,23 +188,23 @@
             </div>
         </div>
 
-        {{-- Step 3: Meja (Nomor Meja, Tipe Meja/Section) --}}
+        {{-- Step 3: Table & seating area --}}
         <div data-wizard-panel="2" class="card hidden min-w-0 rounded-lg border border-base-300 bg-base-100 p-5 sm:p-6">
             <h2 class="text-section font-extrabold">Pilih Meja</h2>
             <p class="mt-2 text-muted">
-                Pilih tipe meja / section dan nomor meja yang tersedia sesuai jumlah tamu Anda.
+                Pilih area tempat duduk dan nomor meja yang tersedia sesuai jumlah tamu Anda.
             </p>
 
             <div class="mt-5 grid gap-4 sm:grid-cols-2">
                 <div class="grid min-w-0 gap-1.5">
                     <span class="font-bold">
-                        Jumlah Orang <span class="text-error" aria-hidden="true">*</span>
+                        Jumlah Tamu <span class="text-error" aria-hidden="true">*</span>
                     </span>
                     <div class="flex min-h-11 items-center overflow-hidden rounded-md border border-control bg-base-100">
                         <button
                             type="button"
                             data-guests-decrement
-                            aria-label="Kurangi jumlah orang"
+                            aria-label="Kurangi jumlah tamu"
                             class="btn btn-ghost min-h-11 rounded-none border-0 border-r border-control px-4 text-base font-bold"
                         >
                             -
@@ -219,7 +219,7 @@
                         <button
                             type="button"
                             data-guests-increment
-                            aria-label="Tambah jumlah orang"
+                            aria-label="Tambah jumlah tamu"
                             class="btn btn-ghost min-h-11 rounded-none border-0 border-l border-control px-4 text-base font-bold"
                         >
                             +
@@ -230,12 +230,12 @@
                 </div>
 
                 <div class="grid min-w-0 gap-1.5">
-                    <label class="font-bold" for="wizard-area">Tipe Meja / Section</label>
+                    <label class="font-bold" for="wizard-area">Area Tempat Duduk</label>
                     <select
                         id="wizard-area"
                         class="select min-h-11 w-full rounded-md border border-control bg-base-100 px-3 py-2 text-sm"
                     >
-                        <option value="Any">Semua Section</option>
+                        <option value="Any">Semua Area</option>
                         @foreach ($areaLabels as $key => $label)
                             <option value="{{ $key }}">{{ $label }}</option>
                         @endforeach
@@ -321,7 +321,7 @@
                 id="wizard-tables-empty"
                 class="mt-5 {{ empty($tables) ? '' : 'hidden' }} rounded-lg border border-dashed border-control bg-base-200 p-5 text-center text-sm text-muted"
             >
-                Tidak ada meja tersedia untuk kombinasi jumlah tamu dan section ini. Silakan ubah section atau jumlah orang.
+                Tidak ada meja tersedia untuk kombinasi jumlah tamu dan area ini. Silakan ubah pilihan area atau jumlah tamu.
             </div>
             <p id="error-wizard-table" data-field-error="wizard-table" class="mt-2 hidden text-xs font-semibold text-error"></p>
 
@@ -440,11 +440,11 @@
             </div>
         </div>
 
-        {{-- Step 5: Pilih Pembayaran (DP 50%) --}}
+        {{-- Step 5: Payment method selection (50% DP) --}}
         <div data-wizard-panel="4" class="card hidden min-w-0 rounded-lg border border-base-300 bg-base-100 p-5 sm:p-6">
-            <h2 class="text-section font-extrabold">5. Pilih Pembayaran</h2>
+            <h2 class="text-section font-extrabold">Pilih Pembayaran</h2>
             <p class="mt-2 text-muted">
-                Periksa ringkasan reservasi dan pilih metode pembayaran uang muka (DP) sebesar 50% dari total paket.
+                Tinjau kembali ringkasan reservasi Anda dan pilih metode pembayaran uang muka (DP) sebesar 50% dari total paket.
             </p>
 
             <div id="wizard-payment-summary" class="mt-5 grid gap-5"></div>
@@ -474,11 +474,11 @@
             </div>
 
             <div class="mt-4 grid min-w-0 gap-1.5">
-                <label class="font-bold" for="wizard-notes">Catatan Tambahan (Opsional)</label>
+                <label class="font-bold" for="wizard-notes">Catatan Khusus (Opsional)</label>
                 <textarea
                     id="wizard-notes"
                     rows="2"
-                    placeholder="Alergi makanan, kursi bayi, atau catatan khusus lainnya..."
+                    placeholder="Preferensi diet, alergi makanan, kursi bayi, atau perayaan khusus..."
                     class="textarea w-full rounded-md border border-control bg-base-100 px-3 py-2 text-sm"
                 ></textarea>
             </div>
@@ -496,17 +496,17 @@
                     data-wizard-create-reservation
                     class="btn btn-primary min-h-11 rounded-md px-5 py-2 text-sm font-bold"
                 >
-                    Lanjutkan ke Pembayaran →
+                    Lanjutkan ke Pelunasan DP →
                 </button>
             </div>
         </div>
 
-        {{-- Step 6: Bayar (QRIS) --}}
+        {{-- Step 6: QR payment completion --}}
         <div data-wizard-panel="5" class="card hidden min-w-0 rounded-lg border border-base-300 bg-base-100 p-5 sm:p-6">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-base-300 pb-4">
                 <div>
-                    <p class="font-extrabold tracking-widest text-primary uppercase">Pembayaran DP 50%</p>
-                    <h2 class="mt-1 text-section font-extrabold">6. Selesaikan Pembayaran</h2>
+                    <p class="font-extrabold tracking-widest text-primary uppercase">Uang Muka 50%</p>
+                    <h2 class="mt-1 text-section font-extrabold">Selesaikan Pembayaran</h2>
                 </div>
                 <span id="wizard-qr-method" class="badge badge-md bg-accent px-3 py-2 font-extrabold text-primary uppercase">
                     QRIS
@@ -518,24 +518,24 @@
                     <img
                         id="wizard-qr-image"
                         src=""
-                        alt="QR Code Pembayaran DP"
+                        alt="Kode QR Pembayaran Uang Muka"
                         class="hidden h-56 w-56 rounded-md border border-base-300 bg-white object-contain p-2"
                     />
                     <p id="wizard-qr-fallback" class="hidden text-sm text-muted">
-                        QR Code belum tersedia. Silakan lanjutkan konfirmasi setelah melakukan pembayaran.
+                        Kode QR belum tersedia. Silakan lanjutkan konfirmasi setelah menyelesaikan pembayaran.
                     </p>
                     <p class="mt-3 text-xs text-muted">
-                        Scan QR code di atas menggunakan aplikasi e-wallet atau mobile banking Anda.
+                        Pindai kode QR di atas melalui aplikasi dompet digital atau perbankan seluler Anda.
                     </p>
                 </div>
 
                 <dl class="grid gap-3">
                     <div class="rounded-md bg-base-200 p-3">
-                        <dt class="text-xs font-bold text-muted">Kode Booking</dt>
+                        <dt class="text-xs font-bold text-muted">Kode Reservasi</dt>
                         <dd id="wizard-qr-code" class="mt-1 text-base font-extrabold text-primary">-</dd>
                     </div>
                     <div class="rounded-md border border-primary/30 bg-accent p-3">
-                        <dt class="text-xs font-bold text-primary">Nominal DP (50%)</dt>
+                        <dt class="text-xs font-bold text-primary">Nominal Uang Muka (50%)</dt>
                         <dd id="wizard-qr-amount" class="mt-1 text-lg font-extrabold text-primary">-</dd>
                     </div>
                     <div class="rounded-md bg-base-200 p-3">
@@ -558,24 +558,24 @@
                     data-wizard-confirm-paid
                     class="btn btn-primary min-h-11 rounded-md px-5 py-2 text-sm font-bold"
                 >
-                    Saya Sudah Bayar →
+                    Saya Sudah Membayar →
                 </button>
             </div>
         </div>
 
-        {{-- Step 7: Hasil (Receipt) --}}
+        {{-- Step 7: Reservation receipt --}}
         <div data-wizard-panel="6" class="card hidden min-w-0 rounded-lg border border-base-300 bg-base-100 p-5 sm:p-6">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-base-300 pb-4">
                 <div>
-                    <p class="font-extrabold tracking-widest text-primary uppercase">Bukti Reservasi · Receipt</p>
-                    <h2 class="mt-1 text-section font-extrabold">Pembayaran DP Berhasil</h2>
+                    <p class="font-extrabold tracking-widest text-primary uppercase">Konfirmasi Reservasi</p>
+                    <h2 class="mt-1 text-section font-extrabold">Bukti Reservasi Anda</h2>
                 </div>
                 <span class="badge badge-sm badge-success bg-green-100 font-bold text-success">
-                    DP 50% Dibayar
+                    Uang Muka 50% Diterima
                 </span>
             </div>
             <p class="mt-3 text-muted">
-                Simpan atau cetak receipt di bawah ini sebagai bukti reservasi meja dan pembayaran DP Anda.
+                Simpan atau cetak bukti reservasi di bawah ini dan tunjukkan kepada tim penyambutan kami saat kedatangan.
             </p>
             <div id="wizard-ticket" class="mt-5 grid gap-5"></div>
             <div class="mt-6 flex flex-wrap gap-3 print:hidden">
@@ -584,7 +584,7 @@
                     onclick="window.print()"
                     class="btn btn-outline btn-primary min-h-11 rounded-md bg-base-100 px-5 py-2 text-sm font-bold"
                 >
-                    Cetak Receipt
+                    Cetak Bukti Reservasi
                 </button>
                 <a
                     href="{{ route('customer.bookings') }}"

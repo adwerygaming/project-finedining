@@ -58,6 +58,7 @@ module.exports = {
       env: {
         APP_ENV: "production",
         APP_DEBUG: "false",
+        APP_LOCALE: "id",
         APP_URL: "https://fancydining.masdepan.my.id",
         PHP_CLI_SERVER_WORKERS: "4",
         COMPOSER_ALLOW_SUPERUSER: "1",

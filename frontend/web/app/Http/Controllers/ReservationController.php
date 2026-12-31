@@ -19,6 +19,19 @@ class ReservationController extends Controller
             'idMeja' => ['required', 'integer', 'min:1'],
             'idKategori' => ['required', 'integer', 'min:1'],
             'metodePembayaran' => ['required', 'in:cash,qris,card,transfer,e_wallet'],
+        ], [
+            'tanggal.required' => 'Tanggal reservasi wajib diisi.',
+            'tanggal.date_format' => 'Format tanggal reservasi tidak valid.',
+            'jam.required' => 'Jam kedatangan wajib dipilih.',
+            'jam.date_format' => 'Format jam kedatangan tidak valid.',
+            'jmlTamu.required' => 'Jumlah tamu wajib diisi.',
+            'jmlTamu.integer' => 'Jumlah tamu harus berupa angka bulat.',
+            'jmlTamu.min' => 'Jumlah tamu minimal 1 orang.',
+            'jmlTamu.max' => 'Jumlah tamu maksimal 12 orang.',
+            'idMeja.required' => 'Silakan pilih meja terlebih dahulu.',
+            'idKategori.required' => 'Silakan pilih tema sajian terlebih dahulu.',
+            'metodePembayaran.required' => 'Silakan pilih metode pembayaran terlebih dahulu.',
+            'metodePembayaran.in' => 'Metode pembayaran yang dipilih tidak valid.',
         ]);
 
         $cookie = (string) $request->session()->get('auth_cookie', '');
@@ -48,6 +61,12 @@ class ReservationController extends Controller
             'date' => ['required', 'date'],
             'time' => ['required', 'date_format:H:i'],
             'table_id' => ['required', 'integer', 'min:1'],
+        ], [
+            'date.required' => 'Tanggal reservasi wajib diisi.',
+            'date.date' => 'Tanggal reservasi tidak valid.',
+            'time.required' => 'Jam kedatangan wajib dipilih.',
+            'time.date_format' => 'Format jam kedatangan tidak valid.',
+            'table_id.required' => 'Silakan pilih meja terlebih dahulu.',
         ]);
 
         $date = $validated['date'];
@@ -59,7 +78,9 @@ class ReservationController extends Controller
 
         return [
             'available' => $isAvailable,
-            'message' => $isAvailable ? 'Table is available.' : 'No tables available for the selected time.',
+            'message' => $isAvailable
+                ? 'Meja tersedia untuk jadwal yang dipilih.'
+                : 'Mohon maaf, meja tidak tersedia pada jadwal yang dipilih.',
         ];
     }
 

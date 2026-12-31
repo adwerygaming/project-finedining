@@ -133,7 +133,7 @@ class ReservationService {
                 'data' => is_array($json['data'] ?? null) ? $json['data'] : [],
                 'message' => is_array($json) && isset($json['message'])
                     ? (string) $json['message']
-                    : 'Reservation created',
+                    : 'Reservasi Anda berhasil dibuat.',
             ];
         } catch (\Throwable) {
             return [

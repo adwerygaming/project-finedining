@@ -240,23 +240,23 @@ function initReservationWizard(showToast) {
         }
 
         if (!email) {
-            valid = setFieldError(emailInput, 'wizard-email', 'Email wajib diisi.') && valid;
+            valid = setFieldError(emailInput, 'wizard-email', 'Alamat surel wajib diisi.') && valid;
         } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-            valid = setFieldError(emailInput, 'wizard-email', 'Format email tidak valid (contoh: nama@contoh.com).') && valid;
+            valid = setFieldError(emailInput, 'wizard-email', 'Format alamat surel tidak valid (contoh: nama@domain.com).') && valid;
         } else {
             setFieldError(emailInput, 'wizard-email', '');
         }
 
         if (!phoneRaw) {
-            valid = setFieldError(phoneInput, 'wizard-phone', 'No HP wajib diisi.') && valid;
+            valid = setFieldError(phoneInput, 'wizard-phone', 'Nomor telepon wajib diisi.') && valid;
         } else if (!/^(\+62|62|0)[0-9]{8,13}$/.test(phoneNormalized)) {
-            valid = setFieldError(phoneInput, 'wizard-phone', 'Format No HP tidak valid (gunakan 08... atau +62..., 9–15 digit).') && valid;
+            valid = setFieldError(phoneInput, 'wizard-phone', 'Format nomor telepon tidak valid (gunakan 08... atau +62..., 9–15 digit).') && valid;
         } else {
             setFieldError(phoneInput, 'wizard-phone', '');
         }
 
         if (!valid) {
-            setError('Periksa kembali data customer yang ditandai merah.');
+            setError('Mohon periksa kembali data tamu yang ditandai.');
         }
         return valid;
     };
@@ -440,9 +440,25 @@ function initReservationWizard(showToast) {
             transfer: 'Transfer Bank (VA)',
             card: 'Kartu Kredit / Debit',
             cash: 'Tunai',
-            e_wallet: 'E-Wallet',
+            e_wallet: 'Dompet Digital',
         };
         return labels[String(method ?? '').toLowerCase()] ?? (method || '-');
+    };
+
+    const formatReservationStatus = (status) => {
+        const labels = {
+            pending: 'Menunggu Konfirmasi',
+            confirmed: 'Dikonfirmasi',
+            seated: 'Telah Hadir',
+            'checked-in': 'Telah Hadir',
+            completed: 'Selesai',
+            cancelled: 'Dibatalkan',
+            rejected: 'Ditolak',
+            no_show: 'Tidak Hadir',
+            'no-show': 'Tidak Hadir',
+        };
+        const key = String(status ?? '').toLowerCase();
+        return labels[key] ?? (status || '-');
     };
 
     const collectEntries = (serverData = null) => {
@@ -492,22 +508,22 @@ function initReservationWizard(showToast) {
                           title: 'Bukti Reservasi',
                           columns: reservationStatus ? 3 : 2,
                           cards: [
-                              { label: 'Kode Receipt / Reservasi', value: code, highlight: true },
+                              { label: 'Kode Reservasi', value: code, highlight: true },
                               { label: 'Metode Pembayaran', value: paymentMethod, icon: summaryIcons.creditCard },
                               ...(reservationStatus
-                                  ? [{ label: 'Status Reservasi', value: String(reservationStatus).toUpperCase() }]
+                                  ? [{ label: 'Status Reservasi', value: formatReservationStatus(reservationStatus) }]
                                   : []),
                           ],
                       },
                   ]
                 : []),
             {
-                title: 'Data Pemesan',
+                title: 'Data Tamu',
                 columns: 3,
                 cards: [
                     { label: 'Nama Lengkap', value: nameInput?.value.trim() || '-', icon: summaryIcons.user },
-                    { label: 'No HP', value: phoneInput?.value.trim() || '-', icon: summaryIcons.phone },
-                    { label: 'Email', value: emailInput?.value.trim() || '-', icon: summaryIcons.mail },
+                    { label: 'Nomor Telepon', value: phoneInput?.value.trim() || '-', icon: summaryIcons.phone },
+                    { label: 'Alamat Surel', value: emailInput?.value.trim() || '-', icon: summaryIcons.mail },
                 ],
             },
             {
@@ -516,7 +532,7 @@ function initReservationWizard(showToast) {
                 cards: [
                     { label: 'Jadwal Reservasi', value: scheduleText, icon: summaryIcons.calendar },
                     { label: 'Jumlah Tamu', value: `${guests} orang`, icon: summaryIcons.users },
-                    { label: 'Meja & Section', value: tableLabel, icon: summaryIcons.armchair },
+                    { label: 'Meja & Area', value: tableLabel, icon: summaryIcons.armchair },
                 ],
             },
             {
@@ -524,7 +540,7 @@ function initReservationWizard(showToast) {
                 columns: 2,
                 cards: [
                     {
-                        label: 'Tema',
+                        label: 'Tema Sajian',
                         value: `${themeName} (${formatRupiah(pricePerGuest)} / tamu)`,
                         full: true,
                         icon: summaryIcons.utensils,
@@ -542,9 +558,9 @@ function initReservationWizard(showToast) {
                 columns: 2,
                 cards: [
                     { label: 'Total Paket', value: formatRupiah(totalAmount), icon: summaryIcons.wallet },
-                    { label: 'DP Wajib (50%)', value: formatRupiah(dpAmount), highlight: true, icon: summaryIcons.creditCard },
+                    { label: 'Uang Muka (50%)', value: formatRupiah(dpAmount), highlight: true, icon: summaryIcons.creditCard },
                     ...(notesInput?.value.trim()
-                        ? [{ label: 'Catatan', value: notesInput.value.trim(), full: true }]
+                        ? [{ label: 'Catatan Khusus', value: notesInput.value.trim(), full: true }]
                         : []),
                 ],
             },
@@ -780,7 +796,7 @@ function initReservationWizard(showToast) {
 
     const checkTableAvailability = async (btn) => {
         if (availabilityBlocked) {
-            const msg = 'Meja yang dipilih tidak tersedia. Silakan ubah pilihan meja, section, tanggal, atau jam terlebih dahulu.';
+            const msg = 'Meja yang dipilih tidak tersedia. Silakan ubah pilihan meja, area, tanggal, atau jam terlebih dahulu.';
             setFieldError(null, 'wizard-table', msg);
             setError(msg);
             return false;
@@ -954,7 +970,7 @@ function initReservationWizard(showToast) {
             }
             goToStep(6);
             const code = createdReservation?.kodeBooking ?? createdReservation?.reservation?.kode_booking ?? '';
-            showToast(code ? `Pembayaran DP dikonfirmasi. Receipt ${code} siap dicetak.` : 'Receipt reservasi siap dicetak.');
+            showToast(code ? `Pembayaran uang muka dikonfirmasi. Bukti reservasi ${code} siap dicetak.` : 'Bukti reservasi Anda siap dicetak.');
         });
     }
 }

@@ -1,6 +1,6 @@
 @extends('layouts.auth')
 
-@section('title', 'Login | ' . ($settings['restaurantName'] ?? 'Ruang Rasa Restaurant'))
+@section('title', 'Masuk | ' . ($settings['restaurantName'] ?? 'Restoran Ruang Rasa'))
 
 @section('content')
     <section class="mx-auto w-full max-w-md px-4 py-10 sm:px-8 sm:py-14">
@@ -18,10 +18,10 @@
                 Portal Pelanggan
             </p>
             <h1 class="mt-2 text-heading font-extrabold tracking-tight">
-                Login
+                Masuk
             </h1>
             <p class="mt-2 text-muted">
-                Masuk untuk mengelola reservasi dan akun Anda.
+                Masuk ke akun Anda untuk mengelola reservasi dan pengalaman bersantap di {{ $settings['restaurantName'] ?? 'Restoran Ruang Rasa' }}.
             </p>
         </header>
 
@@ -36,7 +36,7 @@
                     @if (session('pending_verification_email'))
                         <p class="mt-2">
                             <a href="{{ route('verification.notice') }}" class="font-bold text-primary underline">
-                                Resend verification email
+                                Kirim ulang tautan verifikasi
                             </a>
                         </p>
                     @endif
@@ -46,38 +46,38 @@
             <form id="login-form" action="{{ route('login') }}" method="POST" class="grid gap-4">
                 @csrf
                 <div class="grid min-w-0 gap-1.5">
-                    <label class="font-bold" for="email">Email</label>
+                    <label class="font-bold" for="email">Alamat Surel</label>
                     <input
                         id="email"
                         name="email"
                         type="email"
                         class="input min-h-11 w-full rounded-md border border-control bg-base-100 px-3 py-2 text-sm"
-                        placeholder="you@example.com"
+                        placeholder="nama@domain.com"
                         value="{{ old('email') }}"
                         required
                     />
                 </div>
 
                 <div class="grid min-w-0 gap-1.5">
-                    <label class="font-bold" for="password">Password</label>
+                    <label class="font-bold" for="password">Kata Sandi</label>
                     <input
                         id="password"
                         name="password"
                         type="password"
                         class="input min-h-11 w-full rounded-md border border-control bg-base-100 px-3 py-2 text-sm"
-                        placeholder="Enter your password"
+                        placeholder="Masukkan kata sandi Anda"
                         required
                     />
                 </div>
 
                 <button type="submit" class="btn btn-primary mt-2 min-h-11 w-full rounded-md px-5 py-2 text-sm font-bold">
-                    Login
+                    Masuk
                 </button>
             </form>
 
             <p class="mt-5 border-t border-base-300 pt-4 text-center text-sm text-muted">
-                Don't have an account?
-                <a href="{{ route('register') }}" class="font-bold text-primary hover:underline">Register</a>
+                Belum memiliki akun?
+                <a href="{{ route('register') }}" class="font-bold text-primary hover:underline">Daftar</a>
             </p>
         </div>
     </section>

@@ -19,14 +19,14 @@ class MockRestaurantData
     public static function settings(): array
     {
         return [
-            'restaurantName' => 'Ruang Rasa Restaurant',
+            'restaurantName' => 'Restoran Ruang Rasa',
             'timeZone' => 'Asia/Jakarta',
             'opensAt' => '11:00',
             'closesAt' => '22:00',
             'durationMinutes' => 120,
             'cancellationMinutes' => 180,
-            'reservationPolicy' => 'Reservasi mengikuti ketersediaan meja.',
-            'cancellationPolicy' => 'Batalkan setidaknya tiga jam sebelum waktu reservasi.',
+            'reservationPolicy' => 'Setiap reservasi disesuaikan dengan ketersediaan meja pilihan Anda.',
+            'cancellationPolicy' => 'Pembatalan dapat diajukan paling lambat tiga jam sebelum waktu kedatangan.',
         ];
     }
 
@@ -68,23 +68,23 @@ class MockRestaurantData
         return [
             [
                 'image' => 'dining',
-                'title' => 'Ruang makan',
-                'alt' => 'Ruang makan bernuansa kayu dengan lampu gantung yang hangat',
+                'title' => 'Atmosfer Ruang Bersantap',
+                'alt' => 'Ruang bersantap bernuansa kayu hangat dengan pencahayaan elegan',
             ],
             [
                 'image' => 'rendang',
-                'title' => 'Dari dapur kami',
-                'alt' => 'Rendang sapi dan nasi di piring keramik',
+                'title' => 'Kurasi Dapur Nusantara',
+                'alt' => 'Rendang daging pilihan disajikan dengan nasi hangat di piring keramik',
             ],
             [
                 'image' => 'chicken',
-                'title' => 'Dari panggangan',
-                'alt' => 'Ayam panggang disajikan dengan nasi dan sambal',
+                'title' => 'Sajian Panggang Pilihan',
+                'alt' => 'Ayam panggang bumbu rempah disajikan bersama nasi dan sambal segar',
             ],
             [
                 'image' => 'tea',
-                'title' => 'Segar untuk menemani hidangan',
-                'alt' => 'Es teh lemon dengan irisan lemon',
+                'title' => 'Peracikan Minuman Segar',
+                'alt' => 'Minuman teh lemon segar dengan irisan lemon pilihan',
             ],
         ];
     }
@@ -99,23 +99,23 @@ class MockRestaurantData
         return [
             [
                 'question' => 'Apakah reservasi saya langsung dikonfirmasi?',
-                'answer' => 'Tidak. Permintaan berstatus Menunggu hingga staf restoran menyetujuinya.',
+                'answer' => 'Setelah pengajuan dan pembayaran uang muka diterima, reservasi akan berstatus Menunggu Konfirmasi hingga tim penyambutan kami memverifikasi dan mengonfirmasinya.',
             ],
             [
-                'question' => 'Berapa lama durasi reservasi?',
-                'answer' => "{$settings['durationMinutes']} menit. {$settings['reservationPolicy']}",
+                'question' => 'Berapa lama durasi sesi bersantap?',
+                'answer' => "Setiap sesi bersantap berlangsung selama {$settings['durationMinutes']} menit agar Anda dapat menikmati rangkaian hidangan dengan tenang. {$settings['reservationPolicy']}",
             ],
             [
-                'question' => 'Kapan batas waktu pembatalan?',
-                'answer' => "Pembatalan dapat dilakukan hingga {$settings['cancellationMinutes']} menit sebelum waktu reservasi. {$settings['cancellationPolicy']}",
+                'question' => 'Kapan batas waktu pembatalan reservasi?',
+                'answer' => "Pembatalan dapat dilakukan hingga {$settings['cancellationMinutes']} menit sebelum jadwal kedatangan. {$settings['cancellationPolicy']}",
             ],
             [
-                'question' => 'Bisakah saya meminta kursi bayi atau memesan menu lebih awal?',
-                'answer' => 'Bisa. Tambahkan permintaan tempat duduk dan pilihan menu pada langkah Data Pemesan. Tidak ada pembayaran yang dikenakan.',
+                'question' => 'Bagaimana ketentuan uang muka (DP) dan permintaan khusus?',
+                'answer' => 'Untuk mengamankan meja dan kurasi tema sajian pilihan Anda, diperlukan uang muka sebesar 50% dari total paket. Anda dapat menambahkan catatan khusus seperti alergi makanan atau kursi bayi pada langkah pembayaran.',
             ],
             [
-                'question' => 'Apakah saya akan menerima surel?',
-                'answer' => 'Prototipe ini tidak mengirim surel. Anda dapat mencetak atau menyimpan e-tiket dari halaman konfirmasi.',
+                'question' => 'Di mana saya dapat melihat bukti reservasi dan status konfirmasi?',
+                'answer' => 'Bukti reservasi dapat langsung dicetak dari halaman konfirmasi dan dipantau kapan saja melalui Portal Pelanggan. Untuk pendaftaran akun baru, tautan verifikasi akan dikirimkan ke alamat surel terdaftar Anda.',
             ],
         ];
     }
@@ -139,9 +139,9 @@ class MockRestaurantData
     public static function areaLabels(): array
     {
         return [
-            'Indoor' => 'Dalam Ruangan',
-            'Outdoor' => 'Luar Ruangan',
-            'VIP' => 'VIP',
+            'Indoor' => 'Ruang Utama',
+            'Outdoor' => 'Teras Terbuka',
+            'VIP' => 'Ruang VIP',
         ];
     }
 
@@ -153,9 +153,9 @@ class MockRestaurantData
     public static function statusLabel(string $status): string
     {
         return match ($status) {
-            'Pending' => 'Menunggu',
+            'Pending' => 'Menunggu Konfirmasi',
             'Confirmed' => 'Dikonfirmasi',
-            'Checked-In' => 'Sudah Check-In',
+            'Checked-In' => 'Telah Hadir',
             'Completed' => 'Selesai',
             'Cancelled' => 'Dibatalkan',
             'Rejected' => 'Ditolak',

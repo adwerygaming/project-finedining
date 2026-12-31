@@ -1,14 +1,14 @@
 @extends('layouts.customer')
 
-@section('title', 'Promo | ' . $settings['restaurantName'])
+@section('title', 'Penawaran Istimewa | ' . $settings['restaurantName'])
 
 @section('content')
     <section class="mx-auto w-full max-w-6xl px-4 py-9 sm:px-8 sm:py-12">
         <header class="mb-7">
-            <p class="font-extrabold tracking-widest text-primary uppercase">Penawaran Saat Ini</p>
-            <h1 class="mt-2 text-heading font-extrabold tracking-tight sm:text-display">Promo</h1>
+            <p class="font-extrabold tracking-widest text-primary uppercase">Penawaran Eksklusif</p>
+            <h1 class="mt-2 text-heading font-extrabold tracking-tight sm:text-display">Penawaran Istimewa</h1>
             <p class="mt-3 max-w-2xl text-base text-muted">
-                Lihat pilihan promo saat ini. Harga mengikuti menu restoran.
+                Temukan keistimewaan musiman dan penawaran terpilih yang kami hadirkan khusus bagi para tamu {{ $settings['restaurantName'] }}.
             </p>
         </header>
 
@@ -26,15 +26,15 @@
                 >
                     –
                 </span>
-                <h3 class="font-extrabold">Belum ada promo</h3>
+                <h3 class="font-extrabold">Belum Ada Penawaran Musiman</h3>
                 <p class="text-muted">
-                    Lihat tema lengkap untuk mengetahui hidangan yang tersedia.
+                    Jelajahi koleksi tema sajian lengkap kami untuk merencanakan pengalaman bersantap Anda.
                 </p>
                 <a
                     href="{{ route('tema') }}"
                     class="btn btn-outline btn-primary min-h-11 rounded-md bg-base-100 px-5 py-2 text-sm font-bold"
                 >
-                    Lihat Tema
+                    Jelajahi Koleksi Tema
                 </a>
             </div>
         @endif

@@ -1,15 +1,18 @@
 @extends('layouts.auth')
 
-@section('title', 'Verify Email | ' . ($settings['restaurantName'] ?? 'Ruang Rasa Restaurant'))
+@section('title', 'Verifikasi Surel | ' . ($settings['restaurantName'] ?? 'Restoran Ruang Rasa'))
 
 @section('content')
     <section class="mx-auto w-full max-w-md px-4 py-10 sm:px-8 sm:py-14">
         <header class="mb-6 text-center">
+            <p class="font-extrabold tracking-widest text-primary uppercase">
+                Portal Pelanggan
+            </p>
             <h1 class="mt-2 text-heading font-extrabold tracking-tight">
-                Verify Your Email
+                Verifikasi Alamat Surel Anda
             </h1>
             <p class="mt-2 text-muted">
-                Konfirmasikan alamat email Anda untuk melanjutkan ke dasbor pelanggan.
+                Konfirmasikan alamat surel Anda untuk melanjutkan ke Dasbor Pelanggan.
             </p>
         </header>
 
@@ -33,32 +36,32 @@
             @endif
 
             <p class="text-center text-sm leading-relaxed">
-                We sent a verification link
+                Kami telah mengirimkan tautan verifikasi
                 @if (!empty($email))
-                    to <span class="font-bold text-primary">{{ $email }}</span>.
+                    ke <span class="font-bold text-primary">{{ $email }}</span>.
                 @else
-                    to your email address.
+                    ke alamat surel Anda.
                 @endif
-                Click the link in your inbox to verify your account and continue to your dashboard.
+                Silakan buka kotak masuk Anda dan klik tautan tersebut untuk mengaktifkan akun serta melanjutkan ke Dasbor Pelanggan.
             </p>
 
             @if (!empty($email))
                 <form action="{{ route('verification.resend') }}" method="POST" class="mt-5">
                     @csrf
                     <button type="submit" class="btn btn-outline btn-primary min-h-11 w-full rounded-md bg-base-100 px-5 py-2 text-sm font-bold">
-                        Resend Verification Email
+                        Kirim Ulang Tautan Verifikasi
                     </button>
                 </form>
             @else
                 <p class="mt-4 rounded-md border border-dashed border-control bg-base-200 p-3 text-center text-sm text-muted">
-                    No pending email found in your session. Please register or log in again.
+                    Tidak ditemukan alamat surel yang menunggu verifikasi pada sesi ini. Silakan daftar atau masuk kembali.
                 </p>
             @endif
 
             <p class="mt-5 border-t border-base-300 pt-4 text-center text-sm text-muted">
-                <a href="{{ route('register') }}" class="font-bold text-primary hover:underline">Back to Register</a>
+                <a href="{{ route('register') }}" class="font-bold text-primary hover:underline">Kembali ke Pendaftaran</a>
                 <span class="mx-1.5">·</span>
-                <a href="{{ url('/login') }}" class="font-bold text-primary hover:underline">Login</a>
+                <a href="{{ url('/login') }}" class="font-bold text-primary hover:underline">Masuk</a>
             </p>
         </div>
     </section>

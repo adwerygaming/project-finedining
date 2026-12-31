@@ -36,7 +36,7 @@ class EnsureBackendAuthenticated {
         $request->session()->forget(['auth_user', 'auth_cookie']);
 
         return redirect('/login')->withErrors([
-            'auth' => 'Please sign in to access the dashboard.',
+            'auth' => 'Silakan masuk terlebih dahulu untuk mengakses Portal Pelanggan.',
         ]);
     }
 }

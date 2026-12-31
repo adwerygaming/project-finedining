@@ -24,30 +24,30 @@
                     </h1>
                     <p class="mt-2 max-w-2xl text-base text-muted">
                         @if (!empty($user['name']))
-                            Selamat datang, <span class="font-bold text-base-content">{{ $user['name'] }}</span>
+                            Selamat datang kembali, <span class="font-bold text-base-content">{{ $user['name'] }}</span>
                             @if (!empty($user['email']))
                                 ({{ $user['email'] }})
                             @endif
                             ·
                         @endif
-                        Kelola reservasi meja Anda, pantau status konfirmasi, dan lihat rekomendasi hidangan
-                        dari {{ $settings['restaurantName'] }}.
+                        Kelola reservasi meja Anda, pantau status konfirmasi, dan jelajahi kurasi
+                        tema sajian di {{ $settings['restaurantName'] }}.
                     </p>
                     <div class="mt-3 flex flex-wrap items-center gap-2">
                         @if (!empty($user))
                             @if (!empty($user['emailVerified']))
                                 <span class="badge badge-sm badge-success bg-green-100 font-bold text-success">
-                                    Email Verified
+                                    Surel Terverifikasi
                                 </span>
                             @else
                                 <span class="badge badge-sm badge-warning bg-amber-100 font-bold text-warning">
-                                    Pending Verification
+                                    Menunggu Verifikasi
                                 </span>
                             @endif
                         @endif
                         <span class="badge badge-sm gap-1.5 bg-base-200 px-2.5 py-1 font-bold text-base-content">
                             <x-lucide-clock class="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-                            <span>Jam Layanan {{ $settings['opensAt'] }}–{{ $settings['closesAt'] }}</span>
+                            <span>Jam Layanan {{ $settings['opensAt'] }}–{{ $settings['closesAt'] }} WIB</span>
                         </span>
                     </div>
                 </div>
@@ -70,7 +70,7 @@
                             type="submit"
                             class="btn btn-outline btn-primary min-h-11 rounded-md bg-base-100 px-5 py-2 text-sm font-bold"
                         >
-                            Logout
+                            Keluar
                         </button>
                     </form>
                 </div>
@@ -107,8 +107,9 @@
 
             @if (count($recentBookings) === 0)
                 <div class="alert grid justify-items-center gap-2 rounded-lg border border-dashed border-control bg-base-100 px-5 py-7 text-center">
-                    <h3 class="font-extrabold">Belum ada reservasi</h3>
+                    <h3 class="font-extrabold">Belum Ada Reservasi</h3>
                     <p class="text-muted">
+                        Jadwalkan kunjungan Anda untuk menikmati kurasi hidangan Nusantara di {{ $settings['restaurantName'] }}.
                     </p>
                     <a
                         href="{{ route('customer.reserve') }}"
@@ -202,8 +203,8 @@
                     >
                         –
                     </span>
-                    <h3 class="font-extrabold">Tema segera hadir</h3>
-                    <p class="text-muted">Saat ini belum ada tema hidangan yang tersedia.</p>
+                    <h3 class="font-extrabold">Kurasi Tema Segera Hadir</h3>
+                    <p class="text-muted">Rangkaian tema sajian terbaru kami sedang dipersiapkan oleh tim kuliner.</p>
                 </div>
             @endif
         </section>
@@ -212,11 +213,11 @@
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <div class="max-w-xl">
                     <h2 class="text-subheading font-extrabold text-primary">
-                        Siap menjadwalkan kunjungan berikutnya?
+                        Siap menjadwalkan pengalaman bersantap berikutnya?
                     </h2>
                     <p class="mt-2 text-base text-base-content">
-                        Pilih tanggal, area tempat duduk favorit Anda, dan tambahkan pilihan menu lebih awal
-                        tanpa biaya di muka.
+                        Pilih tanggal kedatangan, area bersantap favorit Anda, serta kurasi tema
+                        sajian untuk pengalaman yang dipersiapkan khusus bagi Anda.
                     </p>
                 </div>
                 <a

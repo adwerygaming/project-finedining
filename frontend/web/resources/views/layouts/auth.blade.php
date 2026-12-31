@@ -1,5 +1,5 @@
 @php
-    $restaurantName = $settings['restaurantName'] ?? 'Ruang Rasa Restaurant';
+    $restaurantName = $settings['restaurantName'] ?? 'Restoran Ruang Rasa';
 @endphp
 <!DOCTYPE html>
 <html lang="id">

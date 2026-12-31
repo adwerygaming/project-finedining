@@ -1,6 +1,6 @@
 @extends('layouts.auth')
 
-@section('title', ($verified ? 'Email Verified' : 'Verification Failed') . ' | ' . ($settings['restaurantName'] ?? 'Ruang Rasa Restaurant'))
+@section('title', ($verified ? 'Surel Terverifikasi' : 'Verifikasi Gagal') . ' | ' . ($settings['restaurantName'] ?? 'Restoran Ruang Rasa'))
 
 @section('content')
     <section class="mx-auto w-full max-w-md px-4 py-10 sm:px-8 sm:py-14">
@@ -9,13 +9,13 @@
                 Portal Pelanggan
             </p>
             <h1 class="mt-2 text-heading font-extrabold tracking-tight">
-                {{ $verified ? 'Email Verified!' : 'Verification Failed' }}
+                {{ $verified ? 'Surel Berhasil Diverifikasi' : 'Verifikasi Gagal' }}
             </h1>
             <p class="mt-2 text-muted">
                 @if ($verified)
-                    Akun Anda telah berhasil diverifikasi dan siap digunakan.
+                    Akun Anda telah aktif dan siap digunakan untuk melakukan reservasi.
                 @else
-                    Kami tidak dapat memverifikasi tautan email Anda.
+                    Kami belum dapat memverifikasi tautan surel Anda.
                 @endif
             </p>
         </header>
@@ -27,18 +27,18 @@
                 </div>
 
                 <p class="mt-4 text-sm leading-relaxed">
-                    Your email address
+                    Alamat surel Anda
                     @if (!empty($email))
                         <span class="font-bold text-primary">{{ $email }}</span>
                     @endif
-                    has been verified. You can now continue to your customer dashboard.
+                    telah berhasil diverifikasi. Silakan lanjutkan ke Dasbor Pelanggan Anda.
                 </p>
 
                 <a
                     href="{{ route('customer.dashboard') }}"
                     class="btn btn-primary mt-6 min-h-11 w-full rounded-md px-5 py-2 text-sm font-bold"
                 >
-                    Go to Dashboard →
+                    Lanjut ke Dasbor Pelanggan →
                 </a>
             @else
                 <div class="mx-auto flex size-14 items-center justify-center rounded-full bg-red-100 text-error">
@@ -52,22 +52,22 @@
                 @endif
 
                 <p class="mt-4 text-sm leading-relaxed text-muted">
-                    The verification link may be invalid or expired.
+                    Tautan verifikasi mungkin sudah tidak berlaku atau telah kedaluwarsa.
                 </p>
 
                 @if (!empty($email))
                     <form action="{{ route('verification.resend') }}" method="POST" class="mt-5">
                         @csrf
                         <button type="submit" class="btn btn-primary min-h-11 w-full rounded-md px-5 py-2 text-sm font-bold">
-                            Resend Verification Email
+                            Kirim Ulang Tautan Verifikasi
                         </button>
                     </form>
                 @endif
 
                 <p class="mt-5 border-t border-base-300 pt-4 text-sm text-muted">
-                    <a href="{{ route('login.form') }}" class="font-bold text-primary hover:underline">Back to Login</a>
+                    <a href="{{ route('login.form') }}" class="font-bold text-primary hover:underline">Kembali ke Halaman Masuk</a>
                     <span class="mx-1.5">·</span>
-                    <a href="{{ route('register') }}" class="font-bold text-primary hover:underline">Back to Register</a>
+                    <a href="{{ route('register') }}" class="font-bold text-primary hover:underline">Daftar Akun</a>
                 </p>
             @endif
         </div>

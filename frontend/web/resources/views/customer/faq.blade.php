@@ -6,11 +6,14 @@
     <section class="mx-auto w-full max-w-6xl px-4 py-9 sm:px-8 sm:py-12">
         <header class="mb-7">
             <p class="font-extrabold tracking-widest text-primary uppercase">
-                Informasi untuk Anda
+                Panduan Tamu
             </p>
             <h1 class="mt-2 text-heading font-extrabold tracking-tight sm:text-display">
                 Pertanyaan Umum
             </h1>
+            <p class="mt-3 max-w-2xl text-base text-muted">
+                Informasi mengenai reservasi, sesi bersantap, dan layanan tamu di {{ $settings['restaurantName'] }}.
+            </p>
         </header>
         <div class="grid max-w-3xl gap-3">
             @foreach ($faqs as $faq)
