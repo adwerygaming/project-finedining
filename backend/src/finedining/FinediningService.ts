@@ -48,6 +48,8 @@ interface CreatePaymentProp {
     orderId: Orders["id_order"];
     paymentMethod: PaymentMethods;
     totalPrice: Payments["jml_bayar"];
+    paymentType: Payments["jenis_bayar"];
+    qrCodeUrl: Payments["qr_code_url"];
 }
 
 interface GetReservationDetailsByIdResult extends Reservations {
@@ -127,9 +129,9 @@ const OrderService = {
 };
 
 const PaymentService = {
-    async create({ userId, orderId, paymentMethod, totalPrice }: CreatePaymentProp): Promise<Payments> {
+    async create({ userId, orderId, paymentMethod, totalPrice, paymentType, qrCodeUrl }: CreatePaymentProp): Promise<Payments> {
         const [rows] = await db.execute(
-            sql`CALL sp_create_payment(${userId}, ${orderId}, ${paymentMethod}, ${totalPrice})`
+            sql`CALL sp_create_payment(${userId}, ${orderId}, ${paymentMethod}, ${totalPrice}, ${paymentType}, ${qrCodeUrl})`
         );
 
         // this one is kinda tricky but if it works, it works.

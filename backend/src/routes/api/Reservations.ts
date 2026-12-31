@@ -95,22 +95,38 @@ export default {
 
             console.log(`[${tags.Debug}] Order:`, order);
 
-            // payment creation
-
+            // payment charge 
             let qrCodeUrl: string | null = null;
             try {                
-                const paymentRes = await FinediningService.payments.charge({
+                const paymentChargeRes = await FinediningService.payments.charge({
                     paymentType: "qris",
                     orderNo: order.no_order,
                     grossAmount: dpAmount,
                 });
-                qrCodeUrl = paymentRes.qrCodeUrl;
+                qrCodeUrl = paymentChargeRes.qrCodeUrl;
     
-                console.log(`[${tags.Debug}] Payment:`, paymentRes);
+                console.log(`[${tags.Debug}] Payment:`, paymentChargeRes);
             } catch (e) {
+                console.log(`[${tags.Error}] Error when charging payment:`, e);
                 return res.status(500).json({ message: "Something went wrong while creating the payment", error: e });
             }
 
+            // create payment record
+            try {
+                await FinediningService.payments.create({
+                    orderId: order.id_order,
+                    userId: session.user.id,
+                    paymentMethod: data.metodePembayaran,
+                    totalPrice: `${dpAmount}`,
+                    paymentType: "dp",
+                    qrCodeUrl,
+                })
+            } catch (e) {
+                console.log(`[${tags.Error}] Error creating payment record:`, e);
+                return res.status(500).json({ message: "Something went wrong while creating the payment", error: e });
+            }
+
+            // send email
             if (session.user.email) {
                 const table = await FinediningService.tables.getById(data.idMeja).catch(() => null);
                 const tableLabel = table

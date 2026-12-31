@@ -163,11 +163,12 @@ CREATE PROCEDURE sp_create_payment(
     IN p_user_id VARCHAR(255),
     IN p_id_order INT,
     IN p_metode VARCHAR(20),
-    IN p_jml_bayar DECIMAL(12, 2)
+    IN p_jml_bayar DECIMAL(12, 2),
+    IN p_jenis_bayar VARCHAR(20),
+    IN p_qr_code_url TEXT
 )
 BEGIN
     DECLARE v_id_bayar INT;
-
     DECLARE EXIT HANDLER FOR SQLEXCEPTION
     BEGIN
         ROLLBACK;
@@ -176,8 +177,8 @@ BEGIN
 
     START TRANSACTION;
 
-    INSERT INTO payments (status_bayar, metode, jml_bayar, user_id, id_order)
-    VALUES ('pending', p_metode, p_jml_bayar, p_user_id, p_id_order);
+    INSERT INTO payments (status_bayar, metode, jml_bayar, user_id, id_order, jenis_bayar, qr_code_url)
+    VALUES ('pending', p_metode, p_jml_bayar, p_user_id, p_id_order, p_jenis_bayar, p_qr_code_url);
 
     SET v_id_bayar = LAST_INSERT_ID();
 
