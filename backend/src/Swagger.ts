@@ -7,7 +7,7 @@ import { z } from "zod";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const VALID_METHODS: readonly RouteMethod[] = ["GET", "POST", "PUT", "DELETE"];
+const VALID_METHODS: readonly RouteMethod[] = ["GET", "POST", "PUT", "PATCH", "DELETE"];
 
 type OpenApiObject = Record<string, unknown>;
 type OpenApiPaths = Record<string, Record<string, OpenApiObject>>;

@@ -32,7 +32,7 @@ app.set("trust proxy", true);
 app.use(
     cors({
         origin: config.allowedOrigins,
-        methods: ["GET", "POST", "PUT", "DELETE"],
+        methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
         credentials: true,
     })
 );

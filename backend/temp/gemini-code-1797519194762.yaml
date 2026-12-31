@@ -1,0 +1,706 @@
+type: collection.insomnia.rest/5.0
+schema_version: "5.1"
+name: Fancy Dining API (PWL + BP II)
+meta:
+  id: wrk_f43f0ddd87f040129c59549db58ad791
+  created: 1797479838057
+  modified: 1797493200000
+  description: Centralized Express.js API for PWL (Laravel) and BP II (Flutter)
+collection:
+  - name: 00 - Health / Base
+    meta:
+      id: fld_base
+      created: 1797479838057
+      modified: 1797479838057
+      sortKey: -1000
+    children:
+      - url: "{{ _.BASE_URL }}"
+        name: Base
+        meta:
+          id: req_5f5272241c7040d995983aa8eec654eb
+          created: 1797479849626
+          modified: 1797482923708
+          isPrivate: false
+          description: ""
+          sortKey: -1797479849626
+        method: GET
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+  - name: 01 - Auth (Better Auth)
+    meta:
+      id: fld_auth
+      created: 1797479838057
+      modified: 1797479838057
+      sortKey: -900
+    children:
+      - url: "{{ _.BASE_URL }}/api/auth/sign-up/email"
+        name: Register (Sign Up)
+        meta:
+          id: req_auth_signup
+          created: 1797479849626
+          modified: 1797479849626
+          isPrivate: false
+          sortKey: 100
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+              "name": "Budi Santoso",
+              "email": "budi@example.com",
+              "password": "password123"
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+          - name: Origin
+            value: http://localhost:8000
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.BASE_URL }}/api/auth/sign-in/email"
+        name: Login (Sign In)
+        meta:
+          id: req_auth_signin
+          created: 1797479849626
+          modified: 1797479849626
+          isPrivate: false
+          sortKey: 200
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+              "email": "adwerygaming@gmail.com",
+              "password": "password123",
+              "rememberMe": true
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+          - name: Origin
+            value: http://localhost:8000
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.BASE_URL }}/api/auth/get-session"
+        name: Get Current Session
+        meta:
+          id: req_auth_session
+          created: 1797479849626
+          modified: 1797479849626
+          isPrivate: false
+          sortKey: 300
+        method: GET
+        headers:
+          - name: Authorization
+            value: Bearer {{ _.TOKEN }}
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.BASE_URL }}/api/auth/sign-out"
+        name: Logout (Sign Out)
+        meta:
+          id: req_auth_signout
+          created: 1797479849626
+          modified: 1797479849626
+          isPrivate: false
+          sortKey: 400
+        method: POST
+        body:
+          mimeType: application/json
+          text: "{}"
+        headers:
+          - name: Content-Type
+            value: application/json
+          - name: Authorization
+            value: Bearer {{ _.TOKEN }}
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+  - name: 02 - Tables (Shared)
+    meta:
+      id: fld_tables
+      created: 1797479838057
+      modified: 1797479838057
+      sortKey: -800
+    children:
+      - url: "{{ _.BASE_URL }}/api/tables/available"
+        name: Check Available Tables
+        meta:
+          id: req_fd70abcb4f4f48a6971e9f3f8a04feb1
+          created: 1797482941485
+          modified: 1797491344630
+          isPrivate: false
+          description: ""
+          sortKey: 100
+        method: GET
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.BASE_URL }}/api/tables/available"
+        name: Check Specific Table Availability
+        meta:
+          id: req_60f77d344c9c46949c2f1d56c4deeff7
+          created: 1797483061268
+          modified: 1797493142512
+          isPrivate: false
+          description: ""
+          sortKey: 200
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+              "date": "2026-12-18T00:00:00Z",
+              "time": "19:00",
+              "tableId": 3
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.BASE_URL }}/api/tables"
+        name: "[BP II] List All Tables"
+        meta:
+          id: req_tables_list
+          created: 1797479849626
+          modified: 1797479849626
+          isPrivate: false
+          sortKey: 300
+        method: GET
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.BASE_URL }}/api/tables"
+        name: "[BP II] Create Table (sp_create_table)"
+        meta:
+          id: req_tables_create
+          created: 1797479849626
+          modified: 1797479849626
+          isPrivate: false
+          sortKey: 400
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+              "kapasitas": 4,
+              "zona": "indoor",
+              "status": "available"
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.BASE_URL }}/api/tables/1/status"
+        name: "[BP II] Update Table Status"
+        meta:
+          id: req_tables_status
+          created: 1797479849626
+          modified: 1797479849626
+          isPrivate: false
+          sortKey: 500
+        method: PATCH
+        body:
+          mimeType: application/json
+          text: |-
+            {
+              "status": "maintenance"
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+  - name: 03 - Menus & Themes (Shared)
+    meta:
+      id: fld_menus
+      created: 1797479838057
+      modified: 1797479838057
+      sortKey: -700
+    children:
+      - url: "{{ _.BASE_URL }}/api/menus/themes"
+        name: Get All Themes with Items
+        meta:
+          id: req_menus_themes
+          created: 1797479849626
+          modified: 1797479849626
+          isPrivate: false
+          sortKey: 100
+        method: GET
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.BASE_URL }}/api/menus/themes/1"
+        name: Get Theme by ID
+        meta:
+          id: req_menus_theme_detail
+          created: 1797479849626
+          modified: 1797479849626
+          isPrivate: false
+          sortKey: 200
+        method: GET
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.BASE_URL }}/api/menus"
+        name: "[BP II] List All Individual Menus"
+        meta:
+          id: req_menus_list
+          created: 1797479849626
+          modified: 1797479849626
+          isPrivate: false
+          sortKey: 300
+        method: GET
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.BASE_URL }}/api/menus/themes"
+        name: "[BP II] Create Theme (Category)"
+        meta:
+          id: req_menus_theme_create
+          created: 1797479849626
+          modified: 1797479849626
+          isPrivate: false
+          sortKey: 400
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+              "namaKategori": "Tema Nusantara Klasik",
+              "deskripsi": "Cita rasa rempah tradisional dengan sajian pembuka, hidangan utama, dan minuman segar.",
+              "hargaPaket": 140000
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.BASE_URL }}/api/menus"
+        name: "[BP II] Add Menu Item to Theme"
+        meta:
+          id: req_menus_create
+          created: 1797479849626
+          modified: 1797479849626
+          isPrivate: false
+          sortKey: 500
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+              "namaMenu": "Es Teh Lemon",
+              "course": "minuman",
+              "harga": 0,
+              "tersedia": true,
+              "idKategori": 1
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.BASE_URL }}/api/menus/1/availability"
+        name: "[BP II] Toggle Menu Availability"
+        meta:
+          id: req_menus_toggle
+          created: 1797479849626
+          modified: 1797479849626
+          isPrivate: false
+          sortKey: 600
+        method: PATCH
+        body:
+          mimeType: application/json
+          text: |-
+            {
+              "tersedia": false
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+  - name: 04 - Reservations (PWL + BP II)
+    meta:
+      id: fld_reservations
+      created: 1797479838057
+      modified: 1797479838057
+      sortKey: -600
+    children:
+      - url: "{{ _.BASE_URL }}/api/reservations"
+        name: "[PWL] Create Reservation (6-Step Flow)"
+        meta:
+          id: req_res_create
+          created: 1797479849626
+          modified: 1797479849626
+          isPrivate: false
+          sortKey: 100
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+              "nama": "Budi Santoso",
+              "noHp": "081234567890",
+              "tanggal": "2026-12-20",
+              "jam": "19:00",
+              "jumlahOrang": 4,
+              "idMeja": 2,
+              "idKategori": 1
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.BASE_URL }}/api/reservations/my"
+        name: "[PWL] My Reservations"
+        meta:
+          id: req_res_my
+          created: 1797479849626
+          modified: 1797479849626
+          isPrivate: false
+          sortKey: 200
+        method: GET
+        headers:
+          - name: Authorization
+            value: Bearer {{ _.TOKEN }}
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.BASE_URL }}/api/reservations/BK-20261220-001"
+        name: Get Reservation / Receipt by Kode Booking
+        meta:
+          id: req_res_detail
+          created: 1797479849626
+          modified: 1797479849626
+          isPrivate: false
+          sortKey: 300
+        method: GET
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.BASE_URL }}/api/reservations"
+        name: "[BP II] List All Reservations"
+        meta:
+          id: req_res_all
+          created: 1797479849626
+          modified: 1797479849626
+          isPrivate: false
+          sortKey: 400
+        method: GET
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.BASE_URL }}/api/reservations/1/status"
+        name: "[BP II] Update Status (Approve / Reject / Check-in)"
+        meta:
+          id: req_res_status
+          created: 1797479849626
+          modified: 1797479849626
+          isPrivate: false
+          sortKey: 500
+        method: PATCH
+        body:
+          mimeType: application/json
+          text: |-
+            {
+              "status": "confirmed"
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+  - name: 05 - Orders & Payments
+    meta:
+      id: fld_orders
+      created: 1797479838057
+      modified: 1797479838057
+      sortKey: -500
+    children:
+      - url: "{{ _.BASE_URL }}/api/payments/dp"
+        name: "[PWL] Pay Deposit (DP)"
+        meta:
+          id: req_pay_dp
+          created: 1797479849626
+          modified: 1797479849626
+          isPrivate: false
+          sortKey: 100
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+              "idReservation": 1,
+              "metode": "qris",
+              "jmlBayar": 100000
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.BASE_URL }}/api/orders"
+        name: "[BP II] List Orders / Kitchen Queue"
+        meta:
+          id: req_orders_list
+          created: 1797479849626
+          modified: 1797479849626
+          isPrivate: false
+          sortKey: 200
+        method: GET
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.BASE_URL }}/api/orders"
+        name: "[BP II] Create Dine-In / Extra Order"
+        meta:
+          id: req_orders_create
+          created: 1797479849626
+          modified: 1797479849626
+          isPrivate: false
+          sortKey: 300
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+              "idMeja": 2,
+              "tipeOrder": "dine_in",
+              "items": [
+                { "idMenu": 3, "qty": 2 }
+              ]
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+  - name: 06 - Inventory & Reports (BP II)
+    meta:
+      id: fld_inventory
+      created: 1797479838057
+      modified: 1797479838057
+      sortKey: -400
+    children:
+      - url: "{{ _.BASE_URL }}/api/ingredients"
+        name: "[BP II] List Ingredients & Stock"
+        meta:
+          id: req_ing_list
+          created: 1797479849626
+          modified: 1797479849626
+          isPrivate: false
+          sortKey: 100
+        method: GET
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.BASE_URL }}/api/stock-movements"
+        name: "[BP II] Record Stock Movement"
+        meta:
+          id: req_stock_move
+          created: 1797479849626
+          modified: 1797479849626
+          isPrivate: false
+          sortKey: 200
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+              "idBahan": 1,
+              "tipeMutasi": "in",
+              "jumlah": 1000
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.BASE_URL }}/api/reports/summary"
+        name: "[BP II] Dashboard Summary Report"
+        meta:
+          id: req_report_summary
+          created: 1797479849626
+          modified: 1797479849626
+          isPrivate: false
+          sortKey: 300
+        method: GET
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+cookieJar:
+  name: Default Jar
+  meta:
+    id: jar_db93314a8848845c7d29a35d7127f571c9406864
+    created: 1797479838061
+    modified: 1797479838061
+environments:
+  name: Base Environment
+  meta:
+    id: env_db93314a8848845c7d29a35d7127f571c9406864
+    created: 1797479838059
+    modified: 1797482883606
+    isPrivate: false
+  data:
+    BASE_URL: http://10.10.12.238:3000
+    TOKEN: ""

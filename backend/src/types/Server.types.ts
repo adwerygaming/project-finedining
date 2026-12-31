@@ -1,7 +1,7 @@
 import { type Request, type Response } from 'express';
 import { z } from 'zod';
 
-export type RouteMethod = 'GET' | 'POST' | 'PUT' | 'DELETE';
+export type RouteMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 export interface MethodOpenApi {
   summary?: string;
@@ -21,6 +21,7 @@ export interface RouteLayout {
   GET?: (req: Request, res: Response) => Promise<Response>;
   POST?: (req: Request, res: Response) => Promise<Response>;
   PUT?: (req: Request, res: Response) => Promise<Response>;
+  PATCH?: (req: Request, res: Response) => Promise<Response>;
   DELETE?: (req: Request, res: Response) => Promise<Response>;
 }
 

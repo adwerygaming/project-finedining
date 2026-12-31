@@ -10,7 +10,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const srcDir = path.join(__dirname);
-const VALID_METHODS: readonly RouteMethod[] = ['GET', 'POST', 'PUT', 'DELETE'];
+const VALID_METHODS: readonly RouteMethod[] = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'];
 
 function filePathToRoutePath(relativePath: string): string {
     const rawSegments = relativePath.split(path.sep).filter(Boolean);
@@ -152,6 +152,9 @@ export class RouteHandler {
                         break;
                     case 'PUT':
                         router.put(routePath, handler);
+                        break;
+                    case 'PATCH':
+                        router.patch(routePath, handler);
                         break;
                     case 'DELETE':
                         router.delete(routePath, handler);
