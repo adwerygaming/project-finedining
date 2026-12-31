@@ -40,7 +40,7 @@ await app.listen(Number(SERVER_PORT), SERVER_HOST, (err) => {
 
 app.set("trust proxy", true);
 
-app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+app.use('/docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 app.use(
   cors({
