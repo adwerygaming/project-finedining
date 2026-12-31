@@ -9,5 +9,5 @@ export const swaggerSpec = swaggerJsdoc({
     },
   },
 
-  apis: ['./src/routes/*.ts'],
+  apis: ['./routes/*.ts'], // starts on Server.ts
 });
