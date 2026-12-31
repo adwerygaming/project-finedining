@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use Illuminate\Support\Facades\Log;
 use Picqer\Barcode\Renderers\SvgRenderer;
 use Picqer\Barcode\Types\TypeCode128;
 
@@ -17,12 +18,21 @@ class Code128Barcode
             return '';
         }
 
-        $barcode = (new TypeCode128())->getBarcode($clean);
-        $renderer = (new SvgRenderer())
-            ->setForegroundColor([0, 0, 0])
-            ->setBackgroundColor([255, 255, 255])
-            ->setSvgType(SvgRenderer::TYPE_SVG_INLINE);
+        try {
+            $barcode = (new TypeCode128())->getBarcode($clean);
+            $renderer = (new SvgRenderer())
+                ->setForegroundColor([0, 0, 0])
+                ->setBackgroundColor([255, 255, 255])
+                ->setSvgType(SvgRenderer::TYPE_SVG_INLINE);
 
-        return $renderer->render($barcode, $barcode->getWidth() * $widthFactor, $height);
+            return $renderer->render($barcode, $barcode->getWidth() * $widthFactor, $height);
+        } catch (\Throwable $e) {
+            Log::error('Failed to render Code 128 barcode SVG.', [
+                'value' => $clean,
+                'error' => $e->getMessage(),
+            ]);
+
+            return '';
+        }
     }
 }

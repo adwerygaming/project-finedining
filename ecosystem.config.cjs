@@ -67,6 +67,7 @@ module.exports = {
         APP_URL: "https://fancydining.masdepan.my.id",
         WEB_PORT: "8000",
         PHP_CLI_SERVER_WORKERS: "4",
+        COMPOSER_ALLOW_SUPERUSER: "1",
       },
 
       merge_logs: true,

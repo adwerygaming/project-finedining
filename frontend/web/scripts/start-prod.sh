@@ -9,6 +9,14 @@ cd "$APP_DIR"
 echo "[start-prod] Removing stale public/hot (if any)..."
 rm -f public/hot
 
+echo "[start-prod] Installing Composer dependencies..."
+COMPOSER_ALLOW_SUPERUSER=1 /usr/bin/composer install --no-interaction --prefer-dist --optimize-autoloader --no-progress
+
+if [ ! -d node_modules ] || [ ! -f node_modules/.package-lock.json ] || [ package-lock.json -nt node_modules/.package-lock.json ]; then
+  echo "[start-prod] Syncing npm dependencies..."
+  /usr/bin/npm ci
+fi
+
 echo "[start-prod] Building production Vite assets..."
 /usr/bin/npm run build
 
