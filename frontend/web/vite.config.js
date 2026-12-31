@@ -1,6 +1,6 @@
-import { defineConfig } from 'vite';
-import laravel from 'laravel-vite-plugin';
 import tailwindcss from '@tailwindcss/vite';
+import laravel from 'laravel-vite-plugin';
+import { defineConfig } from 'vite';
 
 export default defineConfig({
     plugins: [
@@ -12,6 +12,9 @@ export default defineConfig({
     ],
     server: {
         host: true,
-        hmr: { host: "localhost" },
+        hmr: [
+            { host: "localhost" },
+            { host: "10.230.0.73" }
+        ],
     },
 });
