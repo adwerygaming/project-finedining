@@ -8,16 +8,39 @@
             'Data Tamu',
             'Jadwal',
             'Meja',
-            'Tema Sajian',
-            'Pembayaran',
-            'Pelunasan DP',
-            'Bukti Reservasi',
+            'Tema',
+            'Metode Pembayaran',
+            'Konfirmasi',
+            'Deposit',
+            'Data Reservasi',
         ];
         $timeSlots = ['11:00', '11:30', '12:00', '12:30', '13:00', '13:30', '17:00', '17:30', '18:00', '18:30', '19:00', '19:30', '20:00'];
         $paymentMethods = [
-            ['id' => 'qris', 'label' => 'QRIS', 'desc' => 'Pindai kode QR secara instan melalui dompet digital atau perbankan seluler Anda.'],
-            ['id' => 'transfer', 'label' => 'Transfer Bank (VA)', 'desc' => 'Pembayaran melalui rekening virtual (Virtual Account) BCA, Mandiri, BNI, atau BRI.'],
-            ['id' => 'card', 'label' => 'Kartu Kredit / Debit', 'desc' => 'Menerima kartu kredit dan debit berlogo Visa, Mastercard, atau GPN.'],
+            [
+                'id' => 'qris',
+                'label' => 'QRIS',
+                'logos' => [
+                    ['file' => 'QRIS.png', 'alt' => 'QRIS'],
+                ],
+            ],
+            [
+                'id' => 'transfer',
+                'label' => 'Transfer Bank (VA)',
+                'logos' => [
+                    ['file' => 'BCA.png', 'alt' => 'BCA'],
+                    ['file' => 'BNI.png', 'alt' => 'BNI'],
+                    ['file' => 'BRI.png', 'alt' => 'BRI'],
+                    ['file' => 'BSI.png', 'alt' => 'BSI'],
+                ],
+            ],
+            [
+                'id' => 'card',
+                'label' => 'Kartu Kredit / Debit',
+                'logos' => [
+                    ['file' => 'VISA.png', 'alt' => 'Visa'],
+                    ['file' => 'Master Card.png', 'alt' => 'Mastercard'],
+                ],
+            ],
         ];
     @endphp
 
@@ -45,7 +68,7 @@
 
         <ol
             aria-label="Langkah reservasi"
-            class="steps mb-6 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7 print:hidden"
+            class="steps mb-6 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-8 print:hidden"
         >
             @foreach ($wizardSteps as $idx => $label)
                 <li
@@ -442,12 +465,10 @@
 
         {{-- Step 5: Payment method selection (50% DP) --}}
         <div data-wizard-panel="4" class="card hidden min-w-0 rounded-lg border border-base-300 bg-base-100 p-5 sm:p-6">
-            <h2 class="text-section font-extrabold">Pilih Pembayaran</h2>
+            <h2 class="text-section font-extrabold">Pilih Metode Pembayaran</h2>
             <p class="mt-2 text-muted">
-                Tinjau kembali ringkasan reservasi Anda dan pilih metode pembayaran uang muka (DP) sebesar 50% dari total paket.
+                Pilih metode pembayaran uang muka (deposit) sebesar 50% dari total paket pilihan Anda.
             </p>
-
-            <div id="wizard-payment-summary" class="mt-5 grid gap-5"></div>
 
             <div class="mt-5 grid gap-1.5">
                 <span class="font-bold">
@@ -455,7 +476,7 @@
                 </span>
                 <div class="grid gap-3 sm:grid-cols-3">
                     @foreach ($paymentMethods as $index => $method)
-                        <label class="flex cursor-pointer flex-col gap-1 rounded-lg border border-base-300 bg-base-100 p-3.5 hover:border-primary">
+                        <label class="flex cursor-pointer flex-col justify-between gap-3 rounded-lg border border-base-300 bg-base-100 p-4 transition-colors hover:border-primary has-[:checked]:border-primary has-[:checked]:bg-accent/30">
                             <span class="flex items-center gap-2 font-extrabold">
                                 <input
                                     type="radio"
@@ -466,21 +487,20 @@
                                 />
                                 <span>{{ $method['label'] }}</span>
                             </span>
-                            <span class="text-xs text-muted">{{ $method['desc'] }}</span>
+                            <span class="flex flex-wrap items-center gap-2 pt-1">
+                                @foreach ($method['logos'] as $logo)
+                                    <img
+                                        src="{{ asset('payment_provider_logo/' . rawurlencode($logo['file'])) }}"
+                                        alt="{{ $logo['alt'] }}"
+                                        class="{{ count($method['logos']) === 1 ? 'h-9' : 'h-7' }} w-auto max-w-full rounded bg-white object-contain px-1.5 py-0.5"
+                                        loading="lazy"
+                                    />
+                                @endforeach
+                            </span>
                         </label>
                     @endforeach
                 </div>
                 <p id="error-wizard-payment" data-field-error="wizard-payment" class="hidden text-xs font-semibold text-error"></p>
-            </div>
-
-            <div class="mt-4 grid min-w-0 gap-1.5">
-                <label class="font-bold" for="wizard-notes">Catatan Khusus (Opsional)</label>
-                <textarea
-                    id="wizard-notes"
-                    rows="2"
-                    placeholder="Preferensi diet, alergi makanan, kursi bayi, atau perayaan khusus..."
-                    class="textarea w-full rounded-md border border-control bg-base-100 px-3 py-2 text-sm"
-                ></textarea>
             </div>
 
             <div class="mt-6 flex flex-wrap gap-3">
@@ -493,16 +513,43 @@
                 </button>
                 <button
                     type="button"
-                    data-wizard-create-reservation
+                    data-wizard-next="5"
                     class="btn btn-primary min-h-11 rounded-md px-5 py-2 text-sm font-bold"
                 >
-                    Lanjutkan ke Pelunasan DP →
+                    Lanjutkan ke Konfirmasi →
                 </button>
             </div>
         </div>
 
-        {{-- Step 6: QR payment completion --}}
+        {{-- Step 6: Pre-payment reservation confirmation --}}
         <div data-wizard-panel="5" class="card hidden min-w-0 rounded-lg border border-base-300 bg-base-100 p-5 sm:p-6">
+            <h2 class="text-section font-extrabold">Konfirmasi Reservasi</h2>
+            <p class="mt-2 text-muted">
+                Mohon tinjau kembali seluruh rincian reservasi dan metode pembayaran Anda sebelum melanjutkan ke pembayaran deposit 50%.
+            </p>
+
+            <div id="wizard-payment-summary" class="mt-5 grid gap-5"></div>
+
+            <div class="mt-6 flex flex-wrap gap-3">
+                <button
+                    type="button"
+                    data-wizard-prev="4"
+                    class="btn btn-outline btn-primary min-h-11 rounded-md bg-base-100 px-5 py-2 text-sm font-bold"
+                >
+                    ← Kembali
+                </button>
+                <button
+                    type="button"
+                    data-wizard-create-reservation
+                    class="btn btn-primary min-h-11 rounded-md px-5 py-2 text-sm font-bold"
+                >
+                    Bayar Deposit 50%
+                </button>
+            </div>
+        </div>
+
+        {{-- Step 7: QR payment completion --}}
+        <div data-wizard-panel="6" class="card hidden min-w-0 rounded-lg border border-base-300 bg-base-100 p-5 sm:p-6">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-base-300 pb-4">
                 <div>
                     <p class="font-extrabold tracking-widest text-primary uppercase">Uang Muka 50%</p>
@@ -548,7 +595,7 @@
             <div class="mt-6 flex flex-wrap gap-3">
                 <button
                     type="button"
-                    data-wizard-prev="4"
+                    data-wizard-prev="5"
                     class="btn btn-outline btn-primary min-h-11 rounded-md bg-base-100 px-5 py-2 text-sm font-bold"
                 >
                     ← Kembali
@@ -563,8 +610,8 @@
             </div>
         </div>
 
-        {{-- Step 7: Reservation receipt --}}
-        <div data-wizard-panel="6" class="card hidden min-w-0 rounded-lg border border-base-300 bg-base-100 p-5 sm:p-6">
+        {{-- Step 8: Reservation receipt --}}
+        <div data-wizard-panel="7" class="card hidden min-w-0 rounded-lg border border-base-300 bg-base-100 p-5 sm:p-6">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-base-300 pb-4">
                 <div>
                     <p class="font-extrabold tracking-widest text-primary uppercase">Konfirmasi Reservasi</p>

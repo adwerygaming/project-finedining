@@ -157,6 +157,17 @@ function initReservationWizard(showToast) {
     const wizard = document.querySelector('[data-reserve-wizard]');
     if (!wizard) return;
 
+    const WIZARD_STEP = {
+        CUSTOMER: 0,
+        SCHEDULE: 1,
+        TABLE: 2,
+        THEME: 3,
+        PAYMENT_METHOD: 4,
+        CONFIRMATION: 5,
+        DEPOSIT: 6,
+        RECEIPT: 7,
+    };
+
     const panels = wizard.querySelectorAll('[data-wizard-panel]');
     const stepPills = wizard.querySelectorAll('[data-wizard-step-pill]');
     const errorBox = document.getElementById('wizard-error');
@@ -555,8 +566,11 @@ function initReservationWizard(showToast) {
             },
             {
                 title: 'Rincian Pembayaran',
-                columns: 2,
+                columns: code ? 2 : 3,
                 cards: [
+                    ...(!code
+                        ? [{ label: 'Metode Pembayaran', value: paymentMethod, icon: summaryIcons.creditCard }]
+                        : []),
                     { label: 'Total Paket', value: formatRupiah(totalAmount), icon: summaryIcons.wallet },
                     { label: 'Uang Muka (50%)', value: formatRupiah(dpAmount), highlight: true, icon: summaryIcons.creditCard },
                     ...(notesInput?.value.trim()
@@ -571,11 +585,11 @@ function initReservationWizard(showToast) {
 
     const goToStep = (stepIndex) => {
         setError('');
-        if (stepIndex === 2) {
+        if (stepIndex === WIZARD_STEP.TABLE) {
             filterTables();
             refetchTables();
         }
-        if (stepIndex === 4 && paymentSummaryList) {
+        if (stepIndex === WIZARD_STEP.CONFIRMATION && paymentSummaryList) {
             paymentSummaryList.innerHTML = buildDetailsMarkup(collectEntries());
         }
 
@@ -864,14 +878,15 @@ function initReservationWizard(showToast) {
     wizard.querySelectorAll('[data-wizard-next]').forEach((btn) => {
         btn.addEventListener('click', async () => {
             const target = Number(btn.dataset.wizardNext);
-            if (target === 1 && !validateCustomerStep()) return;
-            if (target === 2 && !validateReservationStep()) return;
-            if (target === 3) {
+            if (target === WIZARD_STEP.SCHEDULE && !validateCustomerStep()) return;
+            if (target === WIZARD_STEP.TABLE && !validateReservationStep()) return;
+            if (target === WIZARD_STEP.THEME) {
                 if (!validateTableStep()) return;
                 const available = await checkTableAvailability(btn);
                 if (!available) return;
             }
-            if (target === 4 && !validateThemeStep()) return;
+            if (target === WIZARD_STEP.PAYMENT_METHOD && !validateThemeStep()) return;
+            if (target === WIZARD_STEP.CONFIRMATION && !validatePaymentStep()) return;
             goToStep(target);
         });
     });
@@ -951,7 +966,7 @@ function initReservationWizard(showToast) {
 
                 createdReservation = json.data;
                 renderQrPaymentScreen(createdReservation);
-                goToStep(5);
+                goToStep(WIZARD_STEP.DEPOSIT);
             } catch {
                 setError('Gagal menghubungi server. Silakan coba lagi.');
             } finally {
@@ -968,7 +983,7 @@ function initReservationWizard(showToast) {
             if (ticketList) {
                 ticketList.innerHTML = buildDetailsMarkup(collectEntries(createdReservation));
             }
-            goToStep(6);
+            goToStep(WIZARD_STEP.RECEIPT);
             const code = createdReservation?.kodeBooking ?? createdReservation?.reservation?.kode_booking ?? '';
             showToast(code ? `Pembayaran uang muka dikonfirmasi. Bukti reservasi ${code} siap dicetak.` : 'Bukti reservasi Anda siap dicetak.');
         });

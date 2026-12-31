@@ -31,6 +31,7 @@ interface ChargePaymentProp {
 
 interface ChargePaymentResult {
     qrCodeUrl: string;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     chargeData: any;
 }
 
@@ -47,6 +48,12 @@ interface CreatePaymentProp {
     orderId: Orders["id_order"];
     paymentMethod: PaymentMethods;
     totalPrice: Payments["jml_bayar"];
+}
+
+interface GetReservationDetailsByIdResult extends Reservations {
+    user: User | null;
+    table: Tables | null;
+    preOrder: Orders | null;
 }
 
 interface CreatePreOrderProp {
@@ -240,8 +247,8 @@ const ReservationService = {
         return reservation;
     },
 
-    async getWithDetailsById(reservationId: number) {
-        return db.query.reservationsSchema.findFirst({
+    async getWithDetailsById(reservationId: number): Promise<GetReservationDetailsByIdResult | null> {
+        const res  = await db.query.reservationsSchema.findFirst({
             where: {
                 id_reservasi: reservationId,
             },
@@ -251,6 +258,8 @@ const ReservationService = {
                 preOrder: true,
             },
         });
+
+        return res || null;
     },
 
     async updateById(reservationId: number, { ...data }: Partial<Reservations>): Promise<Reservations | null> {
@@ -286,7 +295,7 @@ const ReservationService = {
         return isTaken;
     },
 
-    async getThemes(): Promise<GetThemesResult[]> {
+    async getAvailableThemes(): Promise<GetThemesResult[]> {
         const themes = await db.query.categoriesSchema.findMany({
             orderBy: {
                 id_kategori: "asc"
