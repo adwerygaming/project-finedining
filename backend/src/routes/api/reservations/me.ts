@@ -2,9 +2,10 @@ import { FinediningService } from "@/finedining/FinediningService";
 import { auth } from "@/lib/Auth";
 import type { RouteLayout } from "@/types/Server.types";
 import { fromNodeHeaders } from "better-auth/node";
+import type { Response } from "express";
 
 export default {
-    GET: async (req, res) => {
+    GET: async (req, res): Promise<Response> => {
         const session = await auth.api.getSession({
             headers: fromNodeHeaders(req.headers),
         });

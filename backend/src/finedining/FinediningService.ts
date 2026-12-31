@@ -315,6 +315,19 @@ const ReservationService = {
 };
 
 const TablesService = {
+    async fetchAll(): Promise<Tables[]> {
+        const tables = await db
+            .select()
+            .from(tablesSchema)
+            .orderBy(asc(tablesSchema.id_meja));
+
+        if (tables.length === 0) {
+            return [];
+        }
+
+        return tables;
+    },
+    
     async getById(tableId: number): Promise<Tables | null> {
         const [table] = await db
             .select()
@@ -344,6 +357,7 @@ const TablesService = {
             sql`CALL sp_create_table(${capacity}, ${zone}, ${status})`
         );
 
+        // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
         if (!rows) {
             throw new Error("Failed to create table");
         }
