@@ -6,7 +6,7 @@ import { buildSwaggerSpec } from "@/Swagger";
 import tags from "@/utils/Tags";
 import { toNodeHandler } from "better-auth/node";
 import cors from "cors";
-import express from "express";
+import express, { type NextFunction, type Request, type Response } from "express";
 import path from "node:path";
 import swaggerUi from "swagger-ui-express";
 
@@ -47,24 +47,47 @@ app.all("*splat", (req, res, next) => {
     next();
 });
 
+const swaggerBuildId = Date.now().toString(36);
+const swaggerUiHtml = swaggerUi
+    .generateHTML(undefined, {
+        explorer: true,
+        customSiteTitle: "Finedining API Docs",
+        customCss: "",
+        swaggerUrl: "/docs/openapi.json",
+        swaggerOptions: {
+            persistAuthorization: true,
+            url: "/docs/openapi.json",
+            urls: [
+                { url: "/docs/openapi.json", name: "Finedining API" },
+                { url: "/api/auth/open-api/generate-schema", name: "Auth API (Better Auth)" },
+            ],
+            "urls.primaryName": "Finedining API",
+        },
+    })
+    .replace("./swagger-ui-init.js", `./swagger-ui-init.js?v=${swaggerBuildId}`);
+
 app.get("/docs/openapi.json", (_req, res) => {
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
     res.json(swaggerSpec);
 });
 
 app.use(
     "/docs",
+    (req: Request, res: Response, next: NextFunction): void => {
+        const cleanOriginal = req.originalUrl.split("?")[0] ?? "";
+        if (cleanOriginal === "/docs") {
+            res.redirect(301, "/docs/");
+            return;
+        }
+        if (req.path === "/" || req.path === "/swagger-ui-init.js") {
+            res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+        }
+        next();
+    },
     swaggerUi.serve,
-    swaggerUi.setup(null, {
-        explorer: true,
-        customSiteTitle: "Finedining API Docs",
-        swaggerOptions: {
-            persistAuthorization: true,
-            urls: [
-                { url: "/docs/openapi.json", name: "Finedining API" },
-                { url: "/api/auth/open-api/generate-schema", name: "Auth API (Better Auth)" },
-            ],
-        },
-    })
+    (_req: Request, res: Response): void => {
+        res.type("html").send(swaggerUiHtml);
+    }
 );
 
 app.all("/api/auth/*splat", toNodeHandler(auth));
