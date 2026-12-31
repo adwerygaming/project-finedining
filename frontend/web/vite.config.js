@@ -12,9 +12,6 @@ export default defineConfig({
     ],
     server: {
         host: true,
-        hmr: [
-            { host: "localhost" },
-            { host: "10.230.0.73" }
-        ],
+        hmr: { host: "10.230.0.73" },
     },
 });
